@@ -138,7 +138,7 @@
         <!-- 3D Book Mockup -->
         <div class="lg:col-span-5 flex justify-center">
           <div class="bg-[#f4f3ef] rounded-2xl p-4 sm:p-5 shadow-xl max-w-[300px] w-full">
-            <img id="landing-ebook-cover" src="/ebook-cover.png" alt="Hired in 90 Seconds — 101 Interview Rules E-Book" class="w-full h-auto rounded-xl object-cover" />
+            <img id="landing-ebook-cover" src="/ebook-cover.png" alt="Hired in 90 Seconds - 101 Interview Rules E-Book" class="w-full h-auto rounded-xl object-cover" />
           </div>
         </div>
 
@@ -154,7 +154,7 @@
             101 Rules to Win the Room Before Your First Answer
           </p>
           <p class="text-slate-300 text-sm sm:text-base mt-4 leading-relaxed">
-            A great CV gets you into the room. The first 90 seconds decide whether you walk out with the offer. Built for freshers and early-career candidates who have the skills—but don't want nerves, body language, or awkward framing to cost them the seat.
+            A great CV gets you into the room. The first 90 seconds decide whether you walk out with the offer. Built for freshers and early-career candidates who have the skills-but don't want nerves, body language, or awkward framing to cost them the seat.
           </p>
 
           <ul class="mt-5 grid sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-slate-200">
@@ -165,10 +165,10 @@
           </ul>
 
           <div class="mt-7 flex flex-wrap items-center gap-3">
-            <button onclick="openEbookModal('india')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl shadow-lg transition text-sm sm:text-base">
-              Get the E-Book — &#8377;<span class="ebook-inr-val">49</span> <span class="text-xs font-semibold line-through opacity-60 ml-1">&#8377;199</span>
+            <button type="button" onclick="window.openEbookModal('india')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl shadow-lg transition text-sm sm:text-base">
+              Get the E-Book - &#8377;<span class="ebook-inr-val">49</span> <span class="text-xs font-semibold line-through opacity-60 ml-1">&#8377;199</span>
             </button>
-            <button onclick="openEbookModal('global')" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold px-5 py-3.5 rounded-xl transition text-sm">
+            <button type="button" onclick="window.openEbookModal('global')" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold px-5 py-3.5 rounded-xl transition text-sm">
               International ($<span class="ebook-usd-val">0.99</span>) &rarr;
             </button>
           </div>
@@ -196,8 +196,222 @@
   <!-- Dual-Tab E-Book Checkout Modal (India UPI + International Topmate) -->
   <div id="ebook-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative my-auto">
-      <button onclick="closeEbookModal()" aria-label="Close" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xl font-bold shadow-sm">&times;</button>
+      <button type="button" onclick="window.closeEbookModal()" aria-label="Close" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xl font-bold shadow-sm">&times;</button>
 
       <!-- Book Header -->
       <div class="bg-slate-900 text-white p-5 flex items-center gap-4">
-        <img id="ebook-modal-cover" src="/ebook-cover.png" alt="Hired in 90 Seconds E-Book" onerror="this.style.display='none'" class="w-
+        <img id="ebook-modal-cover" src="/ebook-cover.png" alt="Hired in 90 Seconds E-Book" onerror="this.style.display='none'" class="w-20 h-[106px] object-cover rounded-lg shadow-lg border border-white/15 shrink-0 bg-slate-800" />
+        <div class="pr-6">
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">Pocket Interview Guide &bull; PDF</span>
+          <h2 id="ebook-modal-title" class="text-lg font-extrabold leading-tight mt-1.5">Hired in 90 Seconds</h2>
+          <p id="ebook-modal-subtitle" class="text-xs text-slate-300 mt-1 leading-snug">101 Rules to Win the Room Before Your First Answer</p>
+        </div>
+      </div>
+
+      <!-- Region Tabs -->
+      <div class="px-5 pt-4">
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="ebook-tab-india" onclick="window.switchEbookRegion('india')" class="py-2 text-xs font-bold rounded-lg bg-white text-indigo-700 shadow-sm transition">
+            India (UPI &bull; &#8377;<span class="ebook-inr-val">49</span>)
+          </button>
+          <button type="button" id="ebook-tab-global" onclick="window.switchEbookRegion('global')" class="py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
+            International ($<span class="ebook-usd-val">0.99</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: INDIA UPI (0% FEE) -->
+      <div id="ebook-panel-india" class="p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <div id="ebook-upi-qr" class="bg-white p-2 rounded-xl border border-slate-200 shadow-sm shrink-0"></div>
+          <div class="text-center sm:text-left space-y-1.5 flex-1">
+            <div class="text-xs font-extrabold text-slate-900">Scan with GPay / PhonePe / Paytm</div>
+            <div class="text-2xl font-extrabold text-emerald-700">&#8377;<span class="ebook-inr-val">49</span> <span class="text-xs font-semibold text-slate-400 line-through ml-1">&#8377;199</span></div>
+            <div class="flex items-center justify-center sm:justify-start gap-1.5 pt-0.5">
+              <code id="ebook-upi-id-text" class="text-[11px] bg-white border border-slate-200 px-2 py-1 rounded font-mono text-slate-700">9748579967-2@ybl</code>
+              <button type="button" onclick="window.copyUpiId()" class="text-[11px] font-bold text-indigo-700 hover:underline">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <a id="ebook-upi-intent-btn" href="#" class="sm:hidden block w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center shadow-sm transition">
+            1-Tap Pay &#8377;<span class="ebook-inr-val">49</span> via UPI App &rarr;
+          </a>
+          <a id="ebook-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="block w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center shadow-sm transition">
+            Paid? Send Screenshot on WhatsApp to Get PDF &rarr;
+          </a>
+          <p class="text-[11px] text-slate-500 text-center">Instant PDF delivery on WhatsApp right after payment confirmation.</p>
+        </div>
+      </div>
+
+      <!-- TAB 2: INTERNATIONAL (TOPMATE) -->
+      <div id="ebook-panel-global" class="hidden p-5 space-y-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+          <div class="flex items-baseline justify-between">
+            <span class="text-xs font-bold text-slate-700">Global Instant Download (PDF)</span>
+            <span class="text-2xl font-extrabold text-indigo-700">$<span class="ebook-usd-val">0.99</span></span>
+          </div>
+          <ul class="text-xs text-slate-600 space-y-1 pt-1">
+            <li>&#10003; 101 crisp rules: body language, answers, salary &amp; follow-up</li>
+            <li>&#10003; Includes the 15-Minute Pre-Interview Pocket Checklist</li>
+            <li>&#10003; Pay via International Cards / Global Checkout on Topmate</li>
+          </ul>
+        </div>
+        <a id="ebook-global-btn" href="#" target="_blank" rel="noopener noreferrer" class="block w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center shadow-sm transition">
+          Get Instant PDF ($0.99) via Topmate &rarr;
+        </a>
+        <p class="text-[11px] text-slate-500 text-center">Secure international checkout with automatic PDF delivery.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl max-w-xs"></div>
+
+  <script>
+    (function () {
+      var cfg = window.APP_CONFIG || {};
+      var siteName = cfg.SITE_NAME || "ScanCV";
+      document.title = siteName + " - Free AI CV Builder & Smart QR Story Page";
+      document.querySelectorAll(".brand-name").forEach(function (el) {
+        el.textContent = siteName;
+      });
+      var yrEl = document.getElementById("yr");
+      if (yrEl) yrEl.textContent = new Date().getFullYear();
+
+      var rawEbook = (cfg && typeof cfg.EBOOK === "object" && cfg.EBOOK) ? cfg.EBOOK : {};
+      var ebookCfg = {
+        TITLE: rawEbook.TITLE || "Hired in 90 Seconds",
+        SUBTITLE: rawEbook.SUBTITLE || "101 Rules to Win the Room Before Your First Answer",
+        COVER_URL: rawEbook.COVER_URL || "/ebook-cover.png",
+        PRICE_INR: rawEbook.PRICE_INR || 49,
+        PRICE_USD: rawEbook.PRICE_USD || "0.99",
+        UPI_ID: rawEbook.UPI_ID || "9748579967-2@ybl",
+        UPI_NAME: rawEbook.UPI_NAME || "Easy Resume Maker",
+        WHATSAPP: rawEbook.WHATSAPP || "919748579967",
+        TOPMATE_URL: rawEbook.TOPMATE_URL || ""
+      };
+
+      document.querySelectorAll(".ebook-inr-val").forEach(function (el) {
+        el.textContent = ebookCfg.PRICE_INR;
+      });
+      document.querySelectorAll(".ebook-usd-val").forEach(function (el) {
+        el.textContent = ebookCfg.PRICE_USD;
+      });
+
+      var titleEl = document.getElementById("landing-ebook-title");
+      var subEl = document.getElementById("landing-ebook-subtitle");
+      var coverEl = document.getElementById("landing-ebook-cover");
+      if (titleEl) titleEl.textContent = ebookCfg.TITLE;
+      if (subEl) subEl.textContent = ebookCfg.SUBTITLE;
+      if (coverEl) coverEl.src = ebookCfg.COVER_URL;
+
+      window.showToast = function (msg) {
+        var t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.remove("hidden");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(function () {
+          t.classList.add("hidden");
+        }, 3000);
+      };
+
+      window.switchEbookRegion = function (region) {
+        var isIndia = region !== "global";
+        var indiaPanel = document.getElementById("ebook-panel-india");
+        var globalPanel = document.getElementById("ebook-panel-global");
+        var indiaTab = document.getElementById("ebook-tab-india");
+        var globalTab = document.getElementById("ebook-tab-global");
+        if (indiaPanel) indiaPanel.classList.toggle("hidden", !isIndia);
+        if (globalPanel) globalPanel.classList.toggle("hidden", isIndia);
+        if (indiaTab) {
+          indiaTab.className = "py-2 text-xs font-bold rounded-lg transition " + (isIndia ? "bg-white text-indigo-700 shadow-sm" : "text-slate-600 hover:text-slate-900");
+        }
+        if (globalTab) {
+          globalTab.className = "py-2 text-xs font-bold rounded-lg transition " + (!isIndia ? "bg-white text-indigo-700 shadow-sm" : "text-slate-600 hover:text-slate-900");
+        }
+      };
+
+      function hydrateModal() {
+        var mTitle = document.getElementById("ebook-modal-title");
+        var mSub = document.getElementById("ebook-modal-subtitle");
+        var mCover = document.getElementById("ebook-modal-cover");
+        var mUpiText = document.getElementById("ebook-upi-id-text");
+        if (mTitle) mTitle.textContent = ebookCfg.TITLE;
+        if (mSub) mSub.textContent = ebookCfg.SUBTITLE;
+        if (mCover) {
+          mCover.style.display = "";
+          mCover.src = ebookCfg.COVER_URL;
+        }
+        if (mUpiText) mUpiText.textContent = ebookCfg.UPI_ID;
+
+        var upiUrl = "upi://pay?pa=" + encodeURIComponent(ebookCfg.UPI_ID)
+          + "&pn=" + encodeURIComponent(ebookCfg.UPI_NAME)
+          + "&am=" + encodeURIComponent(ebookCfg.PRICE_INR)
+          + "&cu=INR&tn=" + encodeURIComponent(ebookCfg.TITLE + " E-Book");
+
+        var upiBtn = document.getElementById("ebook-upi-intent-btn");
+        if (upiBtn) upiBtn.href = upiUrl;
+
+        var waDigits = String(ebookCfg.WHATSAPP || "").replace(/\D/g, "");
+        var waMsg = "Hi! I just paid INR " + ebookCfg.PRICE_INR + " via UPI for the \"" + ebookCfg.TITLE + "\" E-Book. Here is my payment screenshot:";
+        var waBtn = document.getElementById("ebook-wa-btn");
+        if (waBtn) waBtn.href = "https://wa.me/" + waDigits + "?text=" + encodeURIComponent(waMsg);
+
+        var globalBtn = document.getElementById("ebook-global-btn");
+        if (globalBtn) {
+          if (ebookCfg.TOPMATE_URL && String(ebookCfg.TOPMATE_URL).trim().indexOf("http") === 0) {
+            globalBtn.href = String(ebookCfg.TOPMATE_URL).trim();
+            globalBtn.textContent = "Get Instant PDF ($" + ebookCfg.PRICE_USD + ") via Topmate ->";
+          } else {
+            var globalWaMsg = "Hi! I am outside India and would like to buy the \"" + ebookCfg.TITLE + "\" E-Book ($" + ebookCfg.PRICE_USD + "). Please share the international payment link.";
+            globalBtn.href = "https://wa.me/" + waDigits + "?text=" + encodeURIComponent(globalWaMsg);
+            globalBtn.textContent = "Request Global Pay Link ($" + ebookCfg.PRICE_USD + ") ->";
+          }
+        }
+
+        try {
+          var qrWrap = document.getElementById("ebook-upi-qr");
+          if (qrWrap) {
+            qrWrap.innerHTML = "";
+            if (window.QRCode) {
+              new window.QRCode(qrWrap, {
+                text: upiUrl,
+                width: 124,
+                height: 124,
+                colorDark: "#0f172a",
+                colorLight: "#ffffff",
+                correctLevel: window.QRCode.CorrectLevel.M
+              });
+            }
+          }
+        } catch (e) {}
+      }
+
+      window.openEbookModal = function (region) {
+        var modal = document.getElementById("ebook-modal");
+        if (modal) modal.classList.remove("hidden");
+        window.switchEbookRegion(region || "india");
+        hydrateModal();
+      };
+
+      window.closeEbookModal = function () {
+        var modal = document.getElementById("ebook-modal");
+        if (modal) modal.classList.add("hidden");
+      };
+
+      window.copyUpiId = function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ebookCfg.UPI_ID).then(function () {
+            window.showToast("UPI ID copied: " + ebookCfg.UPI_ID);
+          });
+        } else {
+          window.showToast("UPI ID: " + ebookCfg.UPI_ID);
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
