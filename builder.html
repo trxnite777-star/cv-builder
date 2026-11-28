@@ -490,9 +490,6 @@
     }, cfg.QR_BLOG_SUBSCRIPTION || {});
 
     function detectIndiaByLocale() {
-      const saved = localStorage.getItem("region_override");
-      if (saved === "IN") return true;
-      if (saved === "INTL") return false;
       try {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
         if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") return true;
@@ -503,12 +500,28 @@
 
     let isIndia = detectIndiaByLocale();
 
+    // Automatic Cloudflare edge country check (no manual region toggle)
+    fetch("/cdn-cgi/trace", { cache: "no-store" })
+      .then(r => r.text())
+      .then(txt => {
+        const m = txt.match(/\bloc=([A-Z]{2})\b/);
+        if (m && m[1]) {
+          const nextIndia = m[1] === "IN";
+          if (nextIndia !== isIndia) {
+            isIndia = nextIndia;
+            syncRegionLabelsAndLinks();
+          }
+        }
+      })
+      .catch(() => {});
+
     const supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 
     let currentUser = null;
     let isSavedInCloud = false;
     let authMode = "signup";
     let pendingSaveAfterAuth = false;
+    let pendingActivation = false;
 
     const DEFAULT_STATE = {
       template: "fresher",
@@ -517,7 +530,8 @@
       subscription: {
         planYears: 1,
         expiresAt: null,
-        paidActive: false
+        paidActive: false,
+        remindersSent: []
       },
       cv: {
         fullName: "Ananya Sen",
@@ -609,6 +623,18 @@
       const exp = state.subscription && state.subscription.expiresAt;
       if (!exp) return false;
       return new Date(exp).getTime() > Date.now();
+    }
+
+    function activateOneYearPass() {
+      const baseTime = isBlogSubscriptionActive()
+        ? new Date(state.subscription.expiresAt).getTime()
+        : Date.now();
+      state.subscription.planYears = 1;
+      state.subscription.expiresAt = new Date(baseTime + blogCfg.DAYS_PER_YEAR * 86400000).toISOString();
+      state.subscription.paidActive = true;
+      state.subscription.remindersSent = [];
+      saveLocalDraft();
+      syncRegionLabelsAndLinks();
     }
 
     function syncRegionLabelsAndLinks() {
@@ -1247,11 +1273,16 @@
       currentUser = res.data.user;
       updateAuthUi();
       const shouldSave = pendingSaveAfterAuth;
+      const shouldActivate = pendingActivation;
       closeAuthModal();
       showToast(authMode === "signup" ? "Account created!" : "Logged in!");
 
       if (authMode === "login") {
         await loadFromCloud();
+      }
+      if (shouldActivate) {
+        pendingActivation = false;
+        activateOneYearPass();
       }
       if (shouldSave) {
         await saveToCloud();
@@ -1286,6 +1317,7 @@
           state.subscription.planYears = data.plan_years || 1;
           state.subscription.paidActive = new Date(data.expires_at).getTime() > Date.now();
         }
+        state.subscription.remindersSent = Array.isArray(data.reminders_sent) ? data.reminders_sent : [];
         isSavedInCloud = true;
         saveLocalDraft();
         populateInputs();
@@ -1335,7 +1367,7 @@
         template: state.template,
         plan_years: 1,
         expires_at: state.subscription.expiresAt,
-        reminders_sent: [],
+        reminders_sent: Array.isArray(state.subscription.remindersSent) ? state.subscription.remindersSent : [],
         is_qr_active: true,
         updated_at: new Date().toISOString()
       };
@@ -1365,7 +1397,7 @@
       showToast("Saved! Your 1-Yr Digital Blog & QR is LIVE at /u?id=" + state.username);
     }
 
-    (async function ?activated=1 {
+    (async function init() {
       populateInputs();
       const { data } = await supabaseClient.auth.getSession();
       if (data && data.session && data.session.user) {
@@ -1374,7 +1406,21 @@
         await loadFromCloud();
       }
       const params = new URLSearchParams(window.location.search);
-      if (params.get("renew") === "1") {
+      if (params.get("activated") === "1") {
+        window.history.replaceState({}, "", "/builder.html");
+        switchEditorTab("qr");
+        if (currentUser) {
+          activateOneYearPass();
+          showToast("Payment confirmed! 1-Year Digital Blog + QR unlocked.");
+          await saveToCloud();
+        } else {
+          pendingActivation = true;
+          pendingSaveAfterAuth = true;
+          activateOneYearPass();
+          showToast("Payment confirmed! Sign up or log in to publish your 1-Year QR Blog.");
+          openAuthModal();
+        }
+      } else if (params.get("renew") === "1") {
         switchEditorTab("qr");
         window.openBlogPaywallModal();
       }
