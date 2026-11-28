@@ -7,11 +7,9 @@ window.APP_CONFIG = {
     TITLE: "Hired in 90 Seconds",
     SUBTITLE: "101 Rules to Win the Room Before Your First Answer",
     COVER_URL: "/ebook-cover.png",
-    PRICE_INR: 49,
+    PRICE_INR: 59,
     PRICE_USD: "0.99",
-    UPI_ID: "9748579967-2@ybl",
-    UPI_NAME: "Easy Resume Maker",
-    WHATSAPP: "919748579967", // Update if your WhatsApp number is different
-    TOPMATE_URL: "" // Paste your Topmate product link here once created
+    CHECKOUT_URL: "", // Paste your Topmate / instant PDF checkout link here
+    TOPMATE_URL: ""   // Optional separate global link; falls back to CHECKOUT_URL if empty
   }
 };
