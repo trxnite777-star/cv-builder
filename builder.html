@@ -110,7 +110,7 @@
           Login / Sign Up
         </button>
         <button id="save-btn" onclick="handleSaveClick()" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg shadow-xs transition">
-          Activate Blog &amp; QR
+          Save Blog &amp; QR
         </button>
         <button onclick="handlePrintClick()" class="text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg shadow-xs transition">
           Print / Save PDF
@@ -357,7 +357,7 @@
 
         <div class="flex flex-col gap-2 pt-2">
           <button onclick="handleSaveClick()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
-            Activate 1-Year Blog &amp; QR (<span class="local-blog-price">&#8377;4.99</span>)
+            Save Blog &amp; QR Details
           </button>
           <a id="open-live-qr-btn" href="#" target="_blank" class="hidden w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold text-center transition">
             Open My Live QR Blog Page &nearr;
@@ -407,8 +407,8 @@
         <button id="mode-signup-btn" onclick="setAuthMode('signup')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-indigo-600 shadow-sm">Create Free Account</button>
         <button id="mode-login-btn" onclick="setAuthMode('login')" class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600">Login</button>
       </div>
-      <h2 id="auth-heading" class="text-lg font-extrabold text-slate-900">Save Your CV &amp; Activate QR</h2>
-      <p class="text-xs text-slate-500 mt-1">Free forever for beta users. Instant access—no email wait.</p>
+      <h2 id="auth-heading" class="text-lg font-extrabold text-slate-900">Save Your CV &amp; Blog Draft</h2>
+      <p class="text-xs text-slate-500 mt-1">Free account to save your CV &amp; blog draft. Instant access—no email wait.</p>
 
       <form onsubmit="submitAuth(event)" class="mt-4 space-y-3">
         <div>
@@ -521,7 +521,6 @@
     let isSavedInCloud = false;
     let authMode = "signup";
     let pendingSaveAfterAuth = false;
-    let pendingActivation = false;
 
     const DEFAULT_STATE = {
       template: "fresher",
@@ -588,7 +587,13 @@
             template: parsed.template || "fresher",
             accent: parsed.accent || "#1e3a8a",
             username: parsed.username || "",
-            subscription: Object.assign({}, DEFAULT_STATE.subscription, parsed.subscription || {}),
+            // Never persist local paid entitlement across reloads without cloud verification
+            subscription: Object.assign({}, DEFAULT_STATE.subscription, {
+              planYears: 1,
+              expiresAt: null,
+              paidActive: false,
+              remindersSent: []
+            }),
             cv: Object.assign({}, DEFAULT_STATE.cv, parsed.cv || {}),
             profile: Object.assign({}, DEFAULT_STATE.profile, parsed.profile || {})
           };
@@ -599,7 +604,15 @@
 
     function saveLocalDraft() {
       try {
-        localStorage.setItem("scancv_draft_v1", JSON.stringify(state));
+        const safeCopy = {
+          template: state.template,
+          accent: state.accent,
+          username: state.username,
+          subscription: { planYears: 1, expiresAt: null, paidActive: false, remindersSent: [] },
+          cv: state.cv,
+          profile: state.profile
+        };
+        localStorage.setItem("scancv_draft_v1", JSON.stringify(safeCopy));
       } catch (e) {}
     }
 
@@ -616,26 +629,14 @@
       t.textContent = msg;
       t.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3400);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3600);
     }
 
+    // Paid status is strictly verified against the server-backed expires_at timestamp
     function isBlogSubscriptionActive() {
       const exp = state.subscription && state.subscription.expiresAt;
       if (!exp) return false;
       return new Date(exp).getTime() > Date.now();
-    }
-
-    function activateOneYearPass() {
-      const baseTime = isBlogSubscriptionActive()
-        ? new Date(state.subscription.expiresAt).getTime()
-        : Date.now();
-      state.subscription.planYears = 1;
-      state.subscription.expiresAt = new Date(baseTime + blogCfg.DAYS_PER_YEAR * 86400000).toISOString();
-      state.subscription.paidActive = true;
-      state.subscription.remindersSent = [];
-      saveLocalDraft();
-      syncRegionLabelsAndLinks();
-      renderPreview();
     }
 
     function syncRegionLabelsAndLinks() {
@@ -674,9 +675,7 @@
           blogBtn.href = blogUrl;
           blogBtn.setAttribute("target", "_blank");
           blogBtn.setAttribute("rel", "noopener noreferrer");
-          blogBtn.onclick = function () {
-            try { localStorage.setItem("pending_blog_sub_checkout", "1"); } catch (e) {}
-          };
+          blogBtn.onclick = null;
           if (blogHint) blogHint.textContent = "Complete payment to unlock your 1-year #renewable Digital Blog + QR.";
         } else {
           blogBtn.href = "#";
@@ -701,14 +700,14 @@
           pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300";
         }
         if (expLabel) expLabel.textContent = "1-Yr pass active until " + expDate + " (#renewable)";
-        if (saveBtn) saveBtn.textContent = "Renew / Save Blog & QR";
+        if (saveBtn) saveBtn.textContent = "Save Blog & QR";
       } else {
         if (pill) {
           pill.textContent = blogPriceStr + "/Yr Required";
           pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300";
         }
         if (expLabel) expLabel.textContent = "1-Year Pass: " + blogPriceStr + " (#renewable)";
-        if (saveBtn) saveBtn.textContent = "Activate Blog & QR";
+        if (saveBtn) saveBtn.textContent = "Save Blog & QR";
       }
     }
 
@@ -734,6 +733,10 @@
     };
 
     function handlePrintClick() {
+      const qrFooter = document.getElementById("cv-qr-footer");
+      if (qrFooter) {
+        qrFooter.classList.toggle("no-print", !isBlogSubscriptionActive());
+      }
       window.print();
       if (!sessionStorage.getItem("ebook_postprint_shown")) {
         sessionStorage.setItem("ebook_postprint_shown", "1");
@@ -1057,18 +1060,18 @@
       let headerHtml = "";
       if (tpl === "modern") {
         headerHtml = `
-          <div style="background:${accent};" class="text-white px-[16mm] py-[10mm] flex justify-between items-center gap-6">
+          <div style="background:${accent};" class="text-white px-[16mm] py-[9mm] flex justify-between items-center gap-6">
             <div>
               <h1 class="text-2xl font-extrabold tracking-tight uppercase">${esc(cv.fullName || "YOUR FULL NAME")}</h1>
               ${cv.targetRole ? `<div class="text-sm font-medium opacity-90 mt-0.5">${esc(cv.targetRole)}</div>` : ""}
-              <div class="text-[11px] opacity-85 mt-2.5 leading-relaxed">${contactBits}</div>
+              <div class="text-[11px] opacity-85 mt-2 leading-relaxed">${contactBits}</div>
             </div>
             ${photoHtml}
           </div>
         `;
       } else if (tpl === "classic") {
         headerHtml = `
-          <div class="px-[16mm] pt-[14mm] pb-[5mm] text-center border-b-2" style="border-color:${accent};">
+          <div class="px-[16mm] pt-[12mm] pb-[4mm] text-center border-b-2" style="border-color:${accent};">
             <h1 class="font-serif-cv text-2xl font-bold tracking-wide uppercase" style="color:${accent};">${esc(cv.fullName || "YOUR FULL NAME")}</h1>
             ${cv.targetRole ? `<div class="text-xs font-semibold uppercase tracking-widest text-slate-600 mt-1">${esc(cv.targetRole)}</div>` : ""}
             <div class="text-[11px] text-slate-600 mt-2">${contactBits}</div>
@@ -1076,11 +1079,11 @@
         `;
       } else {
         headerHtml = `
-          <div class="px-[16mm] pt-[13mm] pb-[5mm] border-b-2 flex justify-between items-start gap-6" style="border-color:${accent};">
-            <div class="flex-1 pt-1">
+          <div class="px-[16mm] pt-[11mm] pb-[4mm] border-b-2 flex justify-between items-start gap-6" style="border-color:${accent};">
+            <div class="flex-1 pt-0.5">
               <h1 class="text-2xl font-extrabold tracking-tight uppercase" style="color:${accent};">${esc(cv.fullName || "YOUR FULL NAME")}</h1>
               ${cv.targetRole ? `<div class="text-sm font-semibold text-slate-700 mt-0.5">${esc(cv.targetRole)}</div>` : ""}
-              <div class="text-[11px] text-slate-600 mt-3 space-y-0.5 leading-relaxed">
+              <div class="text-[11px] text-slate-600 mt-2.5 space-y-0.5 leading-relaxed">
                 ${cv.phone || cv.email ? `<div>${[cv.phone, cv.email].filter(Boolean).map(esc).join(" &nbsp;&bull;&nbsp; ")}</div>` : ""}
                 ${cv.location || cv.link ? `<div>${[cv.location, cv.link].filter(Boolean).map(esc).join(" &nbsp;&bull;&nbsp; ")}</div>` : ""}
               </div>
@@ -1091,10 +1094,10 @@
       }
 
       const secHeading = (title) => `
-        <h2 class="text-[11px] font-extrabold uppercase tracking-wider pb-1 mb-2 border-b" style="color:${accent}; border-color:${accent}33;">${title}</h2>
+        <h2 class="text-[11px] font-extrabold uppercase tracking-wider pb-1 mb-1.5 border-b" style="color:${accent}; border-color:${accent}33;">${title}</h2>
       `;
 
-      let bodyHtml = `<div class="px-[16mm] py-[6mm] space-y-4 flex-1 text-[11.5px] leading-relaxed text-slate-800">`;
+      let bodyHtml = `<div class="px-[16mm] py-[4mm] space-y-3 flex-1 text-[11px] leading-snug text-slate-800">`;
 
       if (cv.summary) {
         bodyHtml += `<div>${secHeading("Professional Summary")}<p>${esc(cv.summary)}</p></div>`;
@@ -1103,35 +1106,35 @@
       if (skillsArr.length || cv.languages) {
         bodyHtml += `<div>${secHeading("Core Skills & Languages")}`;
         if (skillsArr.length) {
-          bodyHtml += `<div class="flex flex-wrap gap-1.5">${skillsArr.map(s => `<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10.5px] font-medium text-slate-800">${esc(s)}</span>`).join("")}</div>`;
+          bodyHtml += `<div class="flex flex-wrap gap-1.5">${skillsArr.map(s => `<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-medium text-slate-800">${esc(s)}</span>`).join("")}</div>`;
         }
         if (cv.languages) {
-          bodyHtml += `<div class="mt-2 text-[11px]"><strong class="text-slate-900">Languages:</strong> ${esc(cv.languages)}</div>`;
+          bodyHtml += `<div class="mt-1.5 text-[10.5px]"><strong class="text-slate-900">Languages:</strong> ${esc(cv.languages)}</div>`;
         }
         bodyHtml += `</div>`;
       }
 
       if (eduArr.length) {
-        bodyHtml += `<div>${secHeading("Education")}<div class="space-y-2">` + eduArr.map(e => `
+        bodyHtml += `<div>${secHeading("Education")}<div class="space-y-1.5">` + eduArr.map(e => `
           <div class="flex justify-between items-baseline gap-4">
             <div>
               <div class="font-bold text-slate-900">${esc(e.degree)}</div>
-              <div class="text-slate-600 text-[11px]">${esc(e.institute)}</div>
+              <div class="text-slate-600 text-[10.5px]">${esc(e.institute)}</div>
             </div>
             <div class="text-right shrink-0">
-              <div class="font-semibold text-slate-800 text-[11px]">${esc(e.year)}</div>
-              ${e.score ? `<div class="text-[10.5px] font-semibold" style="color:${accent};">${esc(e.score)}</div>` : ""}
+              <div class="font-semibold text-slate-800 text-[10.5px]">${esc(e.year)}</div>
+              ${e.score ? `<div class="text-[10px] font-semibold" style="color:${accent};">${esc(e.score)}</div>` : ""}
             </div>
           </div>
         `).join("") + `</div></div>`;
       }
 
       if (projArr.length) {
-        bodyHtml += `<div>${secHeading("Projects & Practical Work")}<div class="space-y-2.5">` + projArr.map(p => `
+        bodyHtml += `<div>${secHeading("Projects & Practical Work")}<div class="space-y-2">` + projArr.map(p => `
           <div>
             <div class="flex justify-between items-baseline gap-2">
               <span class="font-bold text-slate-900">${esc(p.title)}</span>
-              ${p.tools ? `<span class="text-[10.5px] font-semibold text-slate-500">${esc(p.tools)}</span>` : ""}
+              ${p.tools ? `<span class="text-[10px] font-semibold text-slate-500">${esc(p.tools)}</span>` : ""}
             </div>
             ${p.desc ? `<p class="mt-0.5 text-slate-700 whitespace-pre-line">${esc(p.desc)}</p>` : ""}
           </div>
@@ -1139,11 +1142,11 @@
       }
 
       if (expArr.length) {
-        bodyHtml += `<div>${secHeading("Internships & Work Experience")}<div class="space-y-2.5">` + expArr.map(e => `
+        bodyHtml += `<div>${secHeading("Internships & Work Experience")}<div class="space-y-2">` + expArr.map(e => `
           <div>
             <div class="flex justify-between items-baseline gap-2">
               <div><span class="font-bold text-slate-900">${esc(e.role)}</span>${e.company ? ` <span class="text-slate-600">— ${esc(e.company)}</span>` : ""}</div>
-              <span class="text-[10.5px] font-semibold text-slate-500 shrink-0">${esc(e.duration)}</span>
+              <span class="text-[10px] font-semibold text-slate-500 shrink-0">${esc(e.duration)}</span>
             </div>
             ${e.desc ? `<p class="mt-0.5 text-slate-700 whitespace-pre-line">${esc(e.desc)}</p>` : ""}
           </div>
@@ -1156,10 +1159,10 @@
 
       if (cv.declaration) {
         bodyHtml += `
-          <div class="pt-2">
+          <div class="pt-1">
             ${secHeading("Declaration")}
-            <p class="text-[10.5px] text-slate-600">I hereby declare that all the information furnished above is true and accurate to the best of my knowledge and belief.</p>
-            <div class="mt-4 flex justify-between items-end text-[11px] font-semibold text-slate-800">
+            <p class="text-[10px] text-slate-600">I hereby declare that all the information furnished above is true and accurate to the best of my knowledge and belief.</p>
+            <div class="mt-3 flex justify-between items-end text-[10.5px] font-semibold text-slate-800">
               <span>Place: ${esc((cv.location || "").split(",")[0] || "____________")}</span>
               <span>Signature: ${esc(cv.fullName || "__________________")}</span>
             </div>
@@ -1174,16 +1177,16 @@
         const qrPaid = isBlogSubscriptionActive();
         const displayUrl = getLiveQrUrl().replace(/^https?:\/\//, "");
         qrFooterHtml = `
-          <div class="mt-auto px-[16mm] py-[5mm] bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-4 ${qrPaid ? "" : "no-print"}">
+          <div id="cv-qr-footer" class="mt-auto px-[16mm] py-[4mm] bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-4 ${qrPaid ? "" : "no-print"}">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${accent};">Scan to Read My Digital Blog Intro</div>
                 ${qrPaid ? "" : `<span class="text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded">Preview Only &bull; Activate to Print</span>`}
               </div>
-              <div class="text-[10.5px] text-slate-600 mt-0.5">Short digital blog post introduction &amp; contact card.</div>
-              <div class="text-[9.5px] text-slate-400 mt-1 font-mono">${esc(displayUrl)} &bull; ${esc(siteName)}</div>
+              <div class="text-[10px] text-slate-600 mt-0.5">Short digital blog post introduction &amp; contact card.</div>
+              <div class="text-[9px] text-slate-400 mt-0.5 font-mono">${esc(displayUrl)} &bull; ${esc(siteName)}</div>
             </div>
-            <div id="cv-qr-box" class="bg-white p-1.5 rounded border border-slate-300 shrink-0"></div>
+            <div id="cv-qr-box" class="bg-white p-1 rounded border border-slate-300 shrink-0"></div>
           </div>
         `;
       }
@@ -1195,8 +1198,8 @@
         if (qrEl && window.QRCode) {
           new QRCode(qrEl, {
             text: getLiveQrUrl(),
-            width: 64,
-            height: 64,
+            width: 58,
+            height: 58,
             colorDark: "#0f172a",
             colorLight: "#ffffff",
             correctLevel: QRCode.CorrectLevel.M
@@ -1223,7 +1226,11 @@
           supabaseClient.auth.signOut().then(() => {
             currentUser = null;
             isSavedInCloud = false;
+            state.subscription = { planYears: 1, expiresAt: null, paidActive: false, remindersSent: [] };
+            saveLocalDraft();
             updateAuthUi();
+            syncRegionLabelsAndLinks();
+            renderPreview();
             showToast("Logged out.");
           });
         }
@@ -1243,7 +1250,7 @@
       const isUp = mode === "signup";
       document.getElementById("mode-signup-btn").className = "flex-1 py-2 text-xs font-bold rounded-lg " + (isUp ? "bg-white text-indigo-600 shadow-sm" : "text-slate-600");
       document.getElementById("mode-login-btn").className = "flex-1 py-2 text-xs font-bold rounded-lg " + (!isUp ? "bg-white text-indigo-600 shadow-sm" : "text-slate-600");
-      document.getElementById("auth-heading").textContent = isUp ? "Save Your CV & Activate QR" : "Welcome Back";
+      document.getElementById("auth-heading").textContent = isUp ? "Save Your CV & Blog Draft" : "Welcome Back";
       document.getElementById("auth-submit-btn").textContent = isUp ? "Create Free Account →" : "Login →";
       document.getElementById("auth-error").classList.add("hidden");
     }
@@ -1278,17 +1285,10 @@
       currentUser = res.data.user;
       updateAuthUi();
       const shouldSave = pendingSaveAfterAuth;
-      const shouldActivate = pendingActivation;
       closeAuthModal();
       showToast(authMode === "signup" ? "Account created!" : "Logged in!");
 
-      if (authMode === "login") {
-        await loadFromCloud();
-      }
-      if (shouldActivate) {
-        pendingActivation = false;
-        activateOneYearPass();
-      }
+      await loadFromCloud();
       if (shouldSave) {
         await saveToCloud();
       }
@@ -1317,25 +1317,25 @@
         state.template = data.template || "fresher";
         state.cv = Object.assign({}, DEFAULT_STATE.cv, data.cv_data || {});
         state.profile = Object.assign({}, DEFAULT_STATE.profile, data.profile_data || {});
-        if (data.expires_at) {
-          state.subscription.expiresAt = data.expires_at;
-          state.subscription.planYears = data.plan_years || 1;
-          state.subscription.paidActive = new Date(data.expires_at).getTime() > Date.now();
-        }
-        state.subscription.remindersSent = Array.isArray(data.reminders_sent) ? data.reminders_sent : [];
+        const activeInDb = Boolean(data.is_qr_active) && Boolean(data.expires_at) && (new Date(data.expires_at).getTime() > Date.now());
+        state.subscription = {
+          planYears: data.plan_years || 1,
+          expiresAt: activeInDb ? data.expires_at : null,
+          paidActive: activeInDb,
+          remindersSent: Array.isArray(data.reminders_sent) ? data.reminders_sent : []
+        };
         isSavedInCloud = true;
         saveLocalDraft();
         populateInputs();
         document.getElementById("save-status").textContent = "Synced ✓";
+      } else {
+        state.subscription = { planYears: 1, expiresAt: null, paidActive: false, remindersSent: [] };
+        syncRegionLabelsAndLinks();
+        renderPreview();
       }
     }
 
     function handleSaveClick() {
-      if (!isBlogSubscriptionActive()) {
-        window.openBlogPaywallModal();
-        showToast("Activate the 1-year #renewable Digital Blog + QR pass first.");
-        return;
-      }
       if (!currentUser) {
         pendingSaveAfterAuth = true;
         openAuthModal();
@@ -1346,10 +1346,6 @@
 
     async function saveToCloud() {
       if (!currentUser) return;
-      if (!isBlogSubscriptionActive()) {
-        window.openBlogPaywallModal();
-        return;
-      }
       const btn = document.getElementById("save-btn");
       const status = document.getElementById("save-status");
 
@@ -1363,6 +1359,7 @@
       btn.disabled = true;
       btn.textContent = "Saving...";
 
+      const activePass = isBlogSubscriptionActive();
       const payload = {
         user_id: currentUser.id,
         candidate_email: currentUser.email,
@@ -1371,9 +1368,9 @@
         profile_data: state.profile,
         template: state.template,
         plan_years: 1,
-        expires_at: state.subscription.expiresAt,
-        reminders_sent: Array.isArray(state.subscription.remindersSent) ? state.subscription.remindersSent : [],
-        is_qr_active: true,
+        expires_at: activePass ? state.subscription.expiresAt : null,
+        reminders_sent: activePass ? (Array.isArray(state.subscription.remindersSent) ? state.subscription.remindersSent : []) : [],
+        is_qr_active: activePass,
         updated_at: new Date().toISOString()
       };
 
@@ -1395,11 +1392,16 @@
       }
 
       isSavedInCloud = true;
-      status.textContent = "Live ✓";
+      status.textContent = activePass ? "Live ✓" : "Draft Saved ✓";
       saveLocalDraft();
       updateQrHint();
       renderPreview();
-      showToast("Saved! Your 1-Yr Digital Blog & QR is LIVE at /u?id=" + state.username);
+
+      if (activePass) {
+        showToast("Saved! Your 1-Yr Digital Blog & QR is LIVE at /u?id=" + state.username);
+      } else {
+        showToast("CV & blog draft saved! Activate the 1-year pass to publish QR.");
+      }
     }
 
     (async function init() {
@@ -1411,19 +1413,11 @@
         await loadFromCloud();
       }
       const params = new URLSearchParams(window.location.search);
-      if (params.get("activated") === "1") {
+      if (params.get("checkout_return") === "1" || params.get("activated") === "1") {
         window.history.replaceState({}, "", "/builder.html");
         switchEditorTab("qr");
-        if (currentUser) {
-          activateOneYearPass();
-          showToast("Payment confirmed! 1-Year Digital Blog + QR unlocked.");
-          await saveToCloud();
-        } else {
-          pendingActivation = true;
-          pendingSaveAfterAuth = true;
-          activateOneYearPass();
-          showToast("Payment confirmed! Sign up or log in to publish your 1-Year QR Blog.");
-          openAuthModal();
+        if (!isBlogSubscriptionActive()) {
+          showToast("Returned from checkout — your 1-year pass activates once verified on your account.");
         }
       } else if (params.get("renew") === "1") {
         switchEditorTab("qr");
