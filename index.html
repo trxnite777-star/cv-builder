@@ -23,13 +23,13 @@
         <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">QR</span>
         <span class="brand-name">ScanCV</span>
       </a>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 sm:gap-3">
         <a href="#interview-guide" class="text-xs sm:text-sm font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-1.5 rounded-lg transition">
           E-Book (<span class="local-ebook-price">&#8377;59</span>)
         </a>
         <a href="/builder.html" class="text-sm font-medium text-slate-600 hover:text-slate-900 hidden sm:inline">Login</a>
         <a href="/builder.html" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-sm transition">
-          Build Free CV &rarr;
+          Build CV &rarr;
         </a>
       </div>
     </div>
@@ -41,27 +41,27 @@
       <div>
         <div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold px-3 py-1.5 rounded-full mb-5">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          CV Builder Free &bull; Optional Digital Blog &amp; QR Add-On
+          1-Yr Renewable Digital Blog + QR (<span class="local-blog-price">&#8377;4.99</span>)
         </div>
         <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
           Stop Getting Lost in a Stack of <span class="text-indigo-600">Paper CVs.</span>
         </h1>
         <p class="mt-5 text-lg text-slate-600 leading-relaxed">
-          Create a clean CV in minutes, or unlock a <strong class="text-slate-800">short digital blog introduction + QR scanner</strong> so recruiters see your story and proof in one scan.
+          Create a clean CV in minutes, or activate a <strong class="text-slate-800">short digital blog introduction + QR scanner</strong> (<span class="local-blog-price">&#8377;4.99</span> / 1 year, renewable) so recruiters see your story and proof on scan.
         </p>
         <div class="mt-8 flex flex-col sm:flex-row gap-3">
           <a href="/builder.html" class="inline-flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-7 py-3.5 rounded-xl shadow-md transition text-base">
-            Build My CV Now &rarr;
+            Start Building CV &rarr;
           </a>
-          <a href="#promo-showcase" class="inline-flex items-center justify-center bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold px-6 py-3.5 rounded-xl transition text-base">
-            Watch Preview
-          </a>
+          <button type="button" onclick="window.openBlogPaywallModal()" class="inline-flex items-center justify-center bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold px-6 py-3.5 rounded-xl transition text-base">
+            Digital Blog + QR (<span class="local-blog-price">&#8377;4.99</span> / Yr)
+          </button>
         </div>
         <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
           <span>&#10003; A4 PDF Resume</span>
           <span>&#10003; 35&times;45mm Photo Box</span>
           <span>&#10003; AI Bullet Polish</span>
-          <span>&#10003; Paid Digital Blog + QR</span>
+          <span>&#10003; Renewable 1-Yr QR Blog</span>
         </div>
       </div>
 
@@ -88,7 +88,7 @@
           </div>
           <div class="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between bg-indigo-50/70 -mx-2 px-3 py-2.5 rounded-xl border border-indigo-100">
             <div>
-              <div class="text-[11px] font-bold text-indigo-900 uppercase tracking-wide">Digital Blog QR</div>
+              <div class="text-[11px] font-bold text-indigo-900 uppercase tracking-wide">Digital Blog QR &bull; #Renewable</div>
               <div class="text-[11px] text-indigo-700 mt-0.5">Scanner opens your short blog intro &amp; contact!</div>
             </div>
             <div class="w-12 h-12 bg-white p-1.5 rounded-lg border border-indigo-200 shrink-0 grid grid-cols-3 gap-0.5">
@@ -106,7 +106,7 @@
   <section id="promo-showcase" class="bg-white border-y border-slate-200 py-14">
     <div class="max-w-5xl mx-auto px-4 sm:px-6">
       <div class="text-center max-w-2xl mx-auto mb-8">
-        <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full">Visual Walkthrough</span>
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full">Ad Campaign Walkthrough</span>
         <h2 id="promo-video-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">See How EASY RESUME MAKER + Hired in 90 Seconds Lands Offers</h2>
       </div>
       <div id="promo-video-container" class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 shadow-lg max-w-3xl mx-auto"></div>
@@ -142,11 +142,11 @@
               Get the E-Book &mdash; <span class="local-ebook-price">&#8377;59</span> &rarr;
             </button>
             <button type="button" onclick="window.openBlogPaywallModal()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold px-5 py-3.5 rounded-xl transition text-sm">
-              Digital Blog + QR (<span class="local-blog-price">&#8377;2</span>)
+              Digital Blog + QR (<span class="local-blog-price">&#8377;4.99</span> / 1 Yr)
             </button>
           </div>
           <p class="mt-3 text-[11px] text-slate-400">
-            Showing price for <span id="detected-region-label" class="text-slate-200 font-semibold">your location</span> &bull;
+            Showing price for <span id="detected-region-label" class="text-slate-200 font-semibold">India (INR)</span> &bull;
             <button type="button" onclick="window.toggleRegionOverride()" class="underline hover:text-white">Switch region</button>
           </p>
         </div>
@@ -182,25 +182,25 @@
     </div>
   </div>
 
-  <!-- Digital Blog + QR Scanner Paywall Modal -->
+  <!-- Digital Blog + QR Scanner Paywall Modal (1 Year · #Renewable) -->
   <div id="blog-paywall-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative">
       <button type="button" onclick="window.closeModal('blog-paywall-modal')" aria-label="Close" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xl font-bold">&times;</button>
       <div class="bg-indigo-950 text-white p-5">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-400/20 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 rounded-full">Paid Feature &bull; Digital Blog + QR</span>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-400/20 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 rounded-full">1 Year Subscription &bull; #Renewable</span>
         <h3 class="text-lg font-extrabold mt-2">Short Digital Blog Intro &amp; Scanner Access</h3>
-        <p class="text-xs text-indigo-200 mt-1">Turn your resume into a scannable digital blog introduction. Pauses on expiry until renewed.</p>
+        <p class="text-xs text-indigo-200 mt-1">Turn your resume into a scannable digital blog post introduction. Includes 5 email reminders across 26 days before expiry.</p>
       </div>
       <div class="p-5 space-y-4">
         <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-4">
           <div>
-            <div class="text-xs font-bold text-slate-800">Digital Blog + QR Scanner Pass</div>
-            <div class="text-[11px] text-slate-500">5 email reminders starting 26 days before expiry</div>
+            <div class="text-xs font-bold text-slate-800">1-Year Digital Blog + QR Pass (#Renewable)</div>
+            <div class="text-[11px] text-slate-500">Pauses after 1 year unless renewed</div>
           </div>
-          <div class="text-2xl font-extrabold text-indigo-700 local-blog-price">&#8377;2</div>
+          <div class="text-2xl font-extrabold text-indigo-700 local-blog-price">&#8377;4.99</div>
         </div>
         <a id="blog-buy-link" href="/builder.html" class="block w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center shadow-sm transition">
-          Unlock Digital Blog + QR (<span class="local-blog-price">&#8377;2</span>) &rarr;
+          Pay <span class="local-blog-price">&#8377;4.99</span> for 1-Year Blog + QR &rarr;
         </a>
         <p id="blog-checkout-hint" class="text-[11px] text-slate-500 text-center"></p>
       </div>
@@ -223,7 +223,7 @@
       if (yrEl) yrEl.textContent = new Date().getFullYear();
 
       var ebook = cfg.EBOOK || {};
-      var blog = cfg.QR_BLOG_PAYWALL || {};
+      var blog = cfg.QR_BLOG_SUBSCRIPTION || {};
       var promo = cfg.PROMO_VIDEO || {};
 
       function detectIndiaByLocale() {
@@ -241,8 +241,8 @@
       var isIndia = detectIndiaByLocale();
 
       function applyRegionPricing() {
-        var ebookPriceStr = isIndia ? ("\u20B9" + (ebook.PRICE_INR || 59)) : ("$" + (ebook.PRICE_USD || "0.99"));
-        var blogPriceStr = isIndia ? ("\u20B9" + (blog.INDIA_PRICE_INR || 2)) : ("$" + (blog.INTL_PRICE_USD || "1.20"));
+        var ebookPriceStr = isIndia ? ("\u20B9" + (ebook.PRICE_INR || 59)) : ("$" + (ebook.PRICE_USD || "1.99"));
+        var blogPriceStr = isIndia ? ("\u20B9" + (blog.INDIA_PRICE_INR || 4.99)) : ("$" + (blog.INTL_PRICE_USD || "0.99"));
 
         document.querySelectorAll(".local-ebook-price").forEach(function (el) { el.textContent = ebookPriceStr; });
         document.querySelectorAll(".local-blog-price").forEach(function (el) { el.textContent = blogPriceStr; });
@@ -265,7 +265,7 @@
             ebookLink.removeAttribute("target");
             ebookLink.onclick = function (e) {
               e.preventDefault();
-              window.showToast("Paste your Topmate E-Book link in config.js");
+              window.showToast("Paste your Topmate E-Book URL in config.js");
             };
             if (ebookHint) ebookHint.textContent = "Set TOPMATE_EBOOK_" + (isIndia ? "INR" : "USD") + "_URL in config.js.";
           }
@@ -279,10 +279,12 @@
             blogLink.href = blogUrl;
             blogLink.target = "_blank";
             blogLink.rel = "noopener noreferrer";
-            blogLink.onclick = null;
-            if (blogHint) blogHint.textContent = "Complete payment, then activate your QR blog in the builder.";
+            blogLink.onclick = function () {
+              try { localStorage.setItem("pending_blog_sub_checkout", "1"); } catch (e) {}
+            };
+            if (blogHint) blogHint.textContent = "After payment, open CV Builder to activate your 1-year QR blog.";
           } else {
-            blogLink.href = "/builder.html";
+            blogLink.href = "/builder.html?renew=1";
             blogLink.removeAttribute("target");
             blogLink.onclick = null;
             if (blogHint) blogHint.textContent = "Opens CV Builder — or set TOPMATE_BLOG_" + (isIndia ? "INR" : "USD") + "_URL in config.js.";
@@ -309,7 +311,7 @@
             '<div class="aspect-video w-full bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white flex flex-col items-center justify-center p-6 text-center">' +
               '<div class="w-14 h-14 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-lg mb-3">&#9654;</div>' +
               '<div class="text-base sm:text-lg font-extrabold">Ad Campaign Video Showcase Slot Ready</div>' +
-              '<p class="text-xs sm:text-sm text-slate-300 max-w-md mt-1.5">' + (promo.CAPTION || "Visually walks viewers through building a CV, scanning the QR blog, and getting the E-Book.") + '</p>' +
+              '<p class="text-xs sm:text-sm text-slate-300 max-w-md mt-1.5">' + (promo.CAPTION || "Short ad campaign preview slot — shows the CV builder, QR blog, and E-Book.") + '</p>' +
               '<span class="mt-4 text-[11px] font-mono text-indigo-300 bg-white/10 px-3 py-1 rounded-full">Set PROMO_VIDEO.VIDEO_URL in config.js when ready</span>' +
             '</div>';
         }
