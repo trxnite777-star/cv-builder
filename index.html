@@ -113,7 +113,7 @@
     </div>
   </section>
 
-  <!-- E-Book Showcase Section (Single Location-Matched Price Only) -->
+  <!-- E-Book Showcase Section (Automatic Location Pricing Only) -->
   <section id="interview-guide" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 lg:py-20">
     <div class="bg-slate-900 rounded-3xl shadow-2xl overflow-hidden border border-slate-800">
       <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center p-6 sm:p-10 lg:p-12">
@@ -146,8 +146,7 @@
             </button>
           </div>
           <p class="mt-3 text-[11px] text-slate-400">
-            Showing price for <span id="detected-region-label" class="text-slate-200 font-semibold">India (INR)</span> &bull;
-            <button type="button" onclick="window.toggleRegionOverride()" class="underline hover:text-white">Switch region</button>
+            Pricing automatically matched to <span id="detected-region-label" class="text-slate-200 font-semibold">your location</span>.
           </p>
         </div>
       </div>
@@ -227,9 +226,6 @@
       var promo = cfg.PROMO_VIDEO || {};
 
       function detectIndiaByLocale() {
-        var saved = localStorage.getItem("region_override");
-        if (saved === "IN") return true;
-        if (saved === "INTL") return false;
         try {
           var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
           if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") return true;
@@ -292,11 +288,20 @@
         }
       }
 
-      window.toggleRegionOverride = function () {
-        isIndia = !isIndia;
-        localStorage.setItem("region_override", isIndia ? "IN" : "INTL");
-        applyRegionPricing();
-      };
+      // Automatic edge country check via Cloudflare /cdn-cgi/trace (no manual toggle)
+      fetch("/cdn-cgi/trace", { cache: "no-store" })
+        .then(function (r) { return r.text(); })
+        .then(function (txt) {
+          var m = txt.match(/\bloc=([A-Z]{2})\b/);
+          if (m && m[1]) {
+            var nextIndia = m[1] === "IN";
+            if (nextIndia !== isIndia) {
+              isIndia = nextIndia;
+              applyRegionPricing();
+            }
+          }
+        })
+        .catch(function () {});
 
       function renderPromoVideoSlot() {
         var box = document.getElementById("promo-video-container");
