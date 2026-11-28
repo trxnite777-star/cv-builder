@@ -297,7 +297,7 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Choose Your Custom QR Link Name</label>
           <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500">
-            <span class="bg-slate-100 text-slate-500 text-xs px-2.5 py-2.5 border-r border-slate-200 font-medium">/u/</span>
+            <span class="bg-slate-100 text-slate-500 text-xs px-2.5 py-2.5 border-r border-slate-200 font-medium">/u?id=</span>
             <input id="in-username" oninput="sanitizeUsernameInput()" type="text" placeholder="rohit-sharma" class="flex-1 text-sm px-3 py-2 focus:outline-none" />
           </div>
           <p id="live-qr-link-hint" class="text-[11px] text-slate-500 mt-1.5"></p>
@@ -599,7 +599,7 @@
 
     function getLiveQrUrl() {
       const slug = state.username || (state.cv.fullName || "candidate").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "candidate";
-      return window.location.origin + "/u/" + slug;
+      return window.location.origin + "/u?id=" + slug;
     }
 
     function updateQrHint() {
@@ -608,7 +608,7 @@
       const openBtn = document.getElementById("open-live-qr-btn");
       if (isSavedInCloud && state.username) {
         hint.innerHTML = 'Live link active: <span class="text-emerald-700 font-semibold">' + esc(url) + '</span>';
-        openBtn.href = "/u/" + state.username;
+        openBtn.href = "/u?id=" + state.username;
         openBtn.classList.remove("hidden");
       } else {
         hint.textContent = "Your QR will open: " + url + " (Click Save & Activate QR to publish)";
@@ -1136,7 +1136,7 @@
       saveLocalDraft();
       updateQrHint();
       renderPreview();
-      showToast("Saved! Your QR Story Page is now LIVE at /u/" + state.username);
+      showToast("Saved! Your QR Story Page is now LIVE at /u?id=" + state.username);
     }
 
     // Initialize session on page load
