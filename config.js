@@ -18,8 +18,8 @@ window.APP_CONFIG = {
     DAYS_PER_YEAR: 365,
     INDIA_PRICE_INR: 4.99,
     INTL_PRICE_USD: "0.99",
-    TOPMATE_BLOG_INR_URL: "", // Paste Topmate 1-Year Digital Blog + QR (INR) URL here
-    TOPMATE_BLOG_USD_URL: "", // Paste Topmate 1-Year Digital Blog + QR (USD) URL here
+    TOPMATE_BLOG_INR_URL: "https://topmate.io/trx_nite/2431755", // Paste Topmate 1-Year Digital Blog + QR (INR) URL here
+    TOPMATE_BLOG_USD_URL: "https://topmate.io/trx_nite/2431755", // Paste Topmate 1-Year Digital Blog + QR (USD) URL here
     REMINDER_WINDOW_DAYS: 26,
     REMINDERS_COUNT: 5,
     REMINDER_DAYS_BEFORE_EXPIRY: [26, 20, 14, 7, 2]
