@@ -1,1 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Candidate Profile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-28 antialiased">
 
+  <!-- Loading State -->
+  <div id="loading-view" class="min-h-screen flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+    <p class="mt-4 text-sm font-medium text-slate-600">Loading candidate story...</p>
+  </div>
+
+  <!-- Error / Not Found State -->
+  <div id="error-view" class="hidden min-h-screen flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
+    <div class="w-14 h-14 rounded-2xl bg-slate-200 flex items-center justify-center text-2xl mb-4">🔍</div>
+    <h1 id="error-title" class="text-xl font-bold text-slate-900">Profile Not Found</h1>
+    <p id="error-msg" class="mt-2 text-sm text-slate-600">This QR profile link doesn't exist yet or has been moved.</p>
+    <a href="/builder.html" class="mt-6 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-6 py-3 rounded-xl shadow-sm transition">
+      Create Your Own Free CV &amp; QR Page &rarr;
+    </a>
+  </div>
+
+  <!-- Profile Content -->
+  <main id="profile-view" class="hidden max-w-2xl mx-auto px-4 pt-6 space-y-4">
+
+    <!-- Top Brand Strip -->
+    <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+      <a href="/" class="font-semibold text-indigo-600 hover:underline flex items-center gap-1.5">
+        <span class="w-5 h-5 rounded bg-indigo-600 text-white inline-flex items-center justify-center text-[10px] font-bold">QR</span>
+        <span class="brand-name">ScanCV</span> Candidate Story
+      </a>
+      <span id="availability-badge" class="hidden bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-1 rounded-full text-[11px]"></span>
+    </div>
+
+    <!-- Hero Card -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="h-20 bg-gradient-to-r from-indigo-600 via-blue-600 to-slate-800"></div>
+      <div class="px-6 pb-6 -mt-10">
+        <div class="flex items-end justify-between gap-4">
+          <div id="avatar-box" class="w-20 h-20 rounded-2xl border-4 border-white shadow-md bg-indigo-100 text-indigo-700 font-extrabold text-2xl flex items-center justify-center overflow-hidden shrink-0"></div>
+          <button onclick="shareProfile()" class="mb-1 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition">
+            Share Link
+          </button>
+        </div>
+        <h1 id="p-name" class="mt-3 text-2xl font-extrabold text-slate-900 leading-tight"></h1>
+        <p id="p-role" class="text-sm font-semibold text-indigo-600 mt-0.5"></p>
+        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+          <span id="p-location" class="hidden"></span>
+          <a id="p-link" href="#" target="_blank" rel="noopener" class="hidden text-indigo-600 hover:underline font-medium">Portfolio / LinkedIn &nearr;</a>
+        </div>
+        <p id="p-summary" class="mt-4 text-sm text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-100 hidden"></p>
+      </div>
+    </section>
+
+    <!-- My Story Card -->
+    <section id="sec-story" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Beyond The Paper CV</div>
+      <h2 class="text-lg font-bold text-slate-900">Who I Am &amp; My Journey</h2>
+      <p id="p-story" class="mt-3 text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+    </section>
+
+    <!-- Why Hire Me & Expectations Card -->
+    <section id="sec-pitch" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+      <div id="block-why" class="hidden">
+        <h2 class="text-lg font-bold text-slate-900">Why You Should Hire Me</h2>
+        <p id="p-why" class="mt-2 text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+      </div>
+      <div id="block-expectations" class="hidden pt-4 border-t border-slate-100">
+        <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">What I'm Looking For</h3>
+        <p id="p-expectations" class="mt-1.5 text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+      </div>
+    </section>
+
+    <!-- Skills & Languages Card -->
+    <section id="sec-skills" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <h2 class="text-lg font-bold text-slate-900">Skills &amp; Strengths</h2>
+      <div id="p-skills" class="mt-3 flex flex-wrap gap-2"></div>
+      <div id="block-languages" class="hidden mt-4 pt-4 border-t border-slate-100 text-xs text-slate-600">
+        <strong class="text-slate-800">Languages:</strong> <span id="p-languages"></span>
+      </div>
+    </section>
+
+    <!-- Projects Card -->
+    <section id="sec-projects" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <h2 class="text-lg font-bold text-slate-900 mb-3">Projects &amp; Proof of Work</h2>
+      <div id="p-projects" class="space-y-3"></div>
+    </section>
+
+    <!-- Experience Card -->
+    <section id="sec-experience" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <h2 class="text-lg font-bold text-slate-900 mb-3">Experience &amp; Internships</h2>
+      <div id="p-experience" class="space-y-4"></div>
+    </section>
+
+    <!-- Education Card -->
+    <section id="sec-education" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <h2 class="text-lg font-bold text-slate-900 mb-3">Education</h2>
+      <div id="p-education" class="space-y-3"></div>
+    </section>
+
+    <!-- Certifications Card -->
+    <section id="sec-certs" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <h2 class="text-lg font-bold text-slate-900 mb-2">Certifications &amp; Achievements</h2>
+      <ul id="p-certs" class="list-disc pl-5 text-sm text-slate-700 space-y-1"></ul>
+    </section>
+
+    <!-- Viral Growth Footer -->
+    <div class="text-center pt-4 pb-6">
+      <a href="/builder.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-indigo-600 transition">
+        Want a smart QR Story Page on your CV? Build yours free on <strong class="brand-name underline">ScanCV</strong> &rarr;
+      </a>
+    </div>
+  </main>
+
+  <!-- Sticky Bottom Action Bar for Recruiters -->
+  <div id="action-bar" class="hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 p-3 z-40 shadow-lg">
+    <div class="max-w-2xl mx-auto flex gap-2.5">
+      <a id="btn-call" href="#" class="hidden flex-1 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold py-3 rounded-xl text-center transition">
+        Call
+      </a>
+      <a id="btn-wa" href="#" target="_blank" rel="noopener" class="hidden flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-3 rounded-xl text-center transition">
+        WhatsApp
+      </a>
+      <a id="btn-email" href="#" class="hidden flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-3 rounded-xl text-center transition">
+        Email
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const cfg = window.APP_CONFIG || {};
+    const siteName = cfg.SITE_NAME || "ScanCV";
+    document.querySelectorAll(".brand-name").forEach(el => el.textContent = siteName);
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getUsernameFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("id")) return params.get("id").trim().toLowerCase();
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      const uIndex = parts.indexOf("u");
+      if (uIndex !== -1 && parts[uIndex + 1]) {
+        return decodeURIComponent(parts[uIndex + 1]).trim().toLowerCase();
+      }
+      return "";
+    }
+
+    function formatWhatsAppNumber(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.length === 10) return "91" + digits;
+      return digits;
+    }
+
+    function showError(title, msg) {
+      document.getElementById("loading-view").classList.add("hidden");
+      document.getElementById("error-title").textContent = title;
+      document.getElementById("error-msg").textContent = msg;
+      document.getElementById("error-view").classList.remove("hidden");
+    }
+
+    function shareProfile() {
+      if (navigator.share) {
+        navigator.share({ title: document.title, url: window.location.href }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(window.location.href);
+        alert("Profile link copied!");
+      }
+    }
+
+    async function loadProfile() {
+      const username = getUsernameFromUrl();
+      if (!username) {
+        showError("No Username Provided", "Scan a valid CV QR code or check the profile link.");
+        return;
+      }
+
+      const supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+      const { data, error } = await supabaseClient
+        .from("resumes")
+        .select("username, cv_data, profile_data, is_qr_active")
+        .eq("username", username)
+        .maybeSingle();
+
+      if (error || !data) {
+        showError("Profile Not Found", "We couldn't find a candidate page for \"" + username + "\".");
+        return;
+      }
+
+      if (data.is_qr_active === false) {
+        showError("QR Page Inactive", "This candidate's QR Story Page is not activated yet.");
+        return;
+      }
+
+      const cv = data.cv_data || {};
+      const prof = data.profile_data || {};
+      const fullName = cv.fullName || data.username;
+      document.title = fullName + " — Candidate Story | " + siteName;
+
+      // Avatar or initials
+      const avatarBox = document.getElementById("avatar-box");
+      if (cv.photoDataUrl) {
+        avatarBox.innerHTML = '<img src="' + cv.photoDataUrl + '" alt="Candidate photo" class="w-full h-full object-cover" />';
+      } else {
+        const initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "CV";
+        avatarBox.textContent = initials;
+      }
+
+      document.getElementById("p-name").textContent = fullName;
+      document.getElementById("p-role").textContent = cv.targetRole || "Job Seeker";
+
+      if (prof.availability) {
+        const badge = document.getElementById("availability-badge");
+        badge.textContent = prof.availability;
+        badge.classList.remove("hidden");
+      }
+
+      if (cv.location) {
+        const loc = document.getElementById("p-location");
+        loc.textContent = "📍 " + cv.location;
+        loc.classList.remove("hidden");
+      }
+
+      if (cv.link) {
+        const lnk = document.getElementById("p-link");
+        const href = /^https?:\/\//i.test(cv.link) ? cv.link : "https://" + cv.link;
+        lnk.href = href;
+        lnk.classList.remove("hidden");
+      }
+
+      if (cv.summary) {
+        const el = document.getElementById("p-summary");
+        el.textContent = cv.summary;
+        el.classList.remove("hidden");
+      }
+
+      // Story
+      if (prof.story) {
+        document.getElementById("p-story").textContent = prof.story;
+        document.getElementById("sec-story").classList.remove("hidden");
+      }
+
+      // Why Hire Me & Expectations
+      if (prof.whyHireMe || prof.expectations) {
+        document.getElementById("sec-pitch").classList.remove("hidden");
+        if (prof.whyHireMe) {
+          document.getElementById("p-why").textContent = prof.whyHireMe;
+          document.getElementById("block-why").classList.remove("hidden");
+        }
+        if (prof.expectations) {
+          document.getElementById("p-expectations").textContent = prof.expectations;
+          document.getElementById("block-expectations").classList.remove("hidden");
+        }
+      }
+
+      // Skills
+      const skills = String(cv.skills || "").split(",").map(s => s.trim()).filter(Boolean);
+      if (skills.length || cv.languages) {
+        document.getElementById("sec-skills").classList.remove("hidden");
+        document.getElementById("p-skills").innerHTML = skills
+          .map(s => '<span class="px-3 py-1 bg-indigo-50 text-indigo-800 border border-indigo-100 rounded-full text-xs font-semibold">' + esc(s) + '</span>')
+          .join("");
+        if (cv.languages) {
+          document.getElementById("p-languages").textContent = cv.languages;
+          document.getElementById("block-languages").classList.remove("hidden");
+        }
+      }
+
+      // Projects
+      const projects = (cv.projects || []).filter(p => p.title || p.desc);
+      if (projects.length) {
+        document.getElementById("sec-projects").classList.remove("hidden");
+        document.getElementById("p-projects").innerHTML = projects.map(p => `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="font-bold text-sm text-slate-900">${esc(p.title)}</h3>
+              ${p.tools ? '<span class="text-[11px] font-semibold text-indigo-600">' + esc(p.tools) + '</span>' : ''}
+            </div>
+            ${p.desc ? '<p class="mt-1.5 text-xs text-slate-700 leading-relaxed whitespace-pre-line">' + esc(p.desc) + '</p>' : ''}
+          </div>
+        `).join("");
+      }
+
+      // Experience
+      const exp = (cv.experience || []).filter(e => e.role || e.company);
+      if (exp.length) {
+        document.getElementById("sec-experience").classList.remove("hidden");
+        document.getElementById("p-experience").innerHTML = exp.map(e => `
+          <div class="border-l-2 border-indigo-200 pl-3.5">
+            <div class="flex flex-wrap justify-between gap-1">
+              <h3 class="font-bold text-sm text-slate-900">${esc(e.role)}</h3>
+              <span class="text-xs text-slate-500">${esc(e.duration)}</span>
+            </div>
+            <div class="text-xs font-semibold text-indigo-600">${esc(e.company)}</div>
+            ${e.desc ? '<p class="mt-1.5 text-xs text-slate-700 leading-relaxed whitespace-pre-line">' + esc(e.desc) + '</p>' : ''}
+          </div>
+        `).join("");
+      }
+
+      // Education
+      const edu = (cv.education || []).filter(e => e.degree || e.institute);
+      if (edu.length) {
+        document.getElementById("sec-education").classList.remove("hidden");
+        document.getElementById("p-education").innerHTML = edu.map(e => `
+          <div class="flex justify-between items-start gap-2 pb-2.5 border-b border-slate-100 last:border-0 last:pb-0">
+            <div>
+              <div class="font-bold text-sm text-slate-900">${esc(e.degree)}</div>
+              <div class="text-xs text-slate-600">${esc(e.institute)}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-semibold text-slate-800">${esc(e.year)}</div>
+              ${e.score ? '<div class="text-[11px] text-indigo-600 font-medium">' + esc(e.score) + '</div>' : ''}
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Certs
+      const certs = String(cv.certs || "").split("\n").map(c => c.trim()).filter(Boolean);
+      if (certs.length) {
+        document.getElementById("sec-certs").classList.remove("hidden");
+        document.getElementById("p-certs").innerHTML = certs.map(c => '<li>' + esc(c) + '</li>').join("");
+      }
+
+      // Action bar
+      let hasAction = false;
+      if (cv.phone) {
+        const btnCall = document.getElementById("btn-call");
+        btnCall.href = "tel:" + cv.phone.replace(/\s+/g, "");
+        btnCall.classList.remove("hidden");
+        hasAction = true;
+      }
+      const waNum = formatWhatsAppNumber(prof.whatsapp || cv.phone);
+      if (waNum) {
+        const btnWa = document.getElementById("btn-wa");
+        const msg = encodeURIComponent("Hi " + fullName + ", I scanned your CV QR code and wanted to connect regarding an opportunity.");
+        btnWa.href = "https://wa.me/" + waNum + "?text=" + msg;
+        btnWa.classList.remove("hidden");
+        hasAction = true;
+      }
+      if (cv.email) {
+        const btnEmail = document.getElementById("btn-email");
+        btnEmail.href = "mailto:" + cv.email;
+        btnEmail.classList.remove("hidden");
+        hasAction = true;
+      }
+      if (hasAction) document.getElementById("action-bar").classList.remove("hidden");
+
+      document.getElementById("loading-view").classList.add("hidden");
+      document.getElementById("profile-view").classList.remove("hidden");
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>
