@@ -635,6 +635,7 @@
       state.subscription.remindersSent = [];
       saveLocalDraft();
       syncRegionLabelsAndLinks();
+      renderPreview();
     }
 
     function syncRegionLabelsAndLinks() {
@@ -1170,11 +1171,15 @@
 
       let qrFooterHtml = "";
       if (cv.showQr !== false) {
+        const qrPaid = isBlogSubscriptionActive();
         const displayUrl = getLiveQrUrl().replace(/^https?:\/\//, "");
         qrFooterHtml = `
-          <div class="mt-auto px-[16mm] py-[5mm] bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-4">
+          <div class="mt-auto px-[16mm] py-[5mm] bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-4 ${qrPaid ? "" : "no-print"}">
             <div>
-              <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${accent};">Scan to Read My Digital Blog Intro</div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${accent};">Scan to Read My Digital Blog Intro</div>
+                ${qrPaid ? "" : `<span class="text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded">Preview Only &bull; Activate to Print</span>`}
+              </div>
               <div class="text-[10.5px] text-slate-600 mt-0.5">Short digital blog post introduction &amp; contact card.</div>
               <div class="text-[9.5px] text-slate-400 mt-1 font-mono">${esc(displayUrl)} &bull; ${esc(siteName)}</div>
             </div>
