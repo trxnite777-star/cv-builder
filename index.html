@@ -3,173 +3,453 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free AI CV Builder + Smart QR Story Page</title>
+  <title>CV Builder</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="/config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700&display=swap" rel="stylesheet" />
   <style>
-    html { scroll-behavior: smooth; }
     body { font-family: 'Inter', sans-serif; }
+    .font-serif-cv { font-family: 'Merriweather', Georgia, serif; }
+
+    /* A4 Sheet Dimensions */
+    #cv-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #111827;
+      box-sizing: border-box;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Exact Indian Passport Photo Box (35mm x 45mm) */
+    .passport-photo-box {
+      width: 35mm;
+      height: 45mm;
+      flex-shrink: 0;
+    }
+
+    /* Print Styles */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      #preview-pane {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+        height: auto !important;
+      }
+      #preview-scale-wrap {
+        transform: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+      }
+      #cv-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        min-height: 297mm !important;
+      }
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased">
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
 
-  <!-- Navbar -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <a href="/" class="flex items-center gap-2 font-extrabold text-xl tracking-tight text-slate-900">
-        <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">QR</span>
-        <span class="brand-name">ScanCV</span>
-      </a>
-      <div class="flex items-center gap-2 sm:gap-3">
-        <a href="#interview-guide" class="text-xs sm:text-sm font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-1.5 rounded-lg transition">
-          E-Book (<span class="local-ebook-price">&#8377;59</span>)
+  <!-- Top Toolbar -->
+  <header class="no-print sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <a href="/" class="flex items-center gap-2 font-extrabold text-lg text-slate-900">
+          <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">QR</span>
+          <span class="brand-name">ScanCV</span>
         </a>
-        <a href="/builder.html" class="text-sm font-medium text-slate-600 hover:text-slate-900 hidden sm:inline">Login</a>
-        <a href="/builder.html" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-sm transition">
-          Build CV &rarr;
-        </a>
+        <div class="hidden md:flex items-center gap-1.5 border-l border-slate-200 pl-3">
+          <label class="text-xs font-semibold text-slate-500">Layout:</label>
+          <select id="template-select" onchange="setTemplate(this.value)" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="fresher">Indian Fresher (35&times;45mm Photo)</option>
+            <option value="classic">ATS Classic Clean</option>
+            <option value="modern">Modern Executive Header</option>
+          </select>
+          <label class="text-xs font-semibold text-slate-500 ml-2">Accent:</label>
+          <select id="accent-select" onchange="setAccent(this.value)" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none">
+            <option value="#1e3a8a">Navy Blue</option>
+            <option value="#0f172a">Charcoal</option>
+            <option value="#0f766e">Deep Teal</option>
+            <option value="#881337">Executive Maroon</option>
+          </select>
+        </div>
       </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="save-status" class="hidden sm:inline text-xs font-medium text-slate-500 mr-1"></span>
+        <button type="button" onclick="window.openBlogPaywallModal()" class="text-xs font-bold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-2 rounded-lg transition">
+          Blog + QR (<span class="local-blog-price">&#8377;4.99</span>/Yr)
+        </button>
+        <button type="button" onclick="window.openEbookCheckout()" class="text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-2 rounded-lg transition">
+          E-Book (<span class="local-ebook-price">&#8377;59</span>)
+        </button>
+        <button id="auth-btn" onclick="openAuthModal()" class="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg transition">
+          Login / Sign Up
+        </button>
+        <button id="save-btn" onclick="handleSaveClick()" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg shadow-xs transition">
+          Activate Blog &amp; QR
+        </button>
+        <button onclick="handlePrintClick()" class="text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg shadow-xs transition">
+          Print / Save PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Controls Bar -->
+    <div class="lg:hidden flex border-t border-slate-200 bg-slate-50">
+      <button id="mob-tab-edit" onclick="switchMobilePane('edit')" class="flex-1 py-2.5 text-xs font-bold text-indigo-600 border-b-2 border-indigo-600 bg-white">
+        1. Edit Details
+      </button>
+      <button id="mob-tab-preview" onclick="switchMobilePane('preview')" class="flex-1 py-2.5 text-xs font-bold text-slate-500 border-b-2 border-transparent">
+        2. Live A4 CV Preview
+      </button>
     </div>
   </header>
 
-  <!-- Hero -->
-  <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-16 lg:pt-20 lg:pb-24">
-    <div class="grid lg:grid-cols-2 gap-12 items-center">
-      <div>
-        <div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold px-3 py-1.5 rounded-full mb-5">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          1-Yr Renewable Digital Blog + QR (<span class="local-blog-price">&#8377;4.99</span>)
-        </div>
-        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
-          Stop Getting Lost in a Stack of <span class="text-indigo-600">Paper CVs.</span>
-        </h1>
-        <p class="mt-5 text-lg text-slate-600 leading-relaxed">
-          Create a clean CV in minutes, or activate a <strong class="text-slate-800">short digital blog introduction + QR scanner</strong> (<span class="local-blog-price">&#8377;4.99</span> / 1 year, renewable) so recruiters see your story and proof on scan.
-        </p>
-        <div class="mt-8 flex flex-col sm:flex-row gap-3">
-          <a href="/builder.html" class="inline-flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-7 py-3.5 rounded-xl shadow-md transition text-base">
-            Start Building CV &rarr;
-          </a>
-          <button type="button" onclick="window.openBlogPaywallModal()" class="inline-flex items-center justify-center bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold px-6 py-3.5 rounded-xl transition text-base">
-            Digital Blog + QR (<span class="local-blog-price">&#8377;4.99</span> / Yr)
-          </button>
-        </div>
-        <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
-          <span>&#10003; A4 PDF Resume</span>
-          <span>&#10003; 35&times;45mm Photo Box</span>
-          <span>&#10003; AI Bullet Polish</span>
-          <span>&#10003; Renewable 1-Yr QR Blog</span>
-        </div>
+  <!-- Workspace -->
+  <div class="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto">
+
+    <!-- LEFT: Editor Panel -->
+    <aside id="editor-pane" class="no-print w-full lg:w-[460px] xl:w-[500px] bg-white border-r border-slate-200 lg:h-[calc(100vh-57px)] lg:overflow-y-auto shrink-0">
+
+      <!-- Mobile Layout Switcher -->
+      <div class="md:hidden p-3 bg-slate-50 border-b border-slate-200 flex gap-2">
+        <select onchange="setTemplate(this.value)" id="template-select-mob" class="flex-1 text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2 py-2">
+          <option value="fresher">Indian Fresher (Photo Box)</option>
+          <option value="classic">ATS Classic Clean</option>
+          <option value="modern">Modern Executive</option>
+        </select>
+        <select onchange="setAccent(this.value)" id="accent-select-mob" class="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2 py-2">
+          <option value="#1e3a8a">Navy</option>
+          <option value="#0f172a">Charcoal</option>
+          <option value="#0f766e">Teal</option>
+          <option value="#881337">Maroon</option>
+        </select>
       </div>
 
-      <!-- Visual Paper-to-Phone Preview Card -->
-      <div class="relative">
-        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 max-w-md mx-auto">
-          <div class="flex justify-between items-start border-b border-slate-200 pb-4">
+      <!-- Editor Tabs -->
+      <div class="sticky top-0 z-10 flex bg-white border-b border-slate-200">
+        <button id="tab-cv-btn" onclick="switchEditorTab('cv')" class="flex-1 py-3 text-xs font-bold text-indigo-600 border-b-2 border-indigo-600">
+          Tab 1: CV Details
+        </button>
+        <button id="tab-qr-btn" onclick="switchEditorTab('qr')" class="flex-1 py-3 text-xs font-bold text-slate-500 border-b-2 border-transparent hover:text-slate-800">
+          Tab 2: Digital Blog &amp; QR (#Renewable)
+        </button>
+      </div>
+
+      <!-- TAB 1: CV DETAILS -->
+      <div id="tab-cv" class="p-4 sm:p-5 space-y-6">
+
+        <div class="flex items-center justify-between bg-indigo-50 border border-indigo-100 rounded-xl px-3.5 py-2.5">
+          <span class="text-xs text-indigo-900 font-medium">Sample fresher data loaded so you can see how it looks.</span>
+          <button onclick="clearForm()" class="text-xs font-bold text-indigo-700 hover:underline shrink-0 ml-2">Clear All</button>
+        </div>
+
+        <!-- Basic Info -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">1. Contact Details</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <div class="text-lg font-bold text-slate-900">ROHIT SHARMA</div>
-              <div class="text-xs font-semibold text-indigo-600">Junior Operations &amp; Sales Executive</div>
-              <div class="text-[11px] text-slate-500 mt-1">Kolkata, WB &bull; +91 98765 43210</div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+              <input id="in-fullName" oninput="syncFromInputs()" type="text" placeholder="e.g. Rohit Sharma" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
             </div>
-            <div class="w-12 h-14 border border-dashed border-slate-300 rounded bg-slate-50 flex items-center justify-center text-[9px] text-slate-400 text-center leading-tight p-1">
-              35&times;45mm Photo
-            </div>
-          </div>
-          <div class="mt-4 space-y-2.5">
-            <div class="h-2.5 bg-slate-200 rounded w-1/3"></div>
-            <div class="h-2 bg-slate-100 rounded w-full"></div>
-            <div class="h-2 bg-slate-100 rounded w-5/6"></div>
-            <div class="h-2.5 bg-slate-200 rounded w-1/4 mt-4"></div>
-            <div class="h-2 bg-slate-100 rounded w-11/12"></div>
-            <div class="h-2 bg-slate-100 rounded w-4/5"></div>
-          </div>
-          <div class="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between bg-indigo-50/70 -mx-2 px-3 py-2.5 rounded-xl border border-indigo-100">
             <div>
-              <div class="text-[11px] font-bold text-indigo-900 uppercase tracking-wide">Digital Blog QR &bull; #Renewable</div>
-              <div class="text-[11px] text-indigo-700 mt-0.5">Scanner opens your short blog intro &amp; contact!</div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Target Job Role</label>
+              <input id="in-targetRole" oninput="syncFromInputs()" type="text" placeholder="e.g. Junior Sales Executive" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
             </div>
-            <div class="w-12 h-12 bg-white p-1.5 rounded-lg border border-indigo-200 shrink-0 grid grid-cols-3 gap-0.5">
-              <div class="bg-slate-900 rounded-sm"></div><div class="bg-slate-900"></div><div class="bg-slate-900"></div>
-              <div class="bg-slate-900"></div><div class="bg-indigo-600"></div><div class="bg-slate-900"></div>
-              <div class="bg-slate-900"></div><div class="bg-slate-900"></div><div class="bg-slate-900"></div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
+              <input id="in-phone" oninput="syncFromInputs()" type="text" placeholder="+91 98765 43210" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+              <input id="in-email" oninput="syncFromInputs()" type="email" placeholder="rohit.sharma@gmail.com" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">City &amp; State</label>
+              <input id="in-location" oninput="syncFromInputs()" type="text" placeholder="Kolkata, West Bengal" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">LinkedIn / Portfolio (Optional)</label>
+              <input id="in-link" oninput="syncFromInputs()" type="text" placeholder="linkedin.com/in/rohit" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Passport Photo Box Options -->
+          <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+            <label class="block text-xs font-bold text-slate-700">Passport Photo Box (35mm &times; 45mm)</label>
+            <div class="flex flex-wrap gap-2">
+              <select id="in-photoMode" onchange="syncFromInputs()" class="flex-1 text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">
+                <option value="placeholder">Attach Physical Photo Later (Guide Box)</option>
+                <option value="empty">Attach Later (Clean Empty Frame)</option>
+                <option value="upload">Upload Digital Photo Now</option>
+                <option value="hide">Hide Photo Box (Strict ATS)</option>
+              </select>
+              <label id="photo-upload-wrap" class="hidden cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+                Choose Image
+                <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
+              </label>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Short Video Ad Showcase Slot -->
-  <section id="promo-showcase" class="bg-white border-y border-slate-200 py-14">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6">
-      <div class="text-center max-w-2xl mx-auto mb-8">
-        <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full">Ad Campaign Walkthrough</span>
-        <h2 id="promo-video-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">See How EASY RESUME MAKER + Hired in 90 Seconds Lands Offers</h2>
-      </div>
-      <div id="promo-video-container" class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 shadow-lg max-w-3xl mx-auto"></div>
-    </div>
-  </section>
-
-  <!-- E-Book Showcase Section (Automatic Location Pricing Only) -->
-  <section id="interview-guide" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 lg:py-20">
-    <div class="bg-slate-900 rounded-3xl shadow-2xl overflow-hidden border border-slate-800">
-      <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center p-6 sm:p-10 lg:p-12">
-        <div class="lg:col-span-5 flex justify-center">
-          <div class="bg-[#f4f3ef] rounded-2xl p-4 sm:p-5 shadow-xl max-w-[300px] w-full">
-            <img id="landing-ebook-cover" src="/ebook-cover.png" alt="Hired in 90 Seconds E-Book" class="w-full h-auto rounded-xl object-cover" />
-          </div>
-        </div>
-
-        <div class="lg:col-span-7 text-white">
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider bg-amber-400 text-slate-950 px-3 py-1 rounded-full">
-            101 Rules Pocket Guide &bull; Instant PDF
-          </span>
-          <h2 id="landing-ebook-title" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-4 leading-tight">
-            Hired in 90 Seconds
-          </h2>
-          <p id="landing-ebook-subtitle" class="text-amber-300 font-semibold text-base mt-1.5">
-            101 Rules to Win the Room Before Your First Answer
-          </p>
-          <p class="text-slate-300 text-sm sm:text-base mt-4 leading-relaxed">
-            Practical interview psychology, room presence, body language, and answer framing so your skills don't get lost in the first 90 seconds.
-          </p>
-
-          <div class="mt-7 flex flex-wrap items-center gap-4">
-            <button type="button" onclick="window.openEbookCheckout()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl shadow-lg transition text-sm sm:text-base">
-              Get the E-Book &mdash; <span class="local-ebook-price">&#8377;59</span> &rarr;
-            </button>
-            <button type="button" onclick="window.openBlogPaywallModal()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold px-5 py-3.5 rounded-xl transition text-sm">
-              Digital Blog + QR (<span class="local-blog-price">&#8377;4.99</span> / 1 Yr)
+        <!-- Professional Summary + AI Polish -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">2. Professional Summary</h3>
+            <button type="button" onclick="polishField('summary', 'in-summary', this)" class="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg transition">
+              &#10024; Polish with AI
             </button>
           </div>
-          <p class="mt-3 text-[11px] text-slate-400">
-            Pricing automatically matched to <span id="detected-region-label" class="text-slate-200 font-semibold">your location</span>.
-          </p>
+          <textarea id="in-summary" oninput="syncFromInputs()" rows="3" placeholder="Write 2-3 casual lines about yourself, then click Polish with AI..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Single-Price E-Book Checkout Modal -->
-  <div id="ebook-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative">
-      <button type="button" onclick="window.closeModal('ebook-modal')" aria-label="Close" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xl font-bold">&times;</button>
-      <div class="bg-slate-900 text-white p-5 flex items-center gap-4">
-        <img id="ebook-modal-cover" src="/ebook-cover.png" alt="Hired in 90 Seconds" onerror="this.style.display='none'" class="w-16 h-22 object-cover rounded-lg border border-white/15 shrink-0" />
+        <!-- Skills & Languages -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">3. Skills &amp; Languages</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Core Skills (separate with commas)</label>
+            <textarea id="in-skills" oninput="syncFromInputs()" rows="2" placeholder="MS Excel, Tally Prime, Customer Support, Communication, Canva" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Languages Known</label>
+            <input id="in-languages" oninput="syncFromInputs()" type="text" placeholder="English (Fluent), Hindi (Fluent), Bengali (Native)" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Education Dynamic List -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">4. Education</h3>
+            <button type="button" onclick="addEdu()" class="text-xs font-bold text-indigo-600 hover:underline">+ Add Education</button>
+          </div>
+          <div id="edu-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Projects Dynamic List -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">5. Projects / Practical Work</h3>
+            <button type="button" onclick="addProject()" class="text-xs font-bold text-indigo-600 hover:underline">+ Add Project</button>
+          </div>
+          <div id="proj-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Internships / Experience Dynamic List -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">6. Internships / Work Experience (Optional)</h3>
+            <button type="button" onclick="addExp()" class="text-xs font-bold text-indigo-600 hover:underline">+ Add Role</button>
+          </div>
+          <div id="exp-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Certifications -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">7. Certifications &amp; Achievements (One per line)</h3>
+          <textarea id="in-certs" oninput="syncFromInputs()" rows="3" placeholder="Google Digital Marketing Certificate — Coursera (2025)" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+        </div>
+
+        <!-- Indian Declaration Toggle -->
+        <label class="flex items-center gap-2.5 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer">
+          <input id="in-declaration" type="checkbox" onchange="syncFromInputs()" class="w-4 h-4 accent-indigo-600" />
+          <span class="text-xs font-semibold text-slate-700">Include Indian Formal Declaration &amp; Signature line at bottom</span>
+        </label>
+
+        <button onclick="switchEditorTab('qr')" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+          Next: Digital Blog + QR (<span class="local-blog-price">&#8377;4.99</span> / 1 Yr) &rarr;
+        </button>
+      </div>
+
+      <!-- TAB 2: SMART QR STORY PAGE -->
+      <div id="tab-qr" class="hidden p-4 sm:p-5 space-y-5">
+        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-indigo-950">1-Year Digital Blog + QR (#Renewable)</h3>
+            <span id="sub-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300"><span class="local-blog-price">&#8377;4.99</span>/Yr Required</span>
+          </div>
+          <p class="text-xs text-indigo-800 leading-relaxed">
+            Turn your resume into a short digital blog post introduction when scanned. Active for 1 year (#renewable), with 5 email reminders across 26 days before expiry.
+          </p>
+          <div class="flex items-center justify-between pt-1">
+            <span id="sub-expiry-label" class="text-[11px] font-semibold text-indigo-900">1-Year Pass: <span class="local-blog-price">&#8377;4.99</span> (#renewable)</span>
+            <button type="button" onclick="window.openBlogPaywallModal()" class="text-xs font-extrabold text-indigo-700 underline">Pay / Renew</button>
+          </div>
+        </div>
+
+        <!-- QR Toggle -->
+        <label class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer">
+          <span class="text-xs font-bold text-slate-800">Show Scannable QR Code on Printed CV</span>
+          <input id="in-showQr" type="checkbox" checked onchange="syncFromInputs()" class="w-4 h-4 accent-indigo-600" />
+        </label>
+
+        <!-- Username Slug -->
         <div>
-          <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">Instant PDF</span>
-          <h3 id="ebook-modal-title" class="text-lg font-extrabold mt-1">Hired in 90 Seconds</h3>
-          <p id="ebook-modal-subtitle" class="text-xs text-slate-300 mt-0.5">101 Rules to Win the Room Before Your First Answer</p>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Choose Your Custom QR Blog Link</label>
+          <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500">
+            <span class="bg-slate-100 text-slate-500 text-xs px-2.5 py-2.5 border-r border-slate-200 font-medium">/u?id=</span>
+            <input id="in-username" oninput="sanitizeUsernameInput()" type="text" placeholder="rohit-sharma" class="flex-1 text-sm px-3 py-2 focus:outline-none" />
+          </div>
+          <p id="live-qr-link-hint" class="text-[11px] text-slate-500 mt-1.5"></p>
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Number (for 1-Tap HR Chat)</label>
+            <input id="in-whatsapp" oninput="syncFromInputs()" type="text" placeholder="9876543210" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Availability / Notice Period</label>
+            <input id="in-availability" oninput="syncFromInputs()" type="text" placeholder="Immediate Joiner" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Story + AI -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700">Short Digital Blog Intro (Story &amp; Journey)</label>
+            <button type="button" onclick="polishField('story', 'in-story', this)" class="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg">
+              &#10024; Polish with AI
+            </button>
+          </div>
+          <textarea id="in-story" oninput="syncFromInputs()" rows="4" placeholder="Share your short digital blog introduction—who you are, what sparked your interest, and how you work..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+        </div>
+
+        <!-- Why Hire Me + AI -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700">Why Companies Should Hire Me</label>
+            <button type="button" onclick="polishField('why_hire_me', 'in-whyHireMe', this)" class="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg">
+              &#10024; Polish with AI
+            </button>
+          </div>
+          <textarea id="in-whyHireMe" oninput="syncFromInputs()" rows="3" placeholder="What attitude, reliability, or fast learning makes you worth hiring even as a fresher?" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+        </div>
+
+        <!-- Expectations -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold text-slate-700">Role Expectations &amp; Career Goals</label>
+          <textarea id="in-expectations" oninput="syncFromInputs()" rows="2" placeholder="e.g. Looking for a full-time entry-level role in Kolkata or Remote where I can learn fast and contribute to team targets." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex flex-col gap-2 pt-2">
+          <button onclick="handleSaveClick()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+            Activate 1-Year Blog &amp; QR (<span class="local-blog-price">&#8377;4.99</span>)
+          </button>
+          <a id="open-live-qr-btn" href="#" target="_blank" class="hidden w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold text-center transition">
+            Open My Live QR Blog Page &nearr;
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT: Live A4 Preview Pane -->
+    <section id="preview-pane" class="hidden lg:flex flex-1 bg-slate-200/80 p-4 sm:p-8 justify-center items-start overflow-auto lg:h-[calc(100vh-57px)]">
+      <div id="preview-scale-wrap" class="origin-top transition-transform">
+        <div id="cv-sheet" class="shadow-2xl border border-slate-300"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Digital Blog + QR Scanner Paywall Modal (1 Year · #Renewable) -->
+  <div id="blog-paywall-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative">
+      <button type="button" onclick="window.closeModal('blog-paywall-modal')" aria-label="Close" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xl font-bold">&times;</button>
+      <div class="bg-indigo-950 text-white p-5">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-400/20 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 rounded-full">1 Year Subscription &bull; #Renewable</span>
+        <h3 class="text-lg font-extrabold mt-2">Short Digital Blog Intro &amp; Scanner Pass</h3>
+        <p class="text-xs text-indigo-200 mt-1">Required for turning your resume into a scannable digital blog post introduction. Renews every 1 year with 5 email reminders across 26 days before expiry.</p>
       </div>
       <div class="p-5 space-y-4">
         <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-4">
           <div>
-            <div class="text-xs font-bold text-slate-700">Hired in 90 Seconds (PDF E-Book)</div>
-            <div class="text-[11px] text-slate-500">Instant downloadable PDF after payment</div>
+            <div class="text-xs font-bold text-slate-800">1-Year Digital Blog + QR Pass (#Renewable)</div>
+            <div class="text-[11px] text-slate-500">Pauses after 1 year unless renewed</div>
+          </div>
+          <div class="text-2xl font-extrabold text-indigo-700 local-blog-price">&#8377;4.99</div>
+        </div>
+        <a id="blog-paywall-link" href="#" class="block w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center shadow-sm transition">
+          Proceed to Checkout (<span class="local-blog-price">&#8377;4.99</span>) &rarr;
+        </a>
+        <p id="blog-paywall-hint" class="text-[11px] text-slate-500 text-center"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 relative">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      <div class="flex gap-2 mb-5 bg-slate-100 p-1 rounded-xl">
+        <button id="mode-signup-btn" onclick="setAuthMode('signup')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-indigo-600 shadow-sm">Create Free Account</button>
+        <button id="mode-login-btn" onclick="setAuthMode('login')" class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600">Login</button>
+      </div>
+      <h2 id="auth-heading" class="text-lg font-extrabold text-slate-900">Save Your CV &amp; Activate QR</h2>
+      <p class="text-xs text-slate-500 mt-1">Free forever for beta users. Instant access—no email wait.</p>
+
+      <form onsubmit="submitAuth(event)" class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+          <input id="auth-email" type="email" required placeholder="you@gmail.com" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password (min 6 characters)</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+        </div>
+        <p id="auth-error" class="hidden text-xs text-red-600 font-medium bg-red-50 p-2.5 rounded-lg border border-red-200"></p>
+        <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
+          Create Free Account &rarr;
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Single-Price E-Book Checkout Modal -->
+  <div id="ebook-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative my-auto">
+      <button type="button" onclick="window.closeModal('ebook-modal')" aria-label="Close" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xl font-bold shadow-sm">&times;</button>
+
+      <div id="ebook-postprint-banner" class="hidden bg-emerald-600 text-white px-5 py-2.5 text-xs font-bold">
+        Your CV is ready! Now win the first 90 seconds in the interview room.
+      </div>
+
+      <div class="bg-slate-900 text-white p-5 flex items-center gap-4">
+        <img id="ebook-modal-cover" src="/ebook-cover.png" alt="Hired in 90 Seconds E-Book" onerror="this.style.display='none'" class="w-20 h-[106px] object-cover rounded-lg shadow-lg border border-white/15 shrink-0 bg-slate-800" />
+        <div class="pr-6">
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">Instant PDF</span>
+          <h2 id="ebook-modal-title" class="text-lg font-extrabold leading-tight mt-1.5">Hired in 90 Seconds</h2>
+          <p id="ebook-modal-subtitle" class="text-xs text-slate-300 mt-1 leading-snug">101 Rules to Win the Room Before Your First Answer</p>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div>
+            <div class="text-xs font-bold text-slate-800">Hired in 90 Seconds (PDF E-Book)</div>
+            <div class="text-[11px] text-slate-500">Instant downloadable PDF right after checkout</div>
           </div>
           <div class="text-2xl font-extrabold text-emerald-700 local-ebook-price">&#8377;59</div>
         </div>
@@ -181,173 +461,969 @@
     </div>
   </div>
 
-  <!-- Digital Blog + QR Scanner Paywall Modal (1 Year · #Renewable) -->
-  <div id="blog-paywall-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative">
-      <button type="button" onclick="window.closeModal('blog-paywall-modal')" aria-label="Close" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xl font-bold">&times;</button>
-      <div class="bg-indigo-950 text-white p-5">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-400/20 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 rounded-full">1 Year Subscription &bull; #Renewable</span>
-        <h3 class="text-lg font-extrabold mt-2">Short Digital Blog Intro &amp; Scanner Access</h3>
-        <p class="text-xs text-indigo-200 mt-1">Turn your resume into a scannable digital blog post introduction. Includes 5 email reminders across 26 days before expiry.</p>
-      </div>
-      <div class="p-5 space-y-4">
-        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-4">
-          <div>
-            <div class="text-xs font-bold text-slate-800">1-Year Digital Blog + QR Pass (#Renewable)</div>
-            <div class="text-[11px] text-slate-500">Pauses after 1 year unless renewed</div>
-          </div>
-          <div class="text-2xl font-extrabold text-indigo-700 local-blog-price">&#8377;4.99</div>
-        </div>
-        <a id="blog-buy-link" href="/builder.html" class="block w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center shadow-sm transition">
-          Pay <span class="local-blog-price">&#8377;4.99</span> for 1-Year Blog + QR &rarr;
-        </a>
-        <p id="blog-checkout-hint" class="text-[11px] text-slate-500 text-center"></p>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl max-w-xs"></div>
-
-  <footer class="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
-    &copy; <span id="yr"></span> <span class="brand-name">ScanCV</span>.
-  </footer>
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl max-w-xs"></div>
 
   <script>
-    (function () {
-      var cfg = window.APP_CONFIG || {};
-      var siteName = cfg.SITE_NAME || "ScanCV";
-      document.title = siteName + " - Free AI CV Builder & Digital Blog QR";
-      document.querySelectorAll(".brand-name").forEach(function (el) { el.textContent = siteName; });
-      var yrEl = document.getElementById("yr");
-      if (yrEl) yrEl.textContent = new Date().getFullYear();
+    const cfg = window.APP_CONFIG || {};
+    const siteName = cfg.SITE_NAME || "ScanCV";
+    document.title = siteName + " — Free AI CV Builder";
+    document.querySelectorAll(".brand-name").forEach(el => el.textContent = siteName);
 
-      var ebook = cfg.EBOOK || {};
-      var blog = cfg.QR_BLOG_SUBSCRIPTION || {};
-      var promo = cfg.PROMO_VIDEO || {};
+    const ebookCfg = Object.assign({
+      TITLE: "Hired in 90 Seconds",
+      SUBTITLE: "101 Rules to Win the Room Before Your First Answer",
+      COVER_URL: "/ebook-cover.png",
+      PRICE_INR: 59,
+      PRICE_USD: "1.99",
+      TOPMATE_EBOOK_INR_URL: "",
+      TOPMATE_EBOOK_USD_URL: ""
+    }, cfg.EBOOK || {});
 
-      function detectIndiaByLocale() {
-        try {
-          var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-          if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") return true;
-        } catch (e) {}
-        var langs = navigator.languages || [navigator.language || ""];
-        return langs.some(function (l) { return /-(IN)\b/i.test(l) || /^hi\b/i.test(l); });
-      }
+    const blogCfg = Object.assign({
+      PLAN_YEARS: 1,
+      DAYS_PER_YEAR: 365,
+      INDIA_PRICE_INR: 4.99,
+      INTL_PRICE_USD: "0.99",
+      TOPMATE_BLOG_INR_URL: "",
+      TOPMATE_BLOG_USD_URL: ""
+    }, cfg.QR_BLOG_SUBSCRIPTION || {});
 
-      var isIndia = detectIndiaByLocale();
+    function detectIndiaByLocale() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") return true;
+      } catch (e) {}
+      const langs = navigator.languages || [navigator.language || ""];
+      return langs.some(l => /-(IN)\b/i.test(l) || /^hi\b/i.test(l));
+    }
 
-      function applyRegionPricing() {
-        var ebookPriceStr = isIndia ? ("\u20B9" + (ebook.PRICE_INR || 59)) : ("$" + (ebook.PRICE_USD || "1.99"));
-        var blogPriceStr = isIndia ? ("\u20B9" + (blog.INDIA_PRICE_INR || 4.99)) : ("$" + (blog.INTL_PRICE_USD || "0.99"));
+    let isIndia = detectIndiaByLocale();
 
-        document.querySelectorAll(".local-ebook-price").forEach(function (el) { el.textContent = ebookPriceStr; });
-        document.querySelectorAll(".local-blog-price").forEach(function (el) { el.textContent = blogPriceStr; });
-
-        var regLabel = document.getElementById("detected-region-label");
-        if (regLabel) regLabel.textContent = isIndia ? "India (INR)" : "International (USD)";
-
-        var ebookUrl = isIndia ? (ebook.TOPMATE_EBOOK_INR_URL || "") : (ebook.TOPMATE_EBOOK_USD_URL || "");
-        var ebookLink = document.getElementById("ebook-buy-link");
-        var ebookHint = document.getElementById("ebook-checkout-hint");
-        if (ebookLink) {
-          if (ebookUrl) {
-            ebookLink.href = ebookUrl;
-            ebookLink.target = "_blank";
-            ebookLink.rel = "noopener noreferrer";
-            ebookLink.onclick = null;
-            if (ebookHint) ebookHint.textContent = "Redirects to instant PDF delivery.";
-          } else {
-            ebookLink.href = "#";
-            ebookLink.removeAttribute("target");
-            ebookLink.onclick = function (e) {
-              e.preventDefault();
-              window.showToast("Paste your Topmate E-Book URL in config.js");
-            };
-            if (ebookHint) ebookHint.textContent = "Set TOPMATE_EBOOK_" + (isIndia ? "INR" : "USD") + "_URL in config.js.";
+    // Automatic Cloudflare edge country check (no manual region toggle)
+    fetch("/cdn-cgi/trace", { cache: "no-store" })
+      .then(r => r.text())
+      .then(txt => {
+        const m = txt.match(/\bloc=([A-Z]{2})\b/);
+        if (m && m[1]) {
+          const nextIndia = m[1] === "IN";
+          if (nextIndia !== isIndia) {
+            isIndia = nextIndia;
+            syncRegionLabelsAndLinks();
           }
         }
+      })
+      .catch(() => {});
 
-        var blogUrl = isIndia ? (blog.TOPMATE_BLOG_INR_URL || "") : (blog.TOPMATE_BLOG_USD_URL || "");
-        var blogLink = document.getElementById("blog-buy-link");
-        var blogHint = document.getElementById("blog-checkout-hint");
-        if (blogLink) {
-          if (blogUrl) {
-            blogLink.href = blogUrl;
-            blogLink.target = "_blank";
-            blogLink.rel = "noopener noreferrer";
-            blogLink.onclick = function () {
-              try { localStorage.setItem("pending_blog_sub_checkout", "1"); } catch (e) {}
-            };
-            if (blogHint) blogHint.textContent = "After payment, open CV Builder to activate your 1-year QR blog.";
-          } else {
-            blogLink.href = "/builder.html?renew=1";
-            blogLink.removeAttribute("target");
-            blogLink.onclick = null;
-            if (blogHint) blogHint.textContent = "Opens CV Builder — or set TOPMATE_BLOG_" + (isIndia ? "INR" : "USD") + "_URL in config.js.";
+    const supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let isSavedInCloud = false;
+    let authMode = "signup";
+    let pendingSaveAfterAuth = false;
+    let pendingActivation = false;
+
+    const DEFAULT_STATE = {
+      template: "fresher",
+      accent: "#1e3a8a",
+      username: "",
+      subscription: {
+        planYears: 1,
+        expiresAt: null,
+        paidActive: false,
+        remindersSent: []
+      },
+      cv: {
+        fullName: "Ananya Sen",
+        targetRole: "Junior Business & Operations Executive",
+        phone: "+91 98765 43210",
+        email: "ananya.sen@gmail.com",
+        location: "Kolkata, West Bengal",
+        link: "linkedin.com/in/ananya-sen",
+        photoMode: "placeholder",
+        photoDataUrl: "",
+        summary: "Detail-oriented B.Com graduate with hands-on experience in MS Excel reporting, Tally Prime, and customer coordination. Quick learner seeking an entry-level operations or analyst role to deliver accurate daily execution.",
+        skills: "MS Excel (VLOOKUP, Pivot Tables), Tally Prime, Data Entry, Customer Communication, Google Workspace, Canva",
+        languages: "English (Fluent), Hindi (Fluent), Bengali (Native)",
+        education: [
+          { degree: "B.Com (Honours) in Accounting & Finance", institute: "University of Calcutta", year: "2025", score: "7.9 CGPA" },
+          { degree: "Higher Secondary (Class XII, WBCHSE)", institute: "South Point High School, Kolkata", year: "2022", score: "86%" }
+        ],
+        projects: [
+          {
+            title: "Local Cafe Daily Sales & Inventory Tracker",
+            tools: "MS Excel, Google Sheets",
+            desc: "Built an automated daily expense and stock sheet for a neighborhood cafe, reducing weekly stock shortages and cutting daily tally time by 40%."
           }
-        }
+        ],
+        experience: [
+          {
+            role: "Operations Intern",
+            company: "BrightEdge Retail Services",
+            duration: "Jan 2025 – Mar 2025",
+            desc: "Handled 30+ daily order updates, reconciled vendor invoices in Excel, and coordinated dispatch schedules with zero late deliveries."
+          }
+        ],
+        certs: "Google Workspace & Excel Productivity — Coursera (2025)\nTally Prime with GST Practical Training — Kolkata (2024)",
+        declaration: true,
+        showQr: true
+      },
+      profile: {
+        whatsapp: "9876543210",
+        availability: "Immediate Joiner",
+        story: "Growing up helping manage small family shop accounts taught me the value of discipline, clear numbers, and treating every customer with patience. I enjoy turning messy work into simple organized systems.",
+        whyHireMe: "I may be early in my career, but I show up on time, learn tools fast without needing hand-holding twice, and take full ownership of every task assigned to me.",
+        expectations: "Looking for a full-time entry-level role in Operations, Admin, or Back-Office where I can grow alongside a supportive team."
       }
+    };
 
-      // Automatic edge country check via Cloudflare /cdn-cgi/trace (no manual toggle)
-      fetch("/cdn-cgi/trace", { cache: "no-store" })
-        .then(function (r) { return r.text(); })
-        .then(function (txt) {
-          var m = txt.match(/\bloc=([A-Z]{2})\b/);
-          if (m && m[1]) {
-            var nextIndia = m[1] === "IN";
-            if (nextIndia !== isIndia) {
-              isIndia = nextIndia;
-              applyRegionPricing();
-            }
-          }
-        })
-        .catch(function () {});
+    let state = loadLocalDraft();
 
-      function renderPromoVideoSlot() {
-        var box = document.getElementById("promo-video-container");
-        if (!box) return;
-        var titleEl = document.getElementById("promo-video-title");
-        if (titleEl && promo.TITLE) titleEl.textContent = promo.TITLE;
+    function loadLocalDraft() {
+      try {
+        const raw = localStorage.getItem("scancv_draft_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            template: parsed.template || "fresher",
+            accent: parsed.accent || "#1e3a8a",
+            username: parsed.username || "",
+            subscription: Object.assign({}, DEFAULT_STATE.subscription, parsed.subscription || {}),
+            cv: Object.assign({}, DEFAULT_STATE.cv, parsed.cv || {}),
+            profile: Object.assign({}, DEFAULT_STATE.profile, parsed.profile || {})
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
 
-        if (promo.VIDEO_URL) {
-          box.innerHTML = '<video controls preload="metadata" poster="' + (promo.POSTER_URL || "/ebook-cover.png") + '" class="w-full aspect-video object-cover bg-black"><source src="' + promo.VIDEO_URL + '" type="video/mp4" /></video>';
+    function saveLocalDraft() {
+      try {
+        localStorage.setItem("scancv_draft_v1", JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3400);
+    }
+
+    function isBlogSubscriptionActive() {
+      const exp = state.subscription && state.subscription.expiresAt;
+      if (!exp) return false;
+      return new Date(exp).getTime() > Date.now();
+    }
+
+    function activateOneYearPass() {
+      const baseTime = isBlogSubscriptionActive()
+        ? new Date(state.subscription.expiresAt).getTime()
+        : Date.now();
+      state.subscription.planYears = 1;
+      state.subscription.expiresAt = new Date(baseTime + blogCfg.DAYS_PER_YEAR * 86400000).toISOString();
+      state.subscription.paidActive = true;
+      state.subscription.remindersSent = [];
+      saveLocalDraft();
+      syncRegionLabelsAndLinks();
+    }
+
+    function syncRegionLabelsAndLinks() {
+      const ebookPriceStr = isIndia ? ("\u20B9" + ebookCfg.PRICE_INR) : ("$" + ebookCfg.PRICE_USD);
+      const blogPriceStr = isIndia ? ("\u20B9" + blogCfg.INDIA_PRICE_INR) : ("$" + blogCfg.INTL_PRICE_USD);
+
+      document.querySelectorAll(".local-ebook-price").forEach(el => el.textContent = ebookPriceStr);
+      document.querySelectorAll(".local-blog-price").forEach(el => el.textContent = blogPriceStr);
+
+      const ebookUrl = isIndia ? (ebookCfg.TOPMATE_EBOOK_INR_URL || "") : (ebookCfg.TOPMATE_EBOOK_USD_URL || "");
+      const ebookBtn = document.getElementById("ebook-buy-link");
+      const ebookHint = document.getElementById("ebook-checkout-hint");
+      if (ebookBtn) {
+        if (ebookUrl) {
+          ebookBtn.href = ebookUrl;
+          ebookBtn.setAttribute("target", "_blank");
+          ebookBtn.setAttribute("rel", "noopener noreferrer");
+          ebookBtn.onclick = null;
+          if (ebookHint) ebookHint.textContent = "Redirects to instant PDF delivery.";
         } else {
-          box.innerHTML =
-            '<div class="aspect-video w-full bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white flex flex-col items-center justify-center p-6 text-center">' +
-              '<div class="w-14 h-14 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-lg mb-3">&#9654;</div>' +
-              '<div class="text-base sm:text-lg font-extrabold">Ad Campaign Video Showcase Slot Ready</div>' +
-              '<p class="text-xs sm:text-sm text-slate-300 max-w-md mt-1.5">' + (promo.CAPTION || "Short ad campaign preview slot — shows the CV builder, QR blog, and E-Book.") + '</p>' +
-              '<span class="mt-4 text-[11px] font-mono text-indigo-300 bg-white/10 px-3 py-1 rounded-full">Set PROMO_VIDEO.VIDEO_URL in config.js when ready</span>' +
-            '</div>';
+          ebookBtn.href = "#";
+          ebookBtn.removeAttribute("target");
+          ebookBtn.onclick = function (e) {
+            e.preventDefault();
+            showToast("Paste your Topmate E-Book URL in config.js");
+          };
+          if (ebookHint) ebookHint.textContent = "Set TOPMATE_EBOOK_" + (isIndia ? "INR" : "USD") + "_URL in config.js.";
         }
       }
 
-      window.showToast = function (msg) {
-        var t = document.getElementById("toast");
-        if (!t) return;
-        t.textContent = msg;
-        t.classList.remove("hidden");
-        clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(function () { t.classList.add("hidden"); }, 3200);
+      const blogUrl = isIndia ? (blogCfg.TOPMATE_BLOG_INR_URL || "") : (blogCfg.TOPMATE_BLOG_USD_URL || "");
+      const blogBtn = document.getElementById("blog-paywall-link");
+      const blogHint = document.getElementById("blog-paywall-hint");
+      if (blogBtn) {
+        if (blogUrl) {
+          blogBtn.href = blogUrl;
+          blogBtn.setAttribute("target", "_blank");
+          blogBtn.setAttribute("rel", "noopener noreferrer");
+          blogBtn.onclick = function () {
+            try { localStorage.setItem("pending_blog_sub_checkout", "1"); } catch (e) {}
+          };
+          if (blogHint) blogHint.textContent = "Complete payment to unlock your 1-year #renewable Digital Blog + QR.";
+        } else {
+          blogBtn.href = "#";
+          blogBtn.removeAttribute("target");
+          blogBtn.onclick = function (e) {
+            e.preventDefault();
+            showToast("Paste your Topmate 1-Year Blog + QR URL in config.js");
+          };
+          if (blogHint) blogHint.textContent = "Set TOPMATE_BLOG_" + (isIndia ? "INR" : "USD") + "_URL in config.js.";
+        }
+      }
+
+      const active = isBlogSubscriptionActive();
+      const pill = document.getElementById("sub-status-pill");
+      const expLabel = document.getElementById("sub-expiry-label");
+      const saveBtn = document.getElementById("save-btn");
+
+      if (active) {
+        const expDate = new Date(state.subscription.expiresAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+        if (pill) {
+          pill.textContent = "Active until " + expDate;
+          pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300";
+        }
+        if (expLabel) expLabel.textContent = "1-Yr pass active until " + expDate + " (#renewable)";
+        if (saveBtn) saveBtn.textContent = "Renew / Save Blog & QR";
+      } else {
+        if (pill) {
+          pill.textContent = blogPriceStr + "/Yr Required";
+          pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300";
+        }
+        if (expLabel) expLabel.textContent = "1-Year Pass: " + blogPriceStr + " (#renewable)";
+        if (saveBtn) saveBtn.textContent = "Activate Blog & QR";
+      }
+    }
+
+    window.openEbookCheckout = function (fromPrint) {
+      document.getElementById("ebook-postprint-banner").classList.toggle("hidden", !fromPrint);
+      document.getElementById("ebook-modal-title").textContent = ebookCfg.TITLE;
+      document.getElementById("ebook-modal-subtitle").textContent = ebookCfg.SUBTITLE;
+      const coverEl = document.getElementById("ebook-modal-cover");
+      coverEl.style.display = "";
+      coverEl.src = ebookCfg.COVER_URL;
+      syncRegionLabelsAndLinks();
+      document.getElementById("ebook-modal").classList.remove("hidden");
+    };
+
+    window.openBlogPaywallModal = function () {
+      syncRegionLabelsAndLinks();
+      document.getElementById("blog-paywall-modal").classList.remove("hidden");
+    };
+
+    window.closeModal = function (id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    };
+
+    function handlePrintClick() {
+      window.print();
+      if (!sessionStorage.getItem("ebook_postprint_shown")) {
+        sessionStorage.setItem("ebook_postprint_shown", "1");
+        setTimeout(() => window.openEbookCheckout(true), 600);
+      }
+    }
+
+    function setTemplate(val) {
+      state.template = val;
+      document.getElementById("template-select").value = val;
+      document.getElementById("template-select-mob").value = val;
+      saveLocalDraft();
+      renderPreview();
+    }
+
+    function setAccent(val) {
+      state.accent = val;
+      document.getElementById("accent-select").value = val;
+      document.getElementById("accent-select-mob").value = val;
+      saveLocalDraft();
+      renderPreview();
+    }
+
+    function switchEditorTab(tab) {
+      const isCv = tab === "cv";
+      document.getElementById("tab-cv").classList.toggle("hidden", !isCv);
+      document.getElementById("tab-qr").classList.toggle("hidden", isCv);
+      document.getElementById("tab-cv-btn").className = "flex-1 py-3 text-xs font-bold border-b-2 " + (isCv ? "text-indigo-600 border-indigo-600" : "text-slate-500 border-transparent");
+      document.getElementById("tab-qr-btn").className = "flex-1 py-3 text-xs font-bold border-b-2 " + (!isCv ? "text-indigo-600 border-indigo-600" : "text-slate-500 border-transparent");
+    }
+
+    function switchMobilePane(pane) {
+      const isEdit = pane === "edit";
+      document.getElementById("editor-pane").classList.toggle("hidden", !isEdit);
+      document.getElementById("preview-pane").classList.toggle("hidden", isEdit);
+      document.getElementById("preview-pane").classList.toggle("flex", !isEdit);
+      document.getElementById("mob-tab-edit").className = "flex-1 py-2.5 text-xs font-bold border-b-2 " + (isEdit ? "text-indigo-600 border-indigo-600 bg-white" : "text-slate-500 border-transparent");
+      document.getElementById("mob-tab-preview").className = "flex-1 py-2.5 text-xs font-bold border-b-2 " + (!isEdit ? "text-indigo-600 border-indigo-600 bg-white" : "text-slate-500 border-transparent");
+      if (!isEdit) scalePreviewToFit();
+    }
+
+    function populateInputs() {
+      document.getElementById("template-select").value = state.template;
+      document.getElementById("template-select-mob").value = state.template;
+      document.getElementById("accent-select").value = state.accent;
+      document.getElementById("accent-select-mob").value = state.accent;
+
+      document.getElementById("in-fullName").value = state.cv.fullName || "";
+      document.getElementById("in-targetRole").value = state.cv.targetRole || "";
+      document.getElementById("in-phone").value = state.cv.phone || "";
+      document.getElementById("in-email").value = state.cv.email || "";
+      document.getElementById("in-location").value = state.cv.location || "";
+      document.getElementById("in-link").value = state.cv.link || "";
+      document.getElementById("in-photoMode").value = state.cv.photoMode || "placeholder";
+      document.getElementById("photo-upload-wrap").classList.toggle("hidden", state.cv.photoMode !== "upload");
+      document.getElementById("in-summary").value = state.cv.summary || "";
+      document.getElementById("in-skills").value = state.cv.skills || "";
+      document.getElementById("in-languages").value = state.cv.languages || "";
+      document.getElementById("in-certs").value = state.cv.certs || "";
+      document.getElementById("in-declaration").checked = !!state.cv.declaration;
+      document.getElementById("in-showQr").checked = state.cv.showQr !== false;
+
+      document.getElementById("in-username").value = state.username || "";
+      document.getElementById("in-whatsapp").value = state.profile.whatsapp || "";
+      document.getElementById("in-availability").value = state.profile.availability || "";
+      document.getElementById("in-story").value = state.profile.story || "";
+      document.getElementById("in-whyHireMe").value = state.profile.whyHireMe || "";
+      document.getElementById("in-expectations").value = state.profile.expectations || "";
+
+      renderDynamicLists();
+      syncRegionLabelsAndLinks();
+      updateQrHint();
+      renderPreview();
+    }
+
+    function syncFromInputs() {
+      state.cv.fullName = document.getElementById("in-fullName").value;
+      state.cv.targetRole = document.getElementById("in-targetRole").value;
+      state.cv.phone = document.getElementById("in-phone").value;
+      state.cv.email = document.getElementById("in-email").value;
+      state.cv.location = document.getElementById("in-location").value;
+      state.cv.link = document.getElementById("in-link").value;
+      state.cv.photoMode = document.getElementById("in-photoMode").value;
+      document.getElementById("photo-upload-wrap").classList.toggle("hidden", state.cv.photoMode !== "upload");
+      state.cv.summary = document.getElementById("in-summary").value;
+      state.cv.skills = document.getElementById("in-skills").value;
+      state.cv.languages = document.getElementById("in-languages").value;
+      state.cv.certs = document.getElementById("in-certs").value;
+      state.cv.declaration = document.getElementById("in-declaration").checked;
+      state.cv.showQr = document.getElementById("in-showQr").checked;
+
+      state.profile.whatsapp = document.getElementById("in-whatsapp").value;
+      state.profile.availability = document.getElementById("in-availability").value;
+      state.profile.story = document.getElementById("in-story").value;
+      state.profile.whyHireMe = document.getElementById("in-whyHireMe").value;
+      state.profile.expectations = document.getElementById("in-expectations").value;
+
+      saveLocalDraft();
+      renderPreview();
+    }
+
+    function sanitizeUsernameInput() {
+      const el = document.getElementById("in-username");
+      const clean = el.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-");
+      el.value = clean;
+      state.username = clean.replace(/^-|-$/g, "");
+      saveLocalDraft();
+      updateQrHint();
+      renderPreview();
+    }
+
+    function getLiveQrUrl() {
+      const slug = state.username || (state.cv.fullName || "candidate").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "candidate";
+      return window.location.origin + "/u?id=" + slug;
+    }
+
+    function updateQrHint() {
+      const url = getLiveQrUrl();
+      const hint = document.getElementById("live-qr-link-hint");
+      const openBtn = document.getElementById("open-live-qr-btn");
+      if (isSavedInCloud && isBlogSubscriptionActive() && state.username) {
+        hint.innerHTML = 'Live blog &amp; QR link: <span class="text-emerald-700 font-semibold">' + esc(url) + '</span>';
+        openBtn.href = "/u?id=" + state.username;
+        openBtn.classList.remove("hidden");
+      } else {
+        hint.textContent = "QR target: " + url + " (Requires paid 1-year #renewable Digital Blog + QR pass)";
+        openBtn.classList.add("hidden");
+      }
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const targetW = 280;
+          const targetH = 360;
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext("2d");
+          const scale = Math.max(targetW / img.width, targetH / img.height);
+          const w = img.width * scale;
+          const h = img.height * scale;
+          ctx.drawImage(img, (targetW - w) / 2, (targetH - h) / 2, w, h);
+          state.cv.photoDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          saveLocalDraft();
+          renderPreview();
+          showToast("Photo added and sized to 35×45mm!");
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderDynamicLists() {
+      document.getElementById("edu-list").innerHTML = (state.cv.education || []).map((ed, i) => `
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative">
+          <button type="button" onclick="removeItem('education', ${i})" class="absolute top-2.5 right-2.5 text-xs text-red-500 font-bold hover:underline">Remove</button>
+          <input value="${esc(ed.degree)}" oninput="updateItem('education', ${i}, 'degree', this.value)" placeholder="Degree / Class XII" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+          <input value="${esc(ed.institute)}" oninput="updateItem('education', ${i}, 'institute', this.value)" placeholder="College / School Name" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+          <div class="grid grid-cols-2 gap-2">
+            <input value="${esc(ed.year)}" oninput="updateItem('education', ${i}, 'year', this.value)" placeholder="Year (e.g. 2025)" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <input value="${esc(ed.score)}" oninput="updateItem('education', ${i}, 'score', this.value)" placeholder="CGPA / % (optional)" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("proj-list").innerHTML = (state.cv.projects || []).map((pr, i) => `
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative">
+          <div class="flex justify-between items-center">
+            <span class="text-[11px] font-bold text-slate-500">Project #${i + 1}</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="polishProject(${i}, this)" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md">&#10024; AI Polish</button>
+              <button type="button" onclick="removeItem('projects', ${i})" class="text-xs text-red-500 font-bold">Remove</button>
+            </div>
+          </div>
+          <input value="${esc(pr.title)}" oninput="updateItem('projects', ${i}, 'title', this.value)" placeholder="Project Title" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+          <input value="${esc(pr.tools)}" oninput="updateItem('projects', ${i}, 'tools', this.value)" placeholder="Tools / Skills Used" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+          <textarea id="proj-desc-${i}" oninput="updateItem('projects', ${i}, 'desc', this.value)" rows="2" placeholder="What you built and the result..." class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">${esc(pr.desc)}</textarea>
+        </div>
+      `).join("");
+
+      document.getElementById("exp-list").innerHTML = (state.cv.experience || []).map((ex, i) => `
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative">
+          <button type="button" onclick="removeItem('experience', ${i})" class="absolute top-2.5 right-2.5 text-xs text-red-500 font-bold hover:underline">Remove</button>
+          <input value="${esc(ex.role)}" oninput="updateItem('experience', ${i}, 'role', this.value)" placeholder="Role / Position" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+          <div class="grid grid-cols-2 gap-2">
+            <input value="${esc(ex.company)}" oninput="updateItem('experience', ${i}, 'company', this.value)" placeholder="Company Name" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <input value="${esc(ex.duration)}" oninput="updateItem('experience', ${i}, 'duration', this.value)" placeholder="Jan 2025 – Mar 2025" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+          </div>
+          <textarea oninput="updateItem('experience', ${i}, 'desc', this.value)" rows="2" placeholder="Key tasks or achievements..." class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">${esc(ex.desc)}</textarea>
+        </div>
+      `).join("");
+    }
+
+    function updateItem(listName, idx, key, val) {
+      state.cv[listName][idx][key] = val;
+      saveLocalDraft();
+      renderPreview();
+    }
+
+    function removeItem(listName, idx) {
+      state.cv[listName].splice(idx, 1);
+      saveLocalDraft();
+      renderDynamicLists();
+      renderPreview();
+    }
+
+    function addEdu() {
+      state.cv.education.push({ degree: "", institute: "", year: "", score: "" });
+      renderDynamicLists();
+    }
+
+    function addProject() {
+      state.cv.projects.push({ title: "", tools: "", desc: "" });
+      renderDynamicLists();
+    }
+
+    function addExp() {
+      state.cv.experience.push({ role: "", company: "", duration: "", desc: "" });
+      renderDynamicLists();
+    }
+
+    function clearForm() {
+      if (!confirm("Clear all sample details and start with a blank CV?")) return;
+      state.cv = {
+        fullName: "", targetRole: "", phone: "", email: "", location: "", link: "",
+        photoMode: "placeholder", photoDataUrl: "", summary: "", skills: "", languages: "",
+        education: [{ degree: "", institute: "", year: "", score: "" }],
+        projects: [{ title: "", tools: "", desc: "" }],
+        experience: [], certs: "", declaration: false, showQr: true
+      };
+      state.profile = { whatsapp: "", availability: "Immediate Joiner", story: "", whyHireMe: "", expectations: "" };
+      saveLocalDraft();
+      populateInputs();
+    }
+
+    async function callAiApi(type, text, btn) {
+      if (!text || text.trim().length < 5) {
+        showToast("Type a rough draft first so AI has something to polish!");
+        return null;
+      }
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Polishing...";
+      try {
+        const res = await fetch("/api/ai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type, text, role: state.cv.targetRole || "Entry-Level Role" })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.rewritten) {
+          showToast(data.error || "AI couldn't polish right now. Try again.");
+          return null;
+        }
+        showToast("Polished with AI!");
+        return data.rewritten;
+      } catch (err) {
+        showToast("AI works once deployed live on Cloudflare Pages.");
+        return null;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    async function polishField(type, inputId, btn) {
+      const el = document.getElementById(inputId);
+      const result = await callAiApi(type, el.value, btn);
+      if (result) {
+        el.value = result;
+        syncFromInputs();
+      }
+    }
+
+    async function polishProject(idx, btn) {
+      const el = document.getElementById("proj-desc-" + idx);
+      const result = await callAiApi("project", el.value, btn);
+      if (result) {
+        el.value = result;
+        updateItem("projects", idx, "desc", result);
+      }
+    }
+
+    function buildPhotoBoxHtml() {
+      const mode = state.cv.photoMode;
+      if (mode === "hide") return "";
+      if (mode === "upload" && state.cv.photoDataUrl) {
+        return `<div class="passport-photo-box border border-slate-300 overflow-hidden bg-white"><img src="${state.cv.photoDataUrl}" class="w-full h-full object-cover" /></div>`;
+      }
+      if (mode === "empty") {
+        return `<div class="passport-photo-box border border-slate-400 bg-white"></div>`;
+      }
+      return `
+        <div class="passport-photo-box border border-dashed border-slate-400 bg-slate-50 flex flex-col items-center justify-center text-center p-2 text-slate-400">
+          <span class="text-[10px] font-bold uppercase tracking-wide">Attach Photo</span>
+          <span class="text-[9px] mt-0.5">35mm &times; 45mm</span>
+        </div>
+      `;
+    }
+
+    function renderPreview() {
+      const cv = state.cv;
+      const accent = state.accent || "#1e3a8a";
+      const tpl = state.template || "fresher";
+
+      const contactBits = [cv.phone, cv.email, cv.location, cv.link].filter(Boolean).map(esc).join(" &nbsp;|&nbsp; ");
+      const skillsArr = String(cv.skills || "").split(",").map(s => s.trim()).filter(Boolean);
+      const eduArr = (cv.education || []).filter(e => e.degree || e.institute);
+      const projArr = (cv.projects || []).filter(p => p.title || p.desc);
+      const expArr = (cv.experience || []).filter(e => e.role || e.company);
+      const certArr = String(cv.certs || "").split("\n").map(c => c.trim()).filter(Boolean);
+
+      const showPhoto = (tpl === "fresher" && cv.photoMode !== "hide") || (tpl !== "fresher" && cv.photoMode === "upload" && cv.photoDataUrl);
+      const photoHtml = showPhoto ? buildPhotoBoxHtml() : "";
+
+      let headerHtml = "";
+      if (tpl === "modern") {
+        headerHtml = `
+          <div style="background:${accent};" class="text-white px-[16mm] py-[10mm] flex justify-between items-center gap-6">
+            <div>
+              <h1 class="text-2xl font-extrabold tracking-tight uppercase">${esc(cv.fullName || "YOUR FULL NAME")}</h1>
+              ${cv.targetRole ? `<div class="text-sm font-medium opacity-90 mt-0.5">${esc(cv.targetRole)}</div>` : ""}
+              <div class="text-[11px] opacity-85 mt-2.5 leading-relaxed">${contactBits}</div>
+            </div>
+            ${photoHtml}
+          </div>
+        `;
+      } else if (tpl === "classic") {
+        headerHtml = `
+          <div class="px-[16mm] pt-[14mm] pb-[5mm] text-center border-b-2" style="border-color:${accent};">
+            <h1 class="font-serif-cv text-2xl font-bold tracking-wide uppercase" style="color:${accent};">${esc(cv.fullName || "YOUR FULL NAME")}</h1>
+            ${cv.targetRole ? `<div class="text-xs font-semibold uppercase tracking-widest text-slate-600 mt-1">${esc(cv.targetRole)}</div>` : ""}
+            <div class="text-[11px] text-slate-600 mt-2">${contactBits}</div>
+          </div>
+        `;
+      } else {
+        headerHtml = `
+          <div class="px-[16mm] pt-[13mm] pb-[5mm] border-b-2 flex justify-between items-start gap-6" style="border-color:${accent};">
+            <div class="flex-1 pt-1">
+              <h1 class="text-2xl font-extrabold tracking-tight uppercase" style="color:${accent};">${esc(cv.fullName || "YOUR FULL NAME")}</h1>
+              ${cv.targetRole ? `<div class="text-sm font-semibold text-slate-700 mt-0.5">${esc(cv.targetRole)}</div>` : ""}
+              <div class="text-[11px] text-slate-600 mt-3 space-y-0.5 leading-relaxed">
+                ${cv.phone || cv.email ? `<div>${[cv.phone, cv.email].filter(Boolean).map(esc).join(" &nbsp;&bull;&nbsp; ")}</div>` : ""}
+                ${cv.location || cv.link ? `<div>${[cv.location, cv.link].filter(Boolean).map(esc).join(" &nbsp;&bull;&nbsp; ")}</div>` : ""}
+              </div>
+            </div>
+            ${photoHtml}
+          </div>
+        `;
+      }
+
+      const secHeading = (title) => `
+        <h2 class="text-[11px] font-extrabold uppercase tracking-wider pb-1 mb-2 border-b" style="color:${accent}; border-color:${accent}33;">${title}</h2>
+      `;
+
+      let bodyHtml = `<div class="px-[16mm] py-[6mm] space-y-4 flex-1 text-[11.5px] leading-relaxed text-slate-800">`;
+
+      if (cv.summary) {
+        bodyHtml += `<div>${secHeading("Professional Summary")}<p>${esc(cv.summary)}</p></div>`;
+      }
+
+      if (skillsArr.length || cv.languages) {
+        bodyHtml += `<div>${secHeading("Core Skills & Languages")}`;
+        if (skillsArr.length) {
+          bodyHtml += `<div class="flex flex-wrap gap-1.5">${skillsArr.map(s => `<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10.5px] font-medium text-slate-800">${esc(s)}</span>`).join("")}</div>`;
+        }
+        if (cv.languages) {
+          bodyHtml += `<div class="mt-2 text-[11px]"><strong class="text-slate-900">Languages:</strong> ${esc(cv.languages)}</div>`;
+        }
+        bodyHtml += `</div>`;
+      }
+
+      if (eduArr.length) {
+        bodyHtml += `<div>${secHeading("Education")}<div class="space-y-2">` + eduArr.map(e => `
+          <div class="flex justify-between items-baseline gap-4">
+            <div>
+              <div class="font-bold text-slate-900">${esc(e.degree)}</div>
+              <div class="text-slate-600 text-[11px]">${esc(e.institute)}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-semibold text-slate-800 text-[11px]">${esc(e.year)}</div>
+              ${e.score ? `<div class="text-[10.5px] font-semibold" style="color:${accent};">${esc(e.score)}</div>` : ""}
+            </div>
+          </div>
+        `).join("") + `</div></div>`;
+      }
+
+      if (projArr.length) {
+        bodyHtml += `<div>${secHeading("Projects & Practical Work")}<div class="space-y-2.5">` + projArr.map(p => `
+          <div>
+            <div class="flex justify-between items-baseline gap-2">
+              <span class="font-bold text-slate-900">${esc(p.title)}</span>
+              ${p.tools ? `<span class="text-[10.5px] font-semibold text-slate-500">${esc(p.tools)}</span>` : ""}
+            </div>
+            ${p.desc ? `<p class="mt-0.5 text-slate-700 whitespace-pre-line">${esc(p.desc)}</p>` : ""}
+          </div>
+        `).join("") + `</div></div>`;
+      }
+
+      if (expArr.length) {
+        bodyHtml += `<div>${secHeading("Internships & Work Experience")}<div class="space-y-2.5">` + expArr.map(e => `
+          <div>
+            <div class="flex justify-between items-baseline gap-2">
+              <div><span class="font-bold text-slate-900">${esc(e.role)}</span>${e.company ? ` <span class="text-slate-600">— ${esc(e.company)}</span>` : ""}</div>
+              <span class="text-[10.5px] font-semibold text-slate-500 shrink-0">${esc(e.duration)}</span>
+            </div>
+            ${e.desc ? `<p class="mt-0.5 text-slate-700 whitespace-pre-line">${esc(e.desc)}</p>` : ""}
+          </div>
+        `).join("") + `</div></div>`;
+      }
+
+      if (certArr.length) {
+        bodyHtml += `<div>${secHeading("Certifications & Achievements")}<ul class="list-disc pl-4 space-y-0.5 text-slate-700">${certArr.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>`;
+      }
+
+      if (cv.declaration) {
+        bodyHtml += `
+          <div class="pt-2">
+            ${secHeading("Declaration")}
+            <p class="text-[10.5px] text-slate-600">I hereby declare that all the information furnished above is true and accurate to the best of my knowledge and belief.</p>
+            <div class="mt-4 flex justify-between items-end text-[11px] font-semibold text-slate-800">
+              <span>Place: ${esc((cv.location || "").split(",")[0] || "____________")}</span>
+              <span>Signature: ${esc(cv.fullName || "__________________")}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      bodyHtml += `</div>`;
+
+      let qrFooterHtml = "";
+      if (cv.showQr !== false) {
+        const displayUrl = getLiveQrUrl().replace(/^https?:\/\//, "");
+        qrFooterHtml = `
+          <div class="mt-auto px-[16mm] py-[5mm] bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${accent};">Scan to Read My Digital Blog Intro</div>
+              <div class="text-[10.5px] text-slate-600 mt-0.5">Short digital blog post introduction &amp; contact card.</div>
+              <div class="text-[9.5px] text-slate-400 mt-1 font-mono">${esc(displayUrl)} &bull; ${esc(siteName)}</div>
+            </div>
+            <div id="cv-qr-box" class="bg-white p-1.5 rounded border border-slate-300 shrink-0"></div>
+          </div>
+        `;
+      }
+
+      document.getElementById("cv-sheet").innerHTML = headerHtml + bodyHtml + qrFooterHtml;
+
+      if (cv.showQr !== false) {
+        const qrEl = document.getElementById("cv-qr-box");
+        if (qrEl && window.QRCode) {
+          new QRCode(qrEl, {
+            text: getLiveQrUrl(),
+            width: 64,
+            height: 64,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      }
+      scalePreviewToFit();
+    }
+
+    function scalePreviewToFit() {
+      const pane = document.getElementById("preview-pane");
+      const wrap = document.getElementById("preview-scale-wrap");
+      if (!pane || !wrap || pane.classList.contains("hidden")) return;
+      const availableW = pane.clientWidth - 32;
+      const sheetPx = 794;
+      const scale = availableW < sheetPx ? Math.max(0.4, availableW / sheetPx) : 1;
+      wrap.style.transform = scale < 1 ? `scale(${scale})` : "none";
+    }
+    window.addEventListener("resize", scalePreviewToFit);
+
+    function openAuthModal() {
+      if (currentUser) {
+        if (confirm("Signed in as " + currentUser.email + ". Do you want to log out?")) {
+          supabaseClient.auth.signOut().then(() => {
+            currentUser = null;
+            isSavedInCloud = false;
+            updateAuthUi();
+            showToast("Logged out.");
+          });
+        }
+        return;
+      }
+      document.getElementById("auth-error").classList.add("hidden");
+      document.getElementById("auth-modal").classList.remove("hidden");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("auth-modal").classList.add("hidden");
+      pendingSaveAfterAuth = false;
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isUp = mode === "signup";
+      document.getElementById("mode-signup-btn").className = "flex-1 py-2 text-xs font-bold rounded-lg " + (isUp ? "bg-white text-indigo-600 shadow-sm" : "text-slate-600");
+      document.getElementById("mode-login-btn").className = "flex-1 py-2 text-xs font-bold rounded-lg " + (!isUp ? "bg-white text-indigo-600 shadow-sm" : "text-slate-600");
+      document.getElementById("auth-heading").textContent = isUp ? "Save Your CV & Activate QR" : "Welcome Back";
+      document.getElementById("auth-submit-btn").textContent = isUp ? "Create Free Account →" : "Login →";
+      document.getElementById("auth-error").classList.add("hidden");
+    }
+
+    async function submitAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const errBox = document.getElementById("auth-error");
+      const btn = document.getElementById("auth-submit-btn");
+
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Please wait...";
+
+      let res;
+      if (authMode === "signup") {
+        res = await supabaseClient.auth.signUp({ email, password });
+      } else {
+        res = await supabaseClient.auth.signInWithPassword({ email, password });
+      }
+
+      btn.disabled = false;
+      setAuthMode(authMode);
+
+      if (res.error) {
+        errBox.textContent = res.error.message;
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      currentUser = res.data.user;
+      updateAuthUi();
+      const shouldSave = pendingSaveAfterAuth;
+      const shouldActivate = pendingActivation;
+      closeAuthModal();
+      showToast(authMode === "signup" ? "Account created!" : "Logged in!");
+
+      if (authMode === "login") {
+        await loadFromCloud();
+      }
+      if (shouldActivate) {
+        pendingActivation = false;
+        activateOneYearPass();
+      }
+      if (shouldSave) {
+        await saveToCloud();
+      }
+    }
+
+    function updateAuthUi() {
+      const btn = document.getElementById("auth-btn");
+      if (currentUser) {
+        btn.textContent = currentUser.email.split("@")[0] + " (Logout)";
+      } else {
+        btn.textContent = "Login / Sign Up";
+      }
+      updateQrHint();
+    }
+
+    async function loadFromCloud() {
+      if (!currentUser) return;
+      const { data } = await supabaseClient
+        .from("resumes")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+      if (data) {
+        state.username = data.username || "";
+        state.template = data.template || "fresher";
+        state.cv = Object.assign({}, DEFAULT_STATE.cv, data.cv_data || {});
+        state.profile = Object.assign({}, DEFAULT_STATE.profile, data.profile_data || {});
+        if (data.expires_at) {
+          state.subscription.expiresAt = data.expires_at;
+          state.subscription.planYears = data.plan_years || 1;
+          state.subscription.paidActive = new Date(data.expires_at).getTime() > Date.now();
+        }
+        state.subscription.remindersSent = Array.isArray(data.reminders_sent) ? data.reminders_sent : [];
+        isSavedInCloud = true;
+        saveLocalDraft();
+        populateInputs();
+        document.getElementById("save-status").textContent = "Synced ✓";
+      }
+    }
+
+    function handleSaveClick() {
+      if (!isBlogSubscriptionActive()) {
+        window.openBlogPaywallModal();
+        showToast("Activate the 1-year #renewable Digital Blog + QR pass first.");
+        return;
+      }
+      if (!currentUser) {
+        pendingSaveAfterAuth = true;
+        openAuthModal();
+        return;
+      }
+      saveToCloud();
+    }
+
+    async function saveToCloud() {
+      if (!currentUser) return;
+      if (!isBlogSubscriptionActive()) {
+        window.openBlogPaywallModal();
+        return;
+      }
+      const btn = document.getElementById("save-btn");
+      const status = document.getElementById("save-status");
+
+      if (!state.username) {
+        const base = (state.cv.fullName || currentUser.email.split("@")[0] || "user")
+          .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        state.username = base + "-" + Math.floor(100 + Math.random() * 900);
+        document.getElementById("in-username").value = state.username;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      const payload = {
+        user_id: currentUser.id,
+        candidate_email: currentUser.email,
+        username: state.username,
+        cv_data: state.cv,
+        profile_data: state.profile,
+        template: state.template,
+        plan_years: 1,
+        expires_at: state.subscription.expiresAt,
+        reminders_sent: Array.isArray(state.subscription.remindersSent) ? state.subscription.remindersSent : [],
+        is_qr_active: true,
+        updated_at: new Date().toISOString()
       };
 
-      window.openEbookCheckout = function () {
-        applyRegionPricing();
-        document.getElementById("ebook-modal").classList.remove("hidden");
-      };
+      const { error } = await supabaseClient
+        .from("resumes")
+        .upsert(payload, { onConflict: "user_id" });
 
-      window.openBlogPaywallModal = function () {
-        applyRegionPricing();
-        document.getElementById("blog-paywall-modal").classList.remove("hidden");
-      };
+      btn.disabled = false;
+      syncRegionLabelsAndLinks();
 
-      window.closeModal = function (id) {
-        var el = document.getElementById(id);
-        if (el) el.classList.add("hidden");
-      };
+      if (error) {
+        if (error.code === "23505") {
+          showToast("That QR blog link name is taken! Try adding a number in Tab 2.");
+          switchEditorTab("qr");
+        } else {
+          showToast("Save error: " + error.message);
+        }
+        return;
+      }
 
-      applyRegionPricing();
-      renderPromoVideoSlot();
+      isSavedInCloud = true;
+      status.textContent = "Live ✓";
+      saveLocalDraft();
+      updateQrHint();
+      renderPreview();
+      showToast("Saved! Your 1-Yr Digital Blog & QR is LIVE at /u?id=" + state.username);
+    }
+
+    (async function init() {
+      populateInputs();
+      const { data } = await supabaseClient.auth.getSession();
+      if (data && data.session && data.session.user) {
+        currentUser = data.session.user;
+        updateAuthUi();
+        await loadFromCloud();
+      }
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("activated") === "1") {
+        window.history.replaceState({}, "", "/builder.html");
+        switchEditorTab("qr");
+        if (currentUser) {
+          activateOneYearPass();
+          showToast("Payment confirmed! 1-Year Digital Blog + QR unlocked.");
+          await saveToCloud();
+        } else {
+          pendingActivation = true;
+          pendingSaveAfterAuth = true;
+          activateOneYearPass();
+          showToast("Payment confirmed! Sign up or log in to publish your 1-Year QR Blog.");
+          openAuthModal();
+        }
+      } else if (params.get("renew") === "1") {
+        switchEditorTab("qr");
+        window.openBlogPaywallModal();
+      }
     })();
   </script>
 </body>
