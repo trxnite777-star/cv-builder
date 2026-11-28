@@ -9,8 +9,8 @@ window.APP_CONFIG = {
     COVER_URL: "/ebook-cover.png",
     PRICE_INR: 59,
     PRICE_USD: "1.99",
-    TOPMATE_EBOOK_INR_URL: "", // Paste Topmate INR E-Book checkout URL here
-    TOPMATE_EBOOK_USD_URL: ""  // Paste Topmate USD E-Book checkout URL here
+    TOPMATE_EBOOK_INR_URL: "https://topmate.io/trx_nite/2431443", // Paste Topmate INR E-Book checkout URL here
+    TOPMATE_EBOOK_USD_URL: "https://topmate.io/trx_nite/2431443"  // Paste Topmate USD E-Book checkout URL here
   },
   QR_BLOG_SUBSCRIPTION: {
     RENEWABLE: true,
