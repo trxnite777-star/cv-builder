@@ -47,7 +47,10 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      .no-print { display: none !important; }
+      .no-print,
+      body:not(.qr-paid-print) #cv-qr-footer {
+        display: none !important;
+      }
       #preview-pane {
         display: block !important;
         padding: 0 !important;
@@ -101,7 +104,7 @@
       <div class="flex items-center gap-2 flex-wrap">
         <span id="save-status" class="hidden sm:inline text-xs font-medium text-slate-500 mr-1"></span>
         <button type="button" onclick="window.openBlogPaywallModal()" class="text-xs font-bold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-2 rounded-lg transition">
-          Blog + QR (<span class="local-blog-price">&#8377;4.99</span>/Yr)
+          Upgrade Blog + QR (<span class="local-blog-price">&#8377;4.99</span>/Yr)
         </button>
         <button type="button" onclick="window.openEbookCheckout()" class="text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-2 rounded-lg transition">
           E-Book (<span class="local-ebook-price">&#8377;59</span>)
@@ -110,10 +113,10 @@
           Login / Sign Up
         </button>
         <button id="save-btn" onclick="handleSaveClick()" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg shadow-xs transition">
-          Save Blog &amp; QR
+          Save Draft
         </button>
         <button onclick="handlePrintClick()" class="text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg shadow-xs transition">
-          Print / Save PDF
+          Export PDF
         </button>
       </div>
     </div>
@@ -292,17 +295,17 @@
             <span id="sub-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300"><span class="local-blog-price">&#8377;4.99</span>/Yr Required</span>
           </div>
           <p class="text-xs text-indigo-800 leading-relaxed">
-            Turn your resume into a short digital blog post introduction when scanned. Active for 1 year (#renewable), with 5 email reminders across 26 days before expiry.
+            Preview your scanner and draft your blog intro anytime. Live scanner &amp; blog updates stay frozen until upgraded—and the scanner footer is hidden on exported PDFs until active.
           </p>
           <div class="flex items-center justify-between pt-1">
             <span id="sub-expiry-label" class="text-[11px] font-semibold text-indigo-900">1-Year Pass: <span class="local-blog-price">&#8377;4.99</span> (#renewable)</span>
-            <button type="button" onclick="window.openBlogPaywallModal()" class="text-xs font-extrabold text-indigo-700 underline">Pay / Renew</button>
+            <button type="button" onclick="window.openBlogPaywallModal()" class="text-xs font-extrabold text-indigo-700 underline">Upgrade / Renew</button>
           </div>
         </div>
 
         <!-- QR Toggle -->
         <label class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer">
-          <span class="text-xs font-bold text-slate-800">Show Scannable QR Code on Printed CV</span>
+          <span class="text-xs font-bold text-slate-800">Show Scannable QR Code in Preview</span>
           <input id="in-showQr" type="checkbox" checked onchange="syncFromInputs()" class="w-4 h-4 accent-indigo-600" />
         </label>
 
@@ -357,7 +360,10 @@
 
         <div class="flex flex-col gap-2 pt-2">
           <button onclick="handleSaveClick()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
-            Save Blog &amp; QR Details
+            Save Blog &amp; QR Draft
+          </button>
+          <button type="button" onclick="window.openBlogPaywallModal()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+            Upgrade to Publish Live Blog &amp; Scanner (<span class="local-blog-price">&#8377;4.99</span>/Yr) &rarr;
           </button>
           <a id="open-live-qr-btn" href="#" target="_blank" class="hidden w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold text-center transition">
             Open My Live QR Blog Page &nearr;
@@ -381,13 +387,13 @@
       <div class="bg-indigo-950 text-white p-5">
         <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-400/20 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 rounded-full">1 Year Subscription &bull; #Renewable</span>
         <h3 class="text-lg font-extrabold mt-2">Short Digital Blog Intro &amp; Scanner Pass</h3>
-        <p class="text-xs text-indigo-200 mt-1">Required for turning your resume into a scannable digital blog post introduction. Renews every 1 year with 5 email reminders across 26 days before expiry.</p>
+        <p class="text-xs text-indigo-200 mt-1">Unlocks live blog &amp; scanner updates and includes the scanner footer on exported PDFs for 1 year. Renews with 5 email reminders across 26 days before expiry.</p>
       </div>
       <div class="p-5 space-y-4">
         <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-4">
           <div>
             <div class="text-xs font-bold text-slate-800">1-Year Digital Blog + QR Pass (#Renewable)</div>
-            <div class="text-[11px] text-slate-500">Pauses after 1 year unless renewed</div>
+            <div class="text-[11px] text-slate-500">Live blog &amp; scanner stay frozen until upgraded</div>
           </div>
           <div class="text-2xl font-extrabold text-indigo-700 local-blog-price">&#8377;4.99</div>
         </div>
@@ -433,7 +439,7 @@
       <button type="button" onclick="window.closeModal('ebook-modal')" aria-label="Close" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xl font-bold shadow-sm">&times;</button>
 
       <div id="ebook-postprint-banner" class="hidden bg-emerald-600 text-white px-5 py-2.5 text-xs font-bold">
-        Your CV is ready! Now win the first 90 seconds in the interview room.
+        Your CV PDF is ready! Now win the first 90 seconds in the interview room.
       </div>
 
       <div class="bg-slate-900 text-white p-5 flex items-center gap-4">
@@ -639,6 +645,10 @@
       return new Date(exp).getTime() > Date.now();
     }
 
+    function syncPrintEntitlementClass() {
+      document.body.classList.toggle("qr-paid-print", isBlogSubscriptionActive());
+    }
+
     function syncRegionLabelsAndLinks() {
       const ebookPriceStr = isIndia ? ("\u20B9" + ebookCfg.PRICE_INR) : ("$" + ebookCfg.PRICE_USD);
       const blogPriceStr = isIndia ? ("\u20B9" + blogCfg.INDIA_PRICE_INR) : ("$" + blogCfg.INTL_PRICE_USD);
@@ -676,7 +686,7 @@
           blogBtn.setAttribute("target", "_blank");
           blogBtn.setAttribute("rel", "noopener noreferrer");
           blogBtn.onclick = null;
-          if (blogHint) blogHint.textContent = "Complete payment to unlock your 1-year #renewable Digital Blog + QR.";
+          if (blogHint) blogHint.textContent = "Complete payment to unlock live blog & scanner updates and PDF footer.";
         } else {
           blogBtn.href = "#";
           blogBtn.removeAttribute("target");
@@ -693,6 +703,8 @@
       const expLabel = document.getElementById("sub-expiry-label");
       const saveBtn = document.getElementById("save-btn");
 
+      syncPrintEntitlementClass();
+
       if (active) {
         const expDate = new Date(state.subscription.expiresAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
         if (pill) {
@@ -700,14 +712,14 @@
           pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300";
         }
         if (expLabel) expLabel.textContent = "1-Yr pass active until " + expDate + " (#renewable)";
-        if (saveBtn) saveBtn.textContent = "Save Blog & QR";
+        if (saveBtn) saveBtn.textContent = "Publish / Save Live";
       } else {
         if (pill) {
-          pill.textContent = blogPriceStr + "/Yr Required";
+          pill.textContent = "Frozen (Upgrade " + blogPriceStr + "/Yr)";
           pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300";
         }
-        if (expLabel) expLabel.textContent = "1-Year Pass: " + blogPriceStr + " (#renewable)";
-        if (saveBtn) saveBtn.textContent = "Save Blog & QR";
+        if (expLabel) expLabel.textContent = "1-Year Pass: " + blogPriceStr + " (#renewable) — Live blog/QR frozen until upgraded";
+        if (saveBtn) saveBtn.textContent = "Save Draft";
       }
     }
 
@@ -733,11 +745,17 @@
     };
 
     function handlePrintClick() {
+      const active = isBlogSubscriptionActive();
+      syncPrintEntitlementClass();
       const qrFooter = document.getElementById("cv-qr-footer");
       if (qrFooter) {
-        qrFooter.classList.toggle("no-print", !isBlogSubscriptionActive());
+        qrFooter.classList.toggle("no-print", !active);
+        qrFooter.style.display = active ? "" : "none";
       }
       window.print();
+      if (qrFooter) {
+        qrFooter.style.display = "";
+      }
       if (!sessionStorage.getItem("ebook_postprint_shown")) {
         sessionStorage.setItem("ebook_postprint_shown", "1");
         setTimeout(() => window.openEbookCheckout(true), 600);
@@ -862,7 +880,7 @@
         openBtn.href = "/u?id=" + state.username;
         openBtn.classList.remove("hidden");
       } else {
-        hint.textContent = "QR target: " + url + " (Requires paid 1-year #renewable Digital Blog + QR pass)";
+        hint.textContent = "QR preview: " + url + " (Live blog & scanner updates frozen until upgraded; hidden on PDF export)";
         openBtn.classList.add("hidden");
       }
     }
@@ -1181,9 +1199,9 @@
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${accent};">Scan to Read My Digital Blog Intro</div>
-                ${qrPaid ? "" : `<span class="text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded">Preview Only &bull; Activate to Print</span>`}
+                ${qrPaid ? "" : `<span class="text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded">Preview Frozen &bull; Hidden in PDF Until Upgraded</span>`}
               </div>
-              <div class="text-[10px] text-slate-600 mt-0.5">Short digital blog post introduction &amp; contact card.</div>
+              <div class="text-[10px] text-slate-600 mt-0.5">${qrPaid ? "Short digital blog post introduction &amp; contact card." : "Upgrade to unlock live blog/QR updates and include this footer on PDF export."}</div>
               <div class="text-[9px] text-slate-400 mt-0.5 font-mono">${esc(displayUrl)} &bull; ${esc(siteName)}</div>
             </div>
             <div id="cv-qr-box" class="bg-white p-1 rounded border border-slate-300 shrink-0"></div>
@@ -1327,7 +1345,7 @@
         isSavedInCloud = true;
         saveLocalDraft();
         populateInputs();
-        document.getElementById("save-status").textContent = "Synced ✓";
+        document.getElementById("save-status").textContent = activeInDb ? "Live ✓" : "Draft Synced ✓";
       } else {
         state.subscription = { planYears: 1, expiresAt: null, paidActive: false, remindersSent: [] };
         syncRegionLabelsAndLinks();
@@ -1370,6 +1388,7 @@
         plan_years: 1,
         expires_at: activePass ? state.subscription.expiresAt : null,
         reminders_sent: activePass ? (Array.isArray(state.subscription.remindersSent) ? state.subscription.remindersSent : []) : [],
+        // Freeze live blog/scanner publication unless upgraded with an active 1-year pass
         is_qr_active: activePass,
         updated_at: new Date().toISOString()
       };
@@ -1392,7 +1411,7 @@
       }
 
       isSavedInCloud = true;
-      status.textContent = activePass ? "Live ✓" : "Draft Saved ✓";
+      status.textContent = activePass ? "Live ✓" : "Frozen Draft Saved ✓";
       saveLocalDraft();
       updateQrHint();
       renderPreview();
@@ -1400,7 +1419,7 @@
       if (activePass) {
         showToast("Saved! Your 1-Yr Digital Blog & QR is LIVE at /u?id=" + state.username);
       } else {
-        showToast("CV & blog draft saved! Activate the 1-year pass to publish QR.");
+        showToast("Draft saved! Live blog & scanner updates remain frozen until upgraded.");
       }
     }
 
@@ -1417,7 +1436,7 @@
         window.history.replaceState({}, "", "/builder.html");
         switchEditorTab("qr");
         if (!isBlogSubscriptionActive()) {
-          showToast("Returned from checkout — your 1-year pass activates once verified on your account.");
+          showToast("Returned from checkout — live blog & QR activate once verified on your account.");
         }
       } else if (params.get("renew") === "1") {
         switchEditorTab("qr");
