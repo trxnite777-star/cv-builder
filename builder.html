@@ -295,7 +295,7 @@
             <span id="sub-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300"><span class="local-blog-price">&#8377;4.99</span>/Yr Required</span>
           </div>
           <p class="text-xs text-indigo-800 leading-relaxed">
-            Preview your scanner and draft your blog intro anytime. Live scanner &amp; blog updates stay frozen until upgraded—and the scanner footer is hidden on exported PDFs until active.
+            Build your personal digital blog identity with your story, proof links, and certificates. Live scanner &amp; blog updates stay frozen until upgraded—and the scanner footer is hidden on exported PDFs until active.
           </p>
           <div class="flex items-center justify-between pt-1">
             <span id="sub-expiry-label" class="text-[11px] font-semibold text-indigo-900">1-Year Pass: <span class="local-blog-price">&#8377;4.99</span> (#renewable)</span>
@@ -358,6 +358,18 @@
           <textarea id="in-expectations" oninput="syncFromInputs()" rows="2" placeholder="e.g. Looking for a full-time entry-level role in Kolkata or Remote where I can learn fast and contribute to team targets." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
         </div>
 
+        <!-- Certificates & Credibility Showcase -->
+        <div class="space-y-3 pt-1">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Certificates &amp; Credibility Proofs</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Add certificates, credential links, or compact images to build trust on your blog.</p>
+            </div>
+            <button type="button" onclick="addCertificate()" class="text-xs font-bold text-indigo-600 hover:underline shrink-0">+ Add Certificate</button>
+          </div>
+          <div id="cert-list" class="space-y-3"></div>
+        </div>
+
         <div class="flex flex-col gap-2 pt-2">
           <button onclick="handleSaveClick()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
             Save Blog &amp; QR Draft
@@ -387,7 +399,7 @@
       <div class="bg-indigo-950 text-white p-5">
         <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-400/20 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 rounded-full">1 Year Subscription &bull; #Renewable</span>
         <h3 class="text-lg font-extrabold mt-2">Short Digital Blog Intro &amp; Scanner Pass</h3>
-        <p class="text-xs text-indigo-200 mt-1">Unlocks live blog &amp; scanner updates and includes the scanner footer on exported PDFs for 1 year. Renews with 5 email reminders across 26 days before expiry.</p>
+        <p class="text-xs text-indigo-200 mt-1">Unlocks live blog, certificates &amp; scanner updates and includes the scanner footer on exported PDFs for 1 year. Renews with 5 email reminders across 26 days before expiry.</p>
       </div>
       <div class="p-5 space-y-4">
         <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-4">
@@ -578,17 +590,39 @@
         availability: "Immediate Joiner",
         story: "Growing up helping manage small family shop accounts taught me the value of discipline, clear numbers, and treating every customer with patience. I enjoy turning messy work into simple organized systems.",
         whyHireMe: "I may be early in my career, but I show up on time, learn tools fast without needing hand-holding twice, and take full ownership of every task assigned to me.",
-        expectations: "Looking for a full-time entry-level role in Operations, Admin, or Back-Office where I can grow alongside a supportive team."
+        expectations: "Looking for a full-time entry-level role in Operations, Admin, or Back-Office where I can grow alongside a supportive team.",
+        certificates: [
+          {
+            title: "Google Workspace & Excel Productivity",
+            issuer: "Coursera",
+            year: "2025",
+            proofUrl: "",
+            imageDataUrl: ""
+          }
+        ]
       }
     };
 
     let state = loadLocalDraft();
+
+    function normalizeCertificates(rawCerts) {
+      if (!Array.isArray(rawCerts)) return [];
+      return rawCerts.map(c => ({
+        title: (c && c.title) || "",
+        issuer: (c && c.issuer) || "",
+        year: (c && c.year) || "",
+        proofUrl: (c && c.proofUrl) || "",
+        imageDataUrl: (c && c.imageDataUrl) || ""
+      }));
+    }
 
     function loadLocalDraft() {
       try {
         const raw = localStorage.getItem("scancv_draft_v1");
         if (raw) {
           const parsed = JSON.parse(raw);
+          const mergedProfile = Object.assign({}, DEFAULT_STATE.profile, parsed.profile || {});
+          mergedProfile.certificates = normalizeCertificates(parsed.profile && parsed.profile.certificates);
           return {
             template: parsed.template || "fresher",
             accent: parsed.accent || "#1e3a8a",
@@ -601,7 +635,7 @@
               remindersSent: []
             }),
             cv: Object.assign({}, DEFAULT_STATE.cv, parsed.cv || {}),
-            profile: Object.assign({}, DEFAULT_STATE.profile, parsed.profile || {})
+            profile: mergedProfile
           };
         }
       } catch (e) {}
@@ -635,7 +669,7 @@
       t.textContent = msg;
       t.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3600);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3400);
     }
 
     // Paid status is strictly verified against the server-backed expires_at timestamp
@@ -686,7 +720,7 @@
           blogBtn.setAttribute("target", "_blank");
           blogBtn.setAttribute("rel", "noopener noreferrer");
           blogBtn.onclick = null;
-          if (blogHint) blogHint.textContent = "Complete payment to unlock live blog & scanner updates and PDF footer.";
+          if (blogHint) blogHint.textContent = "Complete payment to unlock live blog, certificates & scanner updates.";
         } else {
           blogBtn.href = "#";
           blogBtn.removeAttribute("target");
@@ -825,6 +859,7 @@
       document.getElementById("in-expectations").value = state.profile.expectations || "";
 
       renderDynamicLists();
+      renderCertificatesList();
       syncRegionLabelsAndLinks();
       updateQrHint();
       renderPreview();
@@ -888,6 +923,10 @@
     function handlePhotoUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
+      if (file.size > 3 * 1024 * 1024) {
+        showToast("Please pick a photo under 3 MB.");
+        return;
+      }
       const reader = new FileReader();
       reader.onload = function(evt) {
         const img = new Image();
@@ -910,6 +949,93 @@
         img.src = evt.target.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    function addCertificate() {
+      if (!Array.isArray(state.profile.certificates)) state.profile.certificates = [];
+      state.profile.certificates.push({ title: "", issuer: "", year: "", proofUrl: "", imageDataUrl: "" });
+      saveLocalDraft();
+      renderCertificatesList();
+    }
+
+    function updateCertificate(idx, key, val) {
+      if (!Array.isArray(state.profile.certificates) || !state.profile.certificates[idx]) return;
+      state.profile.certificates[idx][key] = val;
+      saveLocalDraft();
+    }
+
+    function removeCertificate(idx) {
+      if (!Array.isArray(state.profile.certificates)) return;
+      state.profile.certificates.splice(idx, 1);
+      saveLocalDraft();
+      renderCertificatesList();
+    }
+
+    function handleCertificateImageUpload(idx, e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 3 * 1024 * 1024) {
+        showToast("Certificate image must be under 3 MB.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          const maxW = 900;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          state.profile.certificates[idx].imageDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          saveLocalDraft();
+          renderCertificatesList();
+          showToast("Certificate proof attached (compressed for fast loading).");
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCertificateImage(idx) {
+      if (!state.profile.certificates[idx]) return;
+      state.profile.certificates[idx].imageDataUrl = "";
+      saveLocalDraft();
+      renderCertificatesList();
+    }
+
+    function renderCertificatesList() {
+      const listEl = document.getElementById("cert-list");
+      if (!listEl) return;
+      const certs = Array.isArray(state.profile.certificates) ? state.profile.certificates : [];
+      if (!certs.length) {
+        listEl.innerHTML = '<div class="p-3 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-[11px] text-slate-500 text-center">No certificates added yet. Click "+ Add Certificate" to showcase skills &amp; credibility on your digital blog.</div>';
+        return;
+      }
+      listEl.innerHTML = certs.map((ct, i) => `
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative">
+          <div class="flex justify-between items-center">
+            <span class="text-[11px] font-bold text-slate-500">Certificate #${i + 1}</span>
+            <button type="button" onclick="removeCertificate(${i})" class="text-xs text-red-500 font-bold hover:underline">Remove</button>
+          </div>
+          <input value="${esc(ct.title)}" oninput="updateCertificate(${i}, 'title', this.value)" placeholder="Certificate Title (e.g. Data Analytics)" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+          <div class="grid grid-cols-3 gap-2">
+            <input value="${esc(ct.issuer)}" oninput="updateCertificate(${i}, 'issuer', this.value)" placeholder="Issuer / Platform" class="col-span-2 text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <input value="${esc(ct.year)}" oninput="updateCertificate(${i}, 'year', this.value)" placeholder="Year" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+          </div>
+          <input value="${esc(ct.proofUrl)}" oninput="updateCertificate(${i}, 'proofUrl', this.value)" placeholder="Credential / Drive Link (optional https://...)" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <label class="cursor-pointer bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-semibold px-2.5 py-1 rounded-lg">
+              ${ct.imageDataUrl ? "Replace Proof Image" : "Attach Proof Image"}
+              <input type="file" accept="image/*" onchange="handleCertificateImageUpload(${i}, event)" class="hidden" />
+            </label>
+            ${ct.imageDataUrl ? `<button type="button" onclick="clearCertificateImage(${i})" class="text-[11px] font-semibold text-slate-500 hover:text-red-600">Remove Image</button>` : `<span class="text-[10px] text-slate-400">Optional JPG/PNG (&le;3MB)</span>`}
+          </div>
+          ${ct.imageDataUrl ? `<img src="${ct.imageDataUrl}" alt="Certificate preview" class="w-full h-24 object-cover rounded-lg border border-slate-200 bg-white mt-1" />` : ""}
+        </div>
+      `).join("");
     }
 
     function renderDynamicLists() {
@@ -990,7 +1116,7 @@
         projects: [{ title: "", tools: "", desc: "" }],
         experience: [], certs: "", declaration: false, showQr: true
       };
-      state.profile = { whatsapp: "", availability: "Immediate Joiner", story: "", whyHireMe: "", expectations: "" };
+      state.profile = { whatsapp: "", availability: "Immediate Joiner", story: "", whyHireMe: "", expectations: "", certificates: [] };
       saveLocalDraft();
       populateInputs();
     }
@@ -1193,15 +1319,16 @@
       let qrFooterHtml = "";
       if (cv.showQr !== false) {
         const qrPaid = isBlogSubscriptionActive();
+        const certCount = (state.profile.certificates || []).filter(c => c.title || c.issuer || c.proofUrl || c.imageDataUrl).length;
         const displayUrl = getLiveQrUrl().replace(/^https?:\/\//, "");
         qrFooterHtml = `
           <div id="cv-qr-footer" class="mt-auto px-[16mm] py-[4mm] bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-4 ${qrPaid ? "" : "no-print"}">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${accent};">Scan to Read My Digital Blog Intro</div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${accent};">Scan to Read My Digital Blog &amp; Certificates</div>
                 ${qrPaid ? "" : `<span class="text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded">Preview Frozen &bull; Hidden in PDF Until Upgraded</span>`}
               </div>
-              <div class="text-[10px] text-slate-600 mt-0.5">${qrPaid ? "Short digital blog post introduction &amp; contact card." : "Upgrade to unlock live blog/QR updates and include this footer on PDF export."}</div>
+              <div class="text-[10px] text-slate-600 mt-0.5">${qrPaid ? `Digital blog intro${certCount ? ` + ${certCount} certificate proof(s)` : ""} &amp; contact card.` : "Upgrade to unlock live blog/certificate updates and include this footer on PDF export."}</div>
               <div class="text-[9px] text-slate-400 mt-0.5 font-mono">${esc(displayUrl)} &bull; ${esc(siteName)}</div>
             </div>
             <div id="cv-qr-box" class="bg-white p-1 rounded border border-slate-300 shrink-0"></div>
@@ -1334,7 +1461,9 @@
         state.username = data.username || "";
         state.template = data.template || "fresher";
         state.cv = Object.assign({}, DEFAULT_STATE.cv, data.cv_data || {});
-        state.profile = Object.assign({}, DEFAULT_STATE.profile, data.profile_data || {});
+        const cloudProfile = Object.assign({}, DEFAULT_STATE.profile, data.profile_data || {});
+        cloudProfile.certificates = normalizeCertificates(data.profile_data && data.profile_data.certificates);
+        state.profile = cloudProfile;
         const activeInDb = Boolean(data.is_qr_active) && Boolean(data.expires_at) && (new Date(data.expires_at).getTime() > Date.now());
         state.subscription = {
           planYears: data.plan_years || 1,
@@ -1436,7 +1565,7 @@
         window.history.replaceState({}, "", "/builder.html");
         switchEditorTab("qr");
         if (!isBlogSubscriptionActive()) {
-          showToast("Returned from checkout — live blog & QR activate once verified on your account.");
+          showToast("Returned from checkout — live blog, certificates & QR activate once verified on your account.");
         }
       } else if (params.get("renew") === "1") {
         switchEditorTab("qr");
