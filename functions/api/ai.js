@@ -1,6 +1,136 @@
+const PRIORITY_MODELS = [
+  "gemini-flash-latest",
+  "gemini-flash-lite-latest",
+  "gemini-3.5-flash-lite",
+  "gemini-4-hydrogen",
+  "gemini-3.8-flash",
+  "gemini-3.6-flash",
+  "gemini-3.1-flash-lite"
+];
+
+const EXCLUDED_PATTERN =
+  /embedding|imagen|veo|tts|audio|live|image|banana|transcribe|translate|robotics|deep-research|antigravity|decision|aqa|computer-use|omni|genie/i;
+
+function extractVersionScore(modelId) {
+  const match = modelId.match(/gemini-(\d+(?:\.\d+)?)/i);
+  return match ? parseFloat(match[1]) : 0;
+}
+
+async function fetchWithTimeout(url, options, timeoutMs = 8000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function tryModel(modelId, prompt, apiKey) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
+
+  try {
+    const res = await fetchWithTimeout(
+      url,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.6,
+            maxOutputTokens: 1024
+          }
+        })
+      },
+      8000
+    );
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        status: res.status,
+        error: data.error?.message || `HTTP ${res.status}`
+      };
+    }
+
+    const parts = data.candidates?.[0]?.content?.parts || [];
+    const answerPart =
+      parts.find((p) => p.text && !p.thought) || parts.find((p) => p.text);
+    const rewritten = (answerPart?.text || "")
+      .trim()
+      .replace(/^["'`]+|["'`]+$/g, "")
+      .trim();
+
+    if (!rewritten) {
+      return { ok: false, status: 500, error: "Empty response from model" };
+    }
+
+    return { ok: true, rewritten, modelUsed: modelId };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 504,
+      error: err.name === "AbortError" ? "Model timed out" : err.message
+    };
+  }
+}
+
+async function discoverLatestModels(apiKey, alreadyTried) {
+  try {
+    const res = await fetchWithTimeout(
+      "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100",
+      {
+        method: "GET",
+        headers: { "x-goog-api-key": apiKey }
+      },
+      5000
+    );
+
+    if (!res.ok) return [];
+    const data = await res.json();
+
+    return (data.models || [])
+      .filter((m) =>
+        (m.supportedGenerationMethods || []).includes("generateContent")
+      )
+      .map((m) => String(m.name || "").replace(/^models\//, ""))
+      .filter(
+        (id) =>
+          /^(gemini|gemma)-/i.test(id) &&
+          !EXCLUDED_PATTERN.test(id) &&
+          !alreadyTried.has(id)
+      )
+      .sort((a, b) => {
+        // Prefer latest aliases, then highest Gemini version, then fast flash/lite models
+        const aLatest = a.includes("latest") ? 1 : 0;
+        const bLatest = b.includes("latest") ? 1 : 0;
+        if (bLatest !== aLatest) return bLatest - aLatest;
+
+        const verDiff = extractVersionScore(b) - extractVersionScore(a);
+        if (verDiff !== 0) return verDiff;
+
+        const aFast = /flash|lite|hydrogen/i.test(a) ? 1 : 0;
+        const bFast = /flash|lite|hydrogen/i.test(b) ? 1 : 0;
+        return bFast - aFast;
+      })
+      .slice(0, 4);
+  } catch {
+    return [];
+  }
+}
+
 export async function onRequestGet() {
   return new Response(
-    JSON.stringify({ status: "ok", message: "AI endpoint is live" }),
+    JSON.stringify({
+      status: "ok",
+      message: "Break-proof AI auto-router is live"
+    }),
     { headers: { "Content-Type": "application/json" } }
   );
 }
@@ -16,7 +146,9 @@ export async function onRequestPost(context) {
   try {
     if (!env.AI_API_KEY) {
       return new Response(
-        JSON.stringify({ error: "AI_API_KEY is not configured in Cloudflare Pages." }),
+        JSON.stringify({
+          error: "AI_API_KEY is not configured in Cloudflare Pages."
+        }),
         { status: 500, headers: corsHeaders }
       );
     }
@@ -28,12 +160,13 @@ export async function onRequestPost(context) {
 
     if (!text || text.length < 5) {
       return new Response(
-        JSON.stringify({ error: "Please write a few words first so AI can improve it." }),
+        JSON.stringify({
+          error: "Please write a few words first so AI can improve it."
+        }),
         { status: 400, headers: corsHeaders }
       );
     }
 
-    // Cap input length to protect your free API quota
     const safeText = text.slice(0, 1200);
 
     const instructions = {
@@ -45,49 +178,52 @@ export async function onRequestPost(context) {
 
     const prompt = `${instructions[type] || instructions.summary}\n\nCandidate's rough draft:\n${safeText}`;
 
-    const geminiUrl =
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+    const tried = new Set();
+    let lastError = "All AI models are temporarily busy. Please try again in a moment.";
 
-    const apiResponse = await fetch(geminiUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": env.AI_API_KEY
-      },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.6,
-          maxOutputTokens: 250
+    // Phase 1: Try priority rolling aliases and fast free-tier models
+    for (const modelId of PRIORITY_MODELS) {
+      tried.add(modelId);
+      const result = await tryModel(modelId, prompt, env.AI_API_KEY);
+      if (result.ok) {
+        return new Response(
+          JSON.stringify({
+            rewritten: result.rewritten,
+            modelUsed: result.modelUsed
+          }),
+          { status: 200, headers: corsHeaders }
+        );
+      }
+      lastError = result.error;
+      // Stop immediately only if the API key itself is invalid
+      if (result.status === 401) break;
+    }
+
+    // Phase 2: Auto-discover any newer models live from Google's API
+    if (lastError && !/API key not valid/i.test(lastError)) {
+      const discovered = await discoverLatestModels(env.AI_API_KEY, tried);
+      for (const modelId of discovered) {
+        const result = await tryModel(modelId, prompt, env.AI_API_KEY);
+        if (result.ok) {
+          return new Response(
+            JSON.stringify({
+              rewritten: result.rewritten,
+              modelUsed: result.modelUsed
+            }),
+            { status: 200, headers: corsHeaders }
+          );
         }
-      })
-    });
-
-    const data = await apiResponse.json();
-
-    if (!apiResponse.ok) {
-      return new Response(
-        JSON.stringify({
-          error: data.error?.message || "AI service returned an error. Please try again."
-        }),
-        { status: 502, headers: corsHeaders }
-      );
+        lastError = result.error;
+      }
     }
 
-    const rewritten =
-      data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
-
-    if (!rewritten) {
-      return new Response(
-        JSON.stringify({ error: "AI returned an empty response. Try adding a little more detail." }),
-        { status: 500, headers: corsHeaders }
-      );
-    }
-
-    return new Response(JSON.stringify({ rewritten }), {
-      status: 200,
-      headers: corsHeaders
-    });
+    return new Response(
+      JSON.stringify({
+        error: "AI servers are busy right now. Please tap Polish again in a few seconds.",
+        details: lastError
+      }),
+      { status: 503, headers: corsHeaders }
+    );
   } catch (err) {
     return new Response(
       JSON.stringify({ error: "Server error: " + err.message }),
