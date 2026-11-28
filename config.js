@@ -8,24 +8,27 @@ window.APP_CONFIG = {
     SUBTITLE: "101 Rules to Win the Room Before Your First Answer",
     COVER_URL: "/ebook-cover.png",
     PRICE_INR: 59,
-    PRICE_USD: "0.99",
-    TOPMATE_EBOOK_INR_URL: "", // Paste Topmate INR product link here
-    TOPMATE_EBOOK_USD_URL: ""  // Paste Topmate USD ($0.99 or min accepted) product link here
+    PRICE_USD: "1.99",
+    TOPMATE_EBOOK_INR_URL: "", // Paste Topmate INR E-Book checkout URL here
+    TOPMATE_EBOOK_USD_URL: ""  // Paste Topmate USD E-Book checkout URL here
   },
-  QR_BLOG_PAYWALL: {
-    // Adjust to the exact minimum Topmate accepts so you net >= ₹1 (India) / >= $0.99 (International)
-    INDIA_PRICE_INR: 2,
-    INTL_PRICE_USD: "1.20",
-    TOPMATE_BLOG_INR_URL: "", // Paste Topmate Digital Blog + QR link (INR)
-    TOPMATE_BLOG_USD_URL: "", // Paste Topmate Digital Blog + QR link (USD)
+  QR_BLOG_SUBSCRIPTION: {
+    RENEWABLE: true,
+    PLAN_YEARS: 1,
     DAYS_PER_YEAR: 365,
+    INDIA_PRICE_INR: 4.99,
+    INTL_PRICE_USD: "0.99",
+    TOPMATE_BLOG_INR_URL: "", // Paste Topmate 1-Year Digital Blog + QR (INR) URL here
+    TOPMATE_BLOG_USD_URL: "", // Paste Topmate 1-Year Digital Blog + QR (USD) URL here
+    REMINDER_WINDOW_DAYS: 26,
+    REMINDERS_COUNT: 5,
     REMINDER_DAYS_BEFORE_EXPIRY: [26, 20, 14, 7, 2]
   },
   PROMO_VIDEO: {
     ENABLED: true,
-    VIDEO_URL: "", // Leave empty until you upload your ad video MP4/WebM; shows clean ready-to-drop card meanwhile
+    VIDEO_URL: "", // Set MP4/WebM URL once your ad video is ready
     POSTER_URL: "/ebook-cover.png",
     TITLE: "See How EASY RESUME MAKER + Hired in 90 Seconds Lands Offers",
-    CAPTION: "Ad showcase preview slot — drop your video file URL in config.js once rendered."
+    CAPTION: "Short ad campaign preview slot — shows the CV builder, QR blog, and E-Book."
   }
 };
