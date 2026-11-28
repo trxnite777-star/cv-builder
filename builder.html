@@ -1365,7 +1365,7 @@
       showToast("Saved! Your 1-Yr Digital Blog & QR is LIVE at /u?id=" + state.username);
     }
 
-    (async function init() {
+    (async function ?activated=1 {
       populateInputs();
       const { data } = await supabaseClient.auth.getSession();
       if (data && data.session && data.session.user) {
