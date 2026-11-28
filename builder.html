@@ -100,14 +100,17 @@
 
       <div class="flex items-center gap-2 flex-wrap">
         <span id="save-status" class="hidden sm:inline text-xs font-medium text-slate-500 mr-1"></span>
-        <button type="button" onclick="window.openEbookModal(false)" class="text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-2 rounded-lg transition">
-          Interview E-Book (&#8377;<span class="ebook-inr-val">59</span>)
+        <button type="button" onclick="window.openBlogPaywallModal()" class="text-xs font-bold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-2 rounded-lg transition">
+          Blog + QR (<span class="local-blog-price">&#8377;4.99</span>/Yr)
+        </button>
+        <button type="button" onclick="window.openEbookCheckout()" class="text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-2 rounded-lg transition">
+          E-Book (<span class="local-ebook-price">&#8377;59</span>)
         </button>
         <button id="auth-btn" onclick="openAuthModal()" class="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg transition">
           Login / Sign Up
         </button>
         <button id="save-btn" onclick="handleSaveClick()" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg shadow-xs transition">
-          Save &amp; Activate QR
+          Activate Blog &amp; QR
         </button>
         <button onclick="handlePrintClick()" class="text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg shadow-xs transition">
           Print / Save PDF
@@ -153,7 +156,7 @@
           Tab 1: CV Details
         </button>
         <button id="tab-qr-btn" onclick="switchEditorTab('qr')" class="flex-1 py-3 text-xs font-bold text-slate-500 border-b-2 border-transparent hover:text-slate-800">
-          Tab 2: Smart QR Story Page
+          Tab 2: Digital Blog &amp; QR (#Renewable)
         </button>
       </div>
 
@@ -277,17 +280,24 @@
         </label>
 
         <button onclick="switchEditorTab('qr')" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-          Next: Set Up Your Smart QR Story Page &rarr;
+          Next: Digital Blog + QR (<span class="local-blog-price">&#8377;4.99</span> / 1 Yr) &rarr;
         </button>
       </div>
 
       <!-- TAB 2: SMART QR STORY PAGE -->
       <div id="tab-qr" class="hidden p-4 sm:p-5 space-y-5">
-        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
-          <h3 class="text-sm font-extrabold text-indigo-950">Make Your Paper CV Interactive</h3>
-          <p class="text-xs text-indigo-800 mt-1 leading-relaxed">
-            When an HR scans the QR code on your printed CV, they open your personalized mobile story page showing who you really are beyond bullet points.
+        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-indigo-950">1-Year Digital Blog + QR (#Renewable)</h3>
+            <span id="sub-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300"><span class="local-blog-price">&#8377;4.99</span>/Yr Required</span>
+          </div>
+          <p class="text-xs text-indigo-800 leading-relaxed">
+            Turn your resume into a short digital blog post introduction when scanned. Active for 1 year (#renewable), with 5 email reminders across 26 days before expiry.
           </p>
+          <div class="flex items-center justify-between pt-1">
+            <span id="sub-expiry-label" class="text-[11px] font-semibold text-indigo-900">1-Year Pass: <span class="local-blog-price">&#8377;4.99</span> (#renewable)</span>
+            <button type="button" onclick="window.openBlogPaywallModal()" class="text-xs font-extrabold text-indigo-700 underline">Pay / Renew</button>
+          </div>
         </div>
 
         <!-- QR Toggle -->
@@ -298,7 +308,7 @@
 
         <!-- Username Slug -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Choose Your Custom QR Link Name</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Choose Your Custom QR Blog Link</label>
           <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500">
             <span class="bg-slate-100 text-slate-500 text-xs px-2.5 py-2.5 border-r border-slate-200 font-medium">/u?id=</span>
             <input id="in-username" oninput="sanitizeUsernameInput()" type="text" placeholder="rohit-sharma" class="flex-1 text-sm px-3 py-2 focus:outline-none" />
@@ -320,12 +330,12 @@
         <!-- Story + AI -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-slate-700">My Story (Early Life, Mindset &amp; Journey)</label>
+            <label class="text-xs font-bold text-slate-700">Short Digital Blog Intro (Story &amp; Journey)</label>
             <button type="button" onclick="polishField('story', 'in-story', this)" class="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg">
               &#10024; Polish with AI
             </button>
           </div>
-          <textarea id="in-story" oninput="syncFromInputs()" rows="4" placeholder="Share who you are as a person, what sparked your interest in this field, and how you work..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+          <textarea id="in-story" oninput="syncFromInputs()" rows="4" placeholder="Share your short digital blog introduction—who you are, what sparked your interest, and how you work..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
         </div>
 
         <!-- Why Hire Me + AI -->
@@ -347,10 +357,10 @@
 
         <div class="flex flex-col gap-2 pt-2">
           <button onclick="handleSaveClick()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
-            Save &amp; Activate My Live QR Page
+            Activate 1-Year Blog &amp; QR (<span class="local-blog-price">&#8377;4.99</span>)
           </button>
           <a id="open-live-qr-btn" href="#" target="_blank" class="hidden w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold text-center transition">
-            Open My Live QR Story Page &nearr;
+            Open My Live QR Blog Page &nearr;
           </a>
         </div>
       </div>
@@ -362,6 +372,31 @@
         <div id="cv-sheet" class="shadow-2xl border border-slate-300"></div>
       </div>
     </section>
+  </div>
+
+  <!-- Digital Blog + QR Scanner Paywall Modal (1 Year · #Renewable) -->
+  <div id="blog-paywall-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative">
+      <button type="button" onclick="window.closeModal('blog-paywall-modal')" aria-label="Close" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xl font-bold">&times;</button>
+      <div class="bg-indigo-950 text-white p-5">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-400/20 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 rounded-full">1 Year Subscription &bull; #Renewable</span>
+        <h3 class="text-lg font-extrabold mt-2">Short Digital Blog Intro &amp; Scanner Pass</h3>
+        <p class="text-xs text-indigo-200 mt-1">Required for turning your resume into a scannable digital blog post introduction. Renews every 1 year with 5 email reminders across 26 days before expiry.</p>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div>
+            <div class="text-xs font-bold text-slate-800">1-Year Digital Blog + QR Pass (#Renewable)</div>
+            <div class="text-[11px] text-slate-500">Pauses after 1 year unless renewed</div>
+          </div>
+          <div class="text-2xl font-extrabold text-indigo-700 local-blog-price">&#8377;4.99</div>
+        </div>
+        <a id="blog-paywall-link" href="#" class="block w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center shadow-sm transition">
+          Proceed to Checkout (<span class="local-blog-price">&#8377;4.99</span>) &rarr;
+        </a>
+        <p id="blog-paywall-hint" class="text-[11px] text-slate-500 text-center"></p>
+      </div>
+    </div>
   </div>
 
   <!-- Auth Modal -->
@@ -392,77 +427,36 @@
     </div>
   </div>
 
-  <!-- Instant Download E-Book Checkout Modal -->
+  <!-- Single-Price E-Book Checkout Modal -->
   <div id="ebook-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative my-auto">
-      <button type="button" onclick="window.closeEbookModal()" aria-label="Close" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xl font-bold shadow-sm">&times;</button>
+      <button type="button" onclick="window.closeModal('ebook-modal')" aria-label="Close" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xl font-bold shadow-sm">&times;</button>
 
-      <!-- Post-Print Contextual Banner -->
       <div id="ebook-postprint-banner" class="hidden bg-emerald-600 text-white px-5 py-2.5 text-xs font-bold">
-        Your CV is ready! Now make sure you win the actual interview room.
+        Your CV is ready! Now win the first 90 seconds in the interview room.
       </div>
 
-      <!-- Book Header -->
       <div class="bg-slate-900 text-white p-5 flex items-center gap-4">
         <img id="ebook-modal-cover" src="/ebook-cover.png" alt="Hired in 90 Seconds E-Book" onerror="this.style.display='none'" class="w-20 h-[106px] object-cover rounded-lg shadow-lg border border-white/15 shrink-0 bg-slate-800" />
         <div class="pr-6">
-          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">Pocket Interview Guide &bull; Instant PDF</span>
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">Instant PDF</span>
           <h2 id="ebook-modal-title" class="text-lg font-extrabold leading-tight mt-1.5">Hired in 90 Seconds</h2>
           <p id="ebook-modal-subtitle" class="text-xs text-slate-300 mt-1 leading-snug">101 Rules to Win the Room Before Your First Answer</p>
         </div>
       </div>
 
-      <!-- Region Tabs -->
-      <div class="px-5 pt-4">
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
-          <button type="button" id="ebook-tab-india" onclick="window.switchEbookRegion('india')" class="py-2 text-xs font-bold rounded-lg bg-white text-indigo-700 shadow-sm transition">
-            India (&#8377;<span class="ebook-inr-val">59</span>)
-          </button>
-          <button type="button" id="ebook-tab-global" onclick="window.switchEbookRegion('global')" class="py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
-            International ($<span class="ebook-usd-val">0.99</span>)
-          </button>
-        </div>
-      </div>
-
-      <!-- TAB 1: INDIA INSTANT PDF -->
-      <div id="ebook-panel-india" class="p-5 space-y-4">
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
-          <div class="flex items-baseline justify-between">
-            <span class="text-xs font-bold text-slate-700">Instant Downloadable PDF</span>
-            <div>
-              <span class="text-2xl font-extrabold text-emerald-700">&#8377;<span class="ebook-inr-val">59</span></span>
-              <span class="text-xs font-semibold text-slate-400 line-through ml-1">&#8377;199</span>
-            </div>
+      <div class="p-5 space-y-4">
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div>
+            <div class="text-xs font-bold text-slate-800">Hired in 90 Seconds (PDF E-Book)</div>
+            <div class="text-[11px] text-slate-500">Instant downloadable PDF right after checkout</div>
           </div>
-          <ul class="text-xs text-slate-600 space-y-1 pt-1">
-            <li>&#10003; All 101 interview rules + 15-Minute Pre-Interview Pocket Checklist</li>
-            <li>&#10003; Automatic PDF download right after checkout</li>
-            <li>&#10003; Settled directly to bank account</li>
-          </ul>
+          <div class="text-2xl font-extrabold text-emerald-700 local-ebook-price">&#8377;59</div>
         </div>
-        <a id="ebook-india-buy-btn" href="/builder.html" target="_blank" rel="noopener noreferrer" class="block w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center shadow-sm transition">
-          Pay &#8377;<span class="ebook-inr-val">59</span> &amp; Download PDF Instantly &rarr;
+        <a id="ebook-buy-link" href="#" class="block w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center shadow-sm transition">
+          Pay <span class="local-ebook-price">&#8377;59</span> &amp; Download PDF &rarr;
         </a>
-        <p id="ebook-india-note" class="text-[11px] text-slate-500 text-center">Instant automated PDF delivery upon payment completion.</p>
-      </div>
-
-      <!-- TAB 2: INTERNATIONAL INSTANT PDF -->
-      <div id="ebook-panel-global" class="hidden p-5 space-y-4">
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
-          <div class="flex items-baseline justify-between">
-            <span class="text-xs font-bold text-slate-700">Global Instant Download (PDF)</span>
-            <span class="text-2xl font-extrabold text-indigo-700">$<span class="ebook-usd-val">0.99</span></span>
-          </div>
-          <ul class="text-xs text-slate-600 space-y-1 pt-1">
-            <li>&#10003; All 101 interview rules + 15-Minute Pre-Interview Pocket Checklist</li>
-            <li>&#10003; International card checkout with instant PDF download</li>
-            <li>&#10003; Settled directly to bank account</li>
-          </ul>
-        </div>
-        <a id="ebook-global-buy-btn" href="/builder.html" target="_blank" rel="noopener noreferrer" class="block w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center shadow-sm transition">
-          Pay $<span class="ebook-usd-val">0.99</span> &amp; Download PDF Instantly &rarr;
-        </a>
-        <p id="ebook-global-note" class="text-[11px] text-slate-500 text-center">Instant automated PDF delivery upon payment completion.</p>
+        <p id="ebook-checkout-hint" class="text-[11px] text-slate-500 text-center"></p>
       </div>
     </div>
   </div>
@@ -476,16 +470,38 @@
     document.title = siteName + " — Free AI CV Builder";
     document.querySelectorAll(".brand-name").forEach(el => el.textContent = siteName);
 
-    const rawEbook = (cfg && typeof cfg.EBOOK === "object" && cfg.EBOOK) ? cfg.EBOOK : {};
-    const ebookCfg = {
-      TITLE: rawEbook.TITLE || "Hired in 90 Seconds",
-      SUBTITLE: rawEbook.SUBTITLE || "101 Rules to Win the Room Before Your First Answer",
-      COVER_URL: rawEbook.COVER_URL || "/ebook-cover.png",
-      PRICE_INR: rawEbook.PRICE_INR || 59,
-      PRICE_USD: rawEbook.PRICE_USD || "0.99",
-      CHECKOUT_URL: rawEbook.CHECKOUT_URL || "",
-      TOPMATE_URL: rawEbook.TOPMATE_URL || ""
-    };
+    const ebookCfg = Object.assign({
+      TITLE: "Hired in 90 Seconds",
+      SUBTITLE: "101 Rules to Win the Room Before Your First Answer",
+      COVER_URL: "/ebook-cover.png",
+      PRICE_INR: 59,
+      PRICE_USD: "1.99",
+      TOPMATE_EBOOK_INR_URL: "",
+      TOPMATE_EBOOK_USD_URL: ""
+    }, cfg.EBOOK || {});
+
+    const blogCfg = Object.assign({
+      PLAN_YEARS: 1,
+      DAYS_PER_YEAR: 365,
+      INDIA_PRICE_INR: 4.99,
+      INTL_PRICE_USD: "0.99",
+      TOPMATE_BLOG_INR_URL: "",
+      TOPMATE_BLOG_USD_URL: ""
+    }, cfg.QR_BLOG_SUBSCRIPTION || {});
+
+    function detectIndiaByLocale() {
+      const saved = localStorage.getItem("region_override");
+      if (saved === "IN") return true;
+      if (saved === "INTL") return false;
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") return true;
+      } catch (e) {}
+      const langs = navigator.languages || [navigator.language || ""];
+      return langs.some(l => /-(IN)\b/i.test(l) || /^hi\b/i.test(l));
+    }
+
+    let isIndia = detectIndiaByLocale();
 
     const supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 
@@ -498,6 +514,11 @@
       template: "fresher",
       accent: "#1e3a8a",
       username: "",
+      subscription: {
+        planYears: 1,
+        expiresAt: null,
+        paidActive: false
+      },
       cv: {
         fullName: "Ananya Sen",
         targetRole: "Junior Business & Operations Executive",
@@ -553,6 +574,7 @@
             template: parsed.template || "fresher",
             accent: parsed.accent || "#1e3a8a",
             username: parsed.username || "",
+            subscription: Object.assign({}, DEFAULT_STATE.subscription, parsed.subscription || {}),
             cv: Object.assign({}, DEFAULT_STATE.cv, parsed.cv || {}),
             profile: Object.assign({}, DEFAULT_STATE.profile, parsed.profile || {})
           };
@@ -583,87 +605,112 @@
       window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3400);
     }
 
-    // INSTANT PDF CHECKOUT MODAL LOGIC
-    window.switchEbookRegion = function (region) {
-      const isIndia = region !== "global";
-      document.getElementById("ebook-panel-india").classList.toggle("hidden", !isIndia);
-      document.getElementById("ebook-panel-global").classList.toggle("hidden", isIndia);
-      document.getElementById("ebook-tab-india").className = "py-2 text-xs font-bold rounded-lg transition " + (isIndia ? "bg-white text-indigo-700 shadow-sm" : "text-slate-600 hover:text-slate-900");
-      document.getElementById("ebook-tab-global").className = "py-2 text-xs font-bold rounded-lg transition " + (!isIndia ? "bg-white text-indigo-700 shadow-sm" : "text-slate-600 hover:text-slate-900");
-    };
+    function isBlogSubscriptionActive() {
+      const exp = state.subscription && state.subscription.expiresAt;
+      if (!exp) return false;
+      return new Date(exp).getTime() > Date.now();
+    }
 
-    function hydrateEbookModal() {
-      document.querySelectorAll(".ebook-inr-val").forEach(el => el.textContent = ebookCfg.PRICE_INR);
-      document.querySelectorAll(".ebook-usd-val").forEach(el => el.textContent = ebookCfg.PRICE_USD);
+    function syncRegionLabelsAndLinks() {
+      const ebookPriceStr = isIndia ? ("\u20B9" + ebookCfg.PRICE_INR) : ("$" + ebookCfg.PRICE_USD);
+      const blogPriceStr = isIndia ? ("\u20B9" + blogCfg.INDIA_PRICE_INR) : ("$" + blogCfg.INTL_PRICE_USD);
+
+      document.querySelectorAll(".local-ebook-price").forEach(el => el.textContent = ebookPriceStr);
+      document.querySelectorAll(".local-blog-price").forEach(el => el.textContent = blogPriceStr);
+
+      const ebookUrl = isIndia ? (ebookCfg.TOPMATE_EBOOK_INR_URL || "") : (ebookCfg.TOPMATE_EBOOK_USD_URL || "");
+      const ebookBtn = document.getElementById("ebook-buy-link");
+      const ebookHint = document.getElementById("ebook-checkout-hint");
+      if (ebookBtn) {
+        if (ebookUrl) {
+          ebookBtn.href = ebookUrl;
+          ebookBtn.setAttribute("target", "_blank");
+          ebookBtn.setAttribute("rel", "noopener noreferrer");
+          ebookBtn.onclick = null;
+          if (ebookHint) ebookHint.textContent = "Redirects to instant PDF delivery.";
+        } else {
+          ebookBtn.href = "#";
+          ebookBtn.removeAttribute("target");
+          ebookBtn.onclick = function (e) {
+            e.preventDefault();
+            showToast("Paste your Topmate E-Book URL in config.js");
+          };
+          if (ebookHint) ebookHint.textContent = "Set TOPMATE_EBOOK_" + (isIndia ? "INR" : "USD") + "_URL in config.js.";
+        }
+      }
+
+      const blogUrl = isIndia ? (blogCfg.TOPMATE_BLOG_INR_URL || "") : (blogCfg.TOPMATE_BLOG_USD_URL || "");
+      const blogBtn = document.getElementById("blog-paywall-link");
+      const blogHint = document.getElementById("blog-paywall-hint");
+      if (blogBtn) {
+        if (blogUrl) {
+          blogBtn.href = blogUrl;
+          blogBtn.setAttribute("target", "_blank");
+          blogBtn.setAttribute("rel", "noopener noreferrer");
+          blogBtn.onclick = function () {
+            try { localStorage.setItem("pending_blog_sub_checkout", "1"); } catch (e) {}
+          };
+          if (blogHint) blogHint.textContent = "Complete payment to unlock your 1-year #renewable Digital Blog + QR.";
+        } else {
+          blogBtn.href = "#";
+          blogBtn.removeAttribute("target");
+          blogBtn.onclick = function (e) {
+            e.preventDefault();
+            showToast("Paste your Topmate 1-Year Blog + QR URL in config.js");
+          };
+          if (blogHint) blogHint.textContent = "Set TOPMATE_BLOG_" + (isIndia ? "INR" : "USD") + "_URL in config.js.";
+        }
+      }
+
+      const active = isBlogSubscriptionActive();
+      const pill = document.getElementById("sub-status-pill");
+      const expLabel = document.getElementById("sub-expiry-label");
+      const saveBtn = document.getElementById("save-btn");
+
+      if (active) {
+        const expDate = new Date(state.subscription.expiresAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+        if (pill) {
+          pill.textContent = "Active until " + expDate;
+          pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300";
+        }
+        if (expLabel) expLabel.textContent = "1-Yr pass active until " + expDate + " (#renewable)";
+        if (saveBtn) saveBtn.textContent = "Renew / Save Blog & QR";
+      } else {
+        if (pill) {
+          pill.textContent = blogPriceStr + "/Yr Required";
+          pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300";
+        }
+        if (expLabel) expLabel.textContent = "1-Year Pass: " + blogPriceStr + " (#renewable)";
+        if (saveBtn) saveBtn.textContent = "Activate Blog & QR";
+      }
+    }
+
+    window.openEbookCheckout = function (fromPrint) {
+      document.getElementById("ebook-postprint-banner").classList.toggle("hidden", !fromPrint);
       document.getElementById("ebook-modal-title").textContent = ebookCfg.TITLE;
       document.getElementById("ebook-modal-subtitle").textContent = ebookCfg.SUBTITLE;
       const coverEl = document.getElementById("ebook-modal-cover");
       coverEl.style.display = "";
       coverEl.src = ebookCfg.COVER_URL;
-
-      const indiaUrl = (ebookCfg.CHECKOUT_URL && String(ebookCfg.CHECKOUT_URL).trim().startsWith("http"))
-        ? String(ebookCfg.CHECKOUT_URL).trim()
-        : ((ebookCfg.TOPMATE_URL && String(ebookCfg.TOPMATE_URL).trim().startsWith("http")) ? String(ebookCfg.TOPMATE_URL).trim() : "");
-
-      const globalUrl = (ebookCfg.TOPMATE_URL && String(ebookCfg.TOPMATE_URL).trim().startsWith("http"))
-        ? String(ebookCfg.TOPMATE_URL).trim()
-        : indiaUrl;
-
-      const indiaBtn = document.getElementById("ebook-india-buy-btn");
-      const indiaNote = document.getElementById("ebook-india-note");
-      if (indiaUrl) {
-        indiaBtn.href = indiaUrl;
-        indiaBtn.setAttribute("target", "_blank");
-        indiaBtn.onclick = null;
-        indiaBtn.textContent = "Pay ₹" + ebookCfg.PRICE_INR + " & Download PDF Instantly →";
-        indiaNote.textContent = "Instant automated PDF delivery upon payment completion.";
-      } else {
-        indiaBtn.href = "#";
-        indiaBtn.removeAttribute("target");
-        indiaBtn.onclick = function (e) {
-          e.preventDefault();
-          showToast("Add your instant PDF checkout link to CHECKOUT_URL in config.js");
-        };
-        indiaBtn.textContent = "Checkout Link Pending (₹" + ebookCfg.PRICE_INR + ")";
-        indiaNote.textContent = "Paste your instant-delivery product link into CHECKOUT_URL inside config.js.";
-      }
-
-      const globalBtn = document.getElementById("ebook-global-buy-btn");
-      const globalNote = document.getElementById("ebook-global-note");
-      if (globalUrl) {
-        globalBtn.href = globalUrl;
-        globalBtn.setAttribute("target", "_blank");
-        globalBtn.onclick = null;
-        globalBtn.textContent = "Pay $" + ebookCfg.PRICE_USD + " & Download PDF Instantly →";
-        globalNote.textContent = "Instant automated PDF delivery upon payment completion.";
-      } else {
-        globalBtn.href = "#";
-        globalBtn.removeAttribute("target");
-        globalBtn.onclick = function (e) {
-          e.preventDefault();
-          showToast("Add your Topmate / global checkout link to TOPMATE_URL in config.js");
-        };
-        globalBtn.textContent = "Global Link Pending ($" + ebookCfg.PRICE_USD + ")";
-        globalNote.textContent = "Paste your global instant-PDF link into TOPMATE_URL inside config.js.";
-      }
-    }
-
-    window.openEbookModal = function (fromPrint) {
-      document.getElementById("ebook-postprint-banner").classList.toggle("hidden", !fromPrint);
+      syncRegionLabelsAndLinks();
       document.getElementById("ebook-modal").classList.remove("hidden");
-      window.switchEbookRegion("india");
-      hydrateEbookModal();
     };
 
-    window.closeEbookModal = function () {
-      document.getElementById("ebook-modal").classList.add("hidden");
+    window.openBlogPaywallModal = function () {
+      syncRegionLabelsAndLinks();
+      document.getElementById("blog-paywall-modal").classList.remove("hidden");
+    };
+
+    window.closeModal = function (id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
     };
 
     function handlePrintClick() {
       window.print();
       if (!sessionStorage.getItem("ebook_postprint_shown")) {
         sessionStorage.setItem("ebook_postprint_shown", "1");
-        setTimeout(() => window.openEbookModal(true), 600);
+        setTimeout(() => window.openEbookCheckout(true), 600);
       }
     }
 
@@ -730,6 +777,7 @@
       document.getElementById("in-expectations").value = state.profile.expectations || "";
 
       renderDynamicLists();
+      syncRegionLabelsAndLinks();
       updateQrHint();
       renderPreview();
     }
@@ -779,17 +827,16 @@
       const url = getLiveQrUrl();
       const hint = document.getElementById("live-qr-link-hint");
       const openBtn = document.getElementById("open-live-qr-btn");
-      if (isSavedInCloud && state.username) {
-        hint.innerHTML = 'Live link active: <span class="text-emerald-700 font-semibold">' + esc(url) + '</span>';
+      if (isSavedInCloud && isBlogSubscriptionActive() && state.username) {
+        hint.innerHTML = 'Live blog &amp; QR link: <span class="text-emerald-700 font-semibold">' + esc(url) + '</span>';
         openBtn.href = "/u?id=" + state.username;
         openBtn.classList.remove("hidden");
       } else {
-        hint.textContent = "Your QR will open: " + url + " (Click Save & Activate QR to publish)";
+        hint.textContent = "QR target: " + url + " (Requires paid 1-year #renewable Digital Blog + QR pass)";
         openBtn.classList.add("hidden");
       }
     }
 
-    // Photo compression so it fits cleanly inside Supabase JSON
     function handlePhotoUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -799,7 +846,7 @@
         img.onload = function() {
           const canvas = document.createElement("canvas");
           const targetW = 280;
-          const targetH = 360; // 35:45 passport ratio
+          const targetH = 360;
           canvas.width = targetW;
           canvas.height = targetH;
           const ctx = canvas.getContext("2d");
@@ -817,9 +864,7 @@
       reader.readAsDataURL(file);
     }
 
-    // Dynamic List Renderers
     function renderDynamicLists() {
-      // Education
       document.getElementById("edu-list").innerHTML = (state.cv.education || []).map((ed, i) => `
         <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative">
           <button type="button" onclick="removeItem('education', ${i})" class="absolute top-2.5 right-2.5 text-xs text-red-500 font-bold hover:underline">Remove</button>
@@ -832,7 +877,6 @@
         </div>
       `).join("");
 
-      // Projects
       document.getElementById("proj-list").innerHTML = (state.cv.projects || []).map((pr, i) => `
         <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative">
           <div class="flex justify-between items-center">
@@ -848,7 +892,6 @@
         </div>
       `).join("");
 
-      // Experience
       document.getElementById("exp-list").innerHTML = (state.cv.experience || []).map((ex, i) => `
         <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative">
           <button type="button" onclick="removeItem('experience', ${i})" class="absolute top-2.5 right-2.5 text-xs text-red-500 font-bold hover:underline">Remove</button>
@@ -904,7 +947,6 @@
       populateInputs();
     }
 
-    // AI Polish Calls (/api/ai)
     async function callAiApi(type, text, btn) {
       if (!text || text.trim().length < 5) {
         showToast("Type a rough draft first so AI has something to polish!");
@@ -953,7 +995,6 @@
       }
     }
 
-    // Render Live A4 CV
     function buildPhotoBoxHtml() {
       const mode = state.cv.photoMode;
       if (mode === "hide") return "";
@@ -986,7 +1027,6 @@
       const showPhoto = (tpl === "fresher" && cv.photoMode !== "hide") || (tpl !== "fresher" && cv.photoMode === "upload" && cv.photoDataUrl);
       const photoHtml = showPhoto ? buildPhotoBoxHtml() : "";
 
-      // Header Styles by Template
       let headerHtml = "";
       if (tpl === "modern") {
         headerHtml = `
@@ -1008,7 +1048,6 @@
           </div>
         `;
       } else {
-        // Indian Fresher Layout
         headerHtml = `
           <div class="px-[16mm] pt-[13mm] pb-[5mm] border-b-2 flex justify-between items-start gap-6" style="border-color:${accent};">
             <div class="flex-1 pt-1">
@@ -1103,16 +1142,15 @@
 
       bodyHtml += `</div>`;
 
-      // Bottom QR Footer Strip
       let qrFooterHtml = "";
       if (cv.showQr !== false) {
         const displayUrl = getLiveQrUrl().replace(/^https?:\/\//, "");
         qrFooterHtml = `
           <div class="mt-auto px-[16mm] py-[5mm] bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-4">
             <div>
-              <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${accent};">Scan to Know Me Better</div>
-              <div class="text-[10.5px] text-slate-600 mt-0.5">View my full personal story, project proof, and 1-tap WhatsApp / Call contact.</div>
-              <div class="text-[9.5px] text-slate-400 mt-1 font-mono">${esc(displayUrl)} &bull; Built free with ${esc(siteName)}</div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${accent};">Scan to Read My Digital Blog Intro</div>
+              <div class="text-[10.5px] text-slate-600 mt-0.5">Short digital blog post introduction &amp; contact card.</div>
+              <div class="text-[9.5px] text-slate-400 mt-1 font-mono">${esc(displayUrl)} &bull; ${esc(siteName)}</div>
             </div>
             <div id="cv-qr-box" class="bg-white p-1.5 rounded border border-slate-300 shrink-0"></div>
           </div>
@@ -1121,7 +1159,6 @@
 
       document.getElementById("cv-sheet").innerHTML = headerHtml + bodyHtml + qrFooterHtml;
 
-      // Render Crisp QR Code
       if (cv.showQr !== false) {
         const qrEl = document.getElementById("cv-qr-box");
         if (qrEl && window.QRCode) {
@@ -1143,13 +1180,12 @@
       const wrap = document.getElementById("preview-scale-wrap");
       if (!pane || !wrap || pane.classList.contains("hidden")) return;
       const availableW = pane.clientWidth - 32;
-      const sheetPx = 794; // 210mm at 96dpi
+      const sheetPx = 794;
       const scale = availableW < sheetPx ? Math.max(0.4, availableW / sheetPx) : 1;
       wrap.style.transform = scale < 1 ? `scale(${scale})` : "none";
     }
     window.addEventListener("resize", scalePreviewToFit);
 
-    // AUTH & SUPABASE CLOUD SAVE
     function openAuthModal() {
       if (currentUser) {
         if (confirm("Signed in as " + currentUser.email + ". Do you want to log out?")) {
@@ -1245,6 +1281,11 @@
         state.template = data.template || "fresher";
         state.cv = Object.assign({}, DEFAULT_STATE.cv, data.cv_data || {});
         state.profile = Object.assign({}, DEFAULT_STATE.profile, data.profile_data || {});
+        if (data.expires_at) {
+          state.subscription.expiresAt = data.expires_at;
+          state.subscription.planYears = data.plan_years || 1;
+          state.subscription.paidActive = new Date(data.expires_at).getTime() > Date.now();
+        }
         isSavedInCloud = true;
         saveLocalDraft();
         populateInputs();
@@ -1253,6 +1294,11 @@
     }
 
     function handleSaveClick() {
+      if (!isBlogSubscriptionActive()) {
+        window.openBlogPaywallModal();
+        showToast("Activate the 1-year #renewable Digital Blog + QR pass first.");
+        return;
+      }
       if (!currentUser) {
         pendingSaveAfterAuth = true;
         openAuthModal();
@@ -1263,10 +1309,13 @@
 
     async function saveToCloud() {
       if (!currentUser) return;
+      if (!isBlogSubscriptionActive()) {
+        window.openBlogPaywallModal();
+        return;
+      }
       const btn = document.getElementById("save-btn");
       const status = document.getElementById("save-status");
 
-      // Auto-generate username if user left it empty
       if (!state.username) {
         const base = (state.cv.fullName || currentUser.email.split("@")[0] || "user")
           .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -1279,10 +1328,14 @@
 
       const payload = {
         user_id: currentUser.id,
+        candidate_email: currentUser.email,
         username: state.username,
         cv_data: state.cv,
         profile_data: state.profile,
         template: state.template,
+        plan_years: 1,
+        expires_at: state.subscription.expiresAt,
+        reminders_sent: [],
         is_qr_active: true,
         updated_at: new Date().toISOString()
       };
@@ -1292,11 +1345,11 @@
         .upsert(payload, { onConflict: "user_id" });
 
       btn.disabled = false;
-      btn.textContent = "Save & Activate QR";
+      syncRegionLabelsAndLinks();
 
       if (error) {
         if (error.code === "23505") {
-          showToast("That QR link name is taken! Try adding a number in Tab 2.");
+          showToast("That QR blog link name is taken! Try adding a number in Tab 2.");
           switchEditorTab("qr");
         } else {
           showToast("Save error: " + error.message);
@@ -1309,19 +1362,21 @@
       saveLocalDraft();
       updateQrHint();
       renderPreview();
-      showToast("Saved! Your QR Story Page is now LIVE at /u?id=" + state.username);
+      showToast("Saved! Your 1-Yr Digital Blog & QR is LIVE at /u?id=" + state.username);
     }
 
-    // Initialize session on page load
     (async function init() {
       populateInputs();
-      document.querySelectorAll(".ebook-inr-val").forEach(el => el.textContent = ebookCfg.PRICE_INR);
-      document.querySelectorAll(".ebook-usd-val").forEach(el => el.textContent = ebookCfg.PRICE_USD);
       const { data } = await supabaseClient.auth.getSession();
       if (data && data.session && data.session.user) {
         currentUser = data.session.user;
         updateAuthUi();
         await loadFromCloud();
+      }
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("renew") === "1") {
+        switchEditorTab("qr");
+        window.openBlogPaywallModal();
       }
     })();
   </script>
