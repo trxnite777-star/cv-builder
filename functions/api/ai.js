@@ -46,7 +46,7 @@ export async function onRequestPost(context) {
     const prompt = `${instructions[type] || instructions.summary}\n\nCandidate's rough draft:\n${safeText}`;
 
     const geminiUrl =
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
 
     const apiResponse = await fetch(geminiUrl, {
       method: "POST",
