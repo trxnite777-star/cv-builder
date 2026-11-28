@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community Forum</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-4">
+        <a href="/" class="flex items-center gap-2 font-extrabold text-lg text-slate-900">
+          <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">QR</span>
+          <span class="brand-name">ScanCV</span>
+        </a>
+        <nav class="hidden sm:flex items-center gap-4 text-xs font-bold text-slate-600">
+          <a href="/" class="hover:text-indigo-600">Home</a>
+          <a href="/builder.html" class="hover:text-indigo-600">CV Builder</a>
+          <a href="/forum.html" class="text-indigo-600">Community Forum</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="auth-btn" type="button" onclick="handleAuthButton()" class="text-xs font-bold px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition">
+          Login / Sign Up
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left Column: Ask a Question / Share an Issue -->
+    <section class="lg:col-span-5 space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">Community Q&amp;A</span>
+          <h1 class="text-xl font-extrabold text-slate-900 mt-2">Share a Question or Issue</h1>
+          <p class="text-xs text-slate-500 mt-1">Ask about resume formatting, fresher job prep, digital blog setup, or report an issue.</p>
+        </div>
+
+        <form id="new-post-form" onsubmit="submitPost(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Display Name</label>
+            <input id="post-author" type="text" maxlength="50" required placeholder="e.g. Ananya" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Topic</label>
+            <select id="post-category" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="CV & ATS Help">CV &amp; ATS Help</option>
+              <option value="Digital Blog & QR">Digital Blog &amp; QR</option>
+              <option value="Interviews & Hiring">Interviews &amp; Hiring</option>
+              <option value="Bug / Issue">Bug / Issue</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Question or Issue Title</label>
+            <input id="post-title" type="text" minlength="3" maxlength="140" required placeholder="e.g. Should freshers put projects above education?" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Details</label>
+            <textarea id="post-body" rows="4" minlength="5" maxlength="2000" required placeholder="Describe your question, situation, or issue clearly..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+          </div>
+
+          <p id="post-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg p-2.5"></p>
+
+          <button id="post-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+            Post to Forum &rarr;
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Right Column: Discussions Feed -->
+    <section class="lg:col-span-7 space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap" id="category-filters">
+          <button type="button" onclick="setFilter('ALL', this)" class="filter-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white">All</button>
+          <button type="button" onclick="setFilter('CV & ATS Help', this)" class="filter-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">CV &amp; ATS Help</button>
+          <button type="button" onclick="setFilter('Digital Blog & QR', this)" class="filter-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Digital Blog &amp; QR</button>
+          <button type="button" onclick="setFilter('Interviews & Hiring', this)" class="filter-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Interviews &amp; Hiring</button>
+          <button type="button" onclick="setFilter('Bug / Issue', this)" class="filter-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Bug / Issue</button>
+        </div>
+        <button type="button" onclick="loadForum()" class="text-xs font-bold text-indigo-600 hover:underline">Refresh</button>
+      </div>
+
+      <div id="forum-feed" class="space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 text-xs text-slate-500 text-center">Loading discussions...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Simple Auth Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 relative">
+      <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      <div class="flex gap-2 mb-4 bg-slate-100 p-1 rounded-xl">
+        <button id="mode-signup" type="button" onclick="setAuthMode('signup')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-indigo-600 shadow-xs">Sign Up</button>
+        <button id="mode-login" type="button" onclick="setAuthMode('login')" class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600">Login</button>
+      </div>
+      <h2 class="text-base font-extrabold text-slate-900">Sign in to Post &amp; Reply</h2>
+      <p class="text-xs text-slate-500 mt-1">Uses your existing account so discussions stay spam-free.</p>
+      <form onsubmit="submitAuth(event)" class="mt-4 space-y-3">
+        <input id="auth-email" type="email" required placeholder="you@gmail.com" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2" />
+        <input id="auth-password" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2" />
+        <p id="auth-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg p-2"></p>
+        <button id="auth-submit" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Continue &rarr;</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl"></div>
+
+  <script>
+    const cfg = window.APP_CONFIG || {};
+    const siteName = cfg.SITE_NAME || "ScanCV";
+    document.title = siteName + " — Community Forum";
+    document.querySelectorAll(".brand-name").forEach(el => el.textContent = siteName);
+
+    const supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let authMode = "signup";
+    let activeFilter = "ALL";
+    let allPosts = [];
+    let repliesByPost = {};
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3000);
+    }
+
+    function updateAuthUi() {
+      const btn = document.getElementById("auth-btn");
+      const authorInput = document.getElementById("post-author");
+      if (currentUser) {
+        const prefix = currentUser.email.split("@")[0];
+        btn.textContent = prefix + " (Logout)";
+        if (authorInput && !authorInput.value) authorInput.value = prefix;
+      } else {
+        btn.textContent = "Login / Sign Up";
+      }
+    }
+
+    function handleAuthButton() {
+      if (currentUser) {
+        supabaseClient.auth.signOut().then(() => {
+          currentUser = null;
+          updateAuthUi();
+          showToast("Logged out.");
+        });
+        return;
+      }
+      document.getElementById("auth-error").classList.add("hidden");
+      document.getElementById("auth-modal").classList.remove("hidden");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("auth-modal").classList.add("hidden");
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isUp = mode === "signup";
+      document.getElementById("mode-signup").className = "flex-1 py-2 text-xs font-bold rounded-lg " + (isUp ? "bg-white text-indigo-600 shadow-xs" : "text-slate-600");
+      document.getElementById("mode-login").className = "flex-1 py-2 text-xs font-bold rounded-lg " + (!isUp ? "bg-white text-indigo-600 shadow-xs" : "text-slate-600");
+    }
+
+    async function submitAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const errEl = document.getElementById("auth-error");
+      const btn = document.getElementById("auth-submit");
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+
+      const res = authMode === "signup"
+        ? await supabaseClient.auth.signUp({ email, password })
+        : await supabaseClient.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      if (res.error) {
+        errEl.textContent = res.error.message;
+        errEl.classList.remove("hidden");
+        return;
+      }
+      currentUser = res.data.user;
+      updateAuthUi();
+      closeAuthModal();
+      showToast("Signed in!");
+    }
+
+    function setFilter(category, btnEl) {
+      activeFilter = category;
+      document.querySelectorAll(".filter-btn").forEach(b => {
+        b.className = "filter-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200";
+      });
+      if (btnEl) {
+        btnEl.className = "filter-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white";
+      }
+      renderFeed();
+    }
+
+    async function loadForum() {
+      const { data: posts, error: postErr } = await supabaseClient
+        .from("forum_posts")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+      if (postErr) {
+        document.getElementById("forum-feed").innerHTML =
+          '<div class="bg-white border border-red-200 rounded-2xl p-5 text-xs text-red-600">Could not load forum posts: ' + esc(postErr.message) + '</div>';
+        return;
+      }
+
+      allPosts = posts || [];
+      const postIds = allPosts.map(p => p.id);
+      repliesByPost = {};
+
+      if (postIds.length) {
+        const { data: replies } = await supabaseClient
+          .from("forum_replies")
+          .select("*")
+          .in("post_id", postIds)
+          .order("created_at", { ascending: true });
+
+        (replies || []).forEach(r => {
+          if (!repliesByPost[r.post_id]) repliesByPost[r.post_id] = [];
+          repliesByPost[r.post_id].push(r);
+        });
+      }
+
+      renderFeed();
+    }
+
+    function formatTime(isoStr) {
+      try {
+        return new Date(isoStr).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function renderFeed() {
+      const feed = document.getElementById("forum-feed");
+      const filtered = activeFilter === "ALL"
+        ? allPosts
+        : allPosts.filter(p => p.category === activeFilter);
+
+      if (!filtered.length) {
+        feed.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-6 text-xs text-slate-500 text-center">No posts in this topic yet. Start the conversation on the left!</div>';
+        return;
+      }
+
+      feed.innerHTML = filtered.map(post => {
+        const replies = repliesByPost[post.id] || [];
+        const repliesHtml = replies.map(r => `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+            <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+              <span class="font-bold text-slate-800">${esc(r.author_name || "Member")}</span>
+              <span>${esc(formatTime(r.created_at))}</span>
+            </div>
+            <p class="text-slate-700 whitespace-pre-line">${esc(r.body)}</p>
+          </div>
+        `).join("");
+
+        return `
+          <article class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">${esc(post.category)}</span>
+              <span class="text-[11px] text-slate-400">${esc(post.author_name || "Member")} &bull; ${esc(formatTime(post.created_at))}</span>
+            </div>
+            <h2 class="text-base font-extrabold text-slate-900">${esc(post.title)}</h2>
+            <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${esc(post.body)}</p>
+
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <div class="text-[11px] font-bold text-slate-500">Replies (${replies.length})</div>
+              ${repliesHtml}
+              <form onsubmit="submitReply(event, ${post.id})" class="flex gap-2 pt-1">
+                <input type="text" required minlength="2" maxlength="1200" placeholder="Write a helpful reply..." class="flex-1 text-xs border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                <button type="submit" class="text-xs font-bold px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white shrink-0">Reply</button>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function submitPost(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("post-error");
+      errEl.classList.add("hidden");
+
+      if (!currentUser) {
+        errEl.textContent = "Please log in or create a free account first so your post is tied to an account.";
+        errEl.classList.remove("hidden");
+        document.getElementById("auth-modal").classList.remove("hidden");
+        return;
+      }
+
+      const author = document.getElementById("post-author").value.trim() || currentUser.email.split("@")[0];
+      const category = document.getElementById("post-category").value;
+      const title = document.getElementById("post-title").value.trim();
+      const body = document.getElementById("post-body").value.trim();
+      const btn = document.getElementById("post-submit-btn");
+
+      btn.disabled = true;
+      btn.textContent = "Posting...";
+
+      const { error } = await supabaseClient.from("forum_posts").insert({
+        user_id: currentUser.id,
+        author_name: author,
+        category,
+        title,
+        body
+      });
+
+      btn.disabled = false;
+      btn.textContent = "Post to Forum →";
+
+      if (error) {
+        errEl.textContent = error.message;
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      document.getElementById("post-title").value = "";
+      document.getElementById("post-body").value = "";
+      showToast("Posted to the community forum!");
+      await loadForum();
+    }
+
+    async function submitReply(e, postId) {
+      e.preventDefault();
+      if (!currentUser) {
+        showToast("Sign in first to reply.");
+        document.getElementById("auth-modal").classList.remove("hidden");
+        return;
+      }
+      const input = e.target.querySelector("input");
+      const text = (input && input.value || "").trim();
+      if (!text) return;
+
+      const btn = e.target.querySelector("button");
+      btn.disabled = true;
+
+      const { error } = await supabaseClient.from("forum_replies").insert({
+        post_id: postId,
+        user_id: currentUser.id,
+        author_name: currentUser.email.split("@")[0],
+        body: text
+      });
+
+      btn.disabled = false;
+      if (error) {
+        showToast("Reply failed: " + error.message);
+        return;
+      }
+      input.value = "";
+      showToast("Reply added!");
+      await loadForum();
+    }
+
+    (async function init() {
+      const { data } = await supabaseClient.auth.getSession();
+      if (data && data.session && data.session.user) {
+        currentUser = data.session.user;
+      }
+      updateAuthUi();
+      await loadForum();
+    })();
+  </script>
+</body>
+</html>
