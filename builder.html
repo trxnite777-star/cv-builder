@@ -1399,10 +1399,20 @@
     }
 
     // Paid status is strictly verified against the server-backed expires_at timestamp
+    function isBlogSubscriptionActive() const ADMIN_EMAILS = ["aryandebnath87@gmail.com"];
+
+    function isAdminUser() {
+      const email = (currentUser && currentUser.email ? currentUser.email : "").trim().toLowerCase();
+      return Boolean(email) && ADMIN_EMAILS.includes(email);
+    }
+
+    // Paid status is strictly verified against the server-backed expires_at timestamp (or admin account)
     function isBlogSubscriptionActive() {
+      if (isAdminUser()) return true;
       const exp = state.subscription && state.subscription.expiresAt;
       if (!exp) return false;
       return new Date(exp).getTime() > Date.now();
+    }
     }
 
     function syncPrintEntitlementClass() {
