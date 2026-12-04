@@ -1,148 +1,974 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-blog-theme="neptune-dream">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Candidate Profile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Digital Identity Blog</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    :root {
+      --bg-base: #020614;
+      --surface: rgba(8, 16, 36, 0.56);
+      --surface-strong: rgba(10, 20, 44, 0.78);
+      --border-hairline: rgba(148, 210, 255, 0.24);
+      --border-specular: rgba(255, 255, 255, 0.38);
+      --text-primary: #f2f8ff;
+      --text-secondary: #9bb8d6;
+      --accent: #67e8f9;
+      --accent-2: #cbd5e1;
+      --accent-ink: #03101d;
+      --glow: 0 24px 70px rgba(14, 165, 233, 0.18);
+      --radius: 20px;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    html[data-blog-theme="neptune-dream"] {
+      --bg-base: #020614;
+      --surface: rgba(7, 16, 38, 0.54);
+      --surface-strong: rgba(9, 20, 48, 0.76);
+      --border-hairline: rgba(125, 211, 252, 0.26);
+      --border-specular: rgba(226, 232, 240, 0.48);
+      --text-primary: #f0f9ff;
+      --text-secondary: #9bc1df;
+      --accent: #7dd3fc;
+      --accent-2: #e2e8f0;
+      --accent-ink: #021124;
+      --glow: 0 28px 80px rgba(56, 189, 248, 0.22);
+      --radius: 22px;
+      --font-head: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    html[data-blog-theme="event-horizon"] {
+      --bg-base: #040406;
+      --surface: rgba(12, 12, 16, 0.62);
+      --surface-strong: rgba(18, 18, 24, 0.82);
+      --border-hairline: rgba(255, 214, 153, 0.24);
+      --border-specular: rgba(255, 255, 255, 0.42);
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --accent: #fbbf24;
+      --accent-2: #f8fafc;
+      --accent-ink: #09090b;
+      --glow: 0 25px 75px rgba(251, 191, 36, 0.14);
+      --radius: 16px;
+      --font-head: 'Syne', sans-serif;
+    }
+
+    html[data-blog-theme="neotokyo-rainglass"] {
+      --bg-base: #070812;
+      --surface: rgba(12, 14, 28, 0.56);
+      --surface-strong: rgba(16, 18, 36, 0.8);
+      --border-hairline: rgba(244, 63, 94, 0.28);
+      --border-specular: rgba(56, 189, 248, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #fb7185;
+      --accent-2: #38bdf8;
+      --accent-ink: #0a0612;
+      --glow: 0 26px 75px rgba(244, 63, 94, 0.18);
+      --radius: 18px;
+      --font-head: 'Space Grotesk', sans-serif;
+    }
+
+    html[data-blog-theme="ferrofluid-obsidian"] {
+      --bg-base: #060709;
+      --surface: rgba(14, 15, 19, 0.68);
+      --surface-strong: rgba(20, 22, 27, 0.88);
+      --border-hairline: rgba(226, 232, 240, 0.2);
+      --border-specular: rgba(255, 255, 255, 0.52);
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --accent: #e4e4e7;
+      --accent-2: #94a3b8;
+      --accent-ink: #09090b;
+      --glow: 0 24px 65px rgba(255, 255, 255, 0.08);
+      --radius: 12px;
+      --font-head: 'Syne', sans-serif;
+    }
+
+    html[data-blog-theme="solar-flare"] {
+      --bg-base: #0c0503;
+      --surface: rgba(26, 10, 6, 0.58);
+      --surface-strong: rgba(38, 14, 8, 0.82);
+      --border-hairline: rgba(251, 146, 60, 0.3);
+      --border-specular: rgba(254, 215, 170, 0.45);
+      --text-primary: #fff7ed;
+      --text-secondary: #fdba74;
+      --accent: #fb923c;
+      --accent-2: #fde047;
+      --accent-ink: #1a0702;
+      --glow: 0 26px 80px rgba(249, 115, 22, 0.22);
+      --radius: 18px;
+      --font-head: 'Space Grotesk', sans-serif;
+    }
+
+    html[data-blog-theme="cryo-prism"] {
+      --bg-base: #070d16;
+      --surface: rgba(14, 24, 40, 0.52);
+      --surface-strong: rgba(19, 32, 54, 0.78);
+      --border-hairline: rgba(203, 213, 225, 0.28);
+      --border-specular: rgba(255, 255, 255, 0.6);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --accent: #e0f2fe;
+      --accent-2: #a5f3fc;
+      --accent-ink: #081220;
+      --glow: 0 24px 70px rgba(186, 230, 253, 0.16);
+      --radius: 10px;
+      --font-head: 'Space Grotesk', sans-serif;
+    }
+
+    html[data-blog-theme="kintsugi-gold"] {
+      --bg-base: #0b0a09;
+      --surface: rgba(20, 18, 15, 0.68);
+      --surface-strong: rgba(28, 24, 19, 0.86);
+      --border-hairline: rgba(234, 179, 8, 0.34);
+      --border-specular: rgba(254, 240, 138, 0.5);
+      --text-primary: #fefce8;
+      --text-secondary: #d6c59c;
+      --accent: #eab308;
+      --accent-2: #fef08a;
+      --accent-ink: #141004;
+      --glow: 0 24px 70px rgba(234, 179, 8, 0.16);
+      --radius: 14px;
+      --font-head: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    html[data-blog-theme="lhc-collider"] {
+      --bg-base: #040811;
+      --surface: rgba(8, 16, 30, 0.66);
+      --surface-strong: rgba(12, 22, 42, 0.86);
+      --border-hairline: rgba(56, 189, 248, 0.32);
+      --border-specular: rgba(165, 243, 252, 0.5);
+      --text-primary: #ecfeff;
+      --text-secondary: #7dd3fc;
+      --accent: #22d3ee;
+      --accent-2: #f472b6;
+      --accent-ink: #03131d;
+      --glow: 0 22px 65px rgba(34, 211, 238, 0.16);
+      --radius: 6px;
+      --font-head: 'JetBrains Mono', monospace;
+    }
+
+    html[data-blog-theme="abyssal-trench"] {
+      --bg-base: #010a0f;
+      --surface: rgba(4, 22, 30, 0.58);
+      --surface-strong: rgba(6, 30, 40, 0.8);
+      --border-hairline: rgba(45, 212, 191, 0.28);
+      --border-specular: rgba(153, 246, 228, 0.45);
+      --text-primary: #f0fdfa;
+      --text-secondary: #99d5cf;
+      --accent: #2dd4bf;
+      --accent-2: #38bdf8;
+      --accent-ink: #021719;
+      --glow: 0 28px 80px rgba(20, 184, 166, 0.2);
+      --radius: 22px;
+      --font-head: 'Syne', sans-serif;
+    }
+
+    html[data-blog-theme="cymatics-monolith"] {
+      --bg-base: #0a0b0d;
+      --surface: rgba(18, 20, 24, 0.66);
+      --surface-strong: rgba(24, 27, 32, 0.86);
+      --border-hairline: rgba(212, 212, 216, 0.24);
+      --border-specular: rgba(255, 255, 255, 0.46);
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --accent: #d4d4d8;
+      --accent-2: #f59e0b;
+      --accent-ink: #09090b;
+      --glow: 0 24px 68px rgba(212, 212, 216, 0.1);
+      --radius: 8px;
+      --font-head: 'Space Grotesk', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.55s ease, color 0.35s ease;
+    }
+    .font-head { font-family: var(--font-head); }
+    .font-mono-tech { font-family: var(--font-mono); }
+
+    .glass-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      box-shadow: var(--glow), inset 0 1px 0 var(--border-specular);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      transition: transform 0.25s ease, border-color 0.3s ease, background 0.4s ease;
+    }
+    .glass-card:hover { border-color: var(--border-specular); }
+
+    .cta-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--accent-ink);
+      border-radius: calc(var(--radius) * 0.65);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .cta-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+
+    .cta-ghost {
+      background: var(--surface-strong);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: calc(var(--radius) * 0.65);
+      transition: border-color 0.2s ease, transform 0.18s ease;
+    }
+    .cta-ghost:hover { border-color: var(--border-specular); transform: translateY(-1px); }
+
+    .text-muted { color: var(--text-secondary); }
+
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.045;
+      background-image: radial-gradient(rgba(255,255,255,0.6) 0.6px, transparent 0.6px);
+      background-size: 3px 3px;
+    }
+
+    #morph-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.22), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.38s ease;
+    }
+    #morph-flash.active { opacity: 1; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen pb-28 antialiased">
+<body class="relative antialiased">
 
-  <!-- Loading State -->
-  <div id="loading-view" class="min-h-screen flex flex-col items-center justify-center p-6 text-center">
-    <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
-    <p class="mt-4 text-sm font-medium text-slate-600">Loading candidate story...</p>
+  <canvas id="physics-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+  <div class="grain-overlay"></div>
+  <div id="morph-flash"></div>
+
+  <div id="admin-banner" class="hidden sticky top-0 z-50 bg-amber-400 text-slate-950 text-[11px] font-extrabold tracking-wide text-center py-2 px-4 shadow-md">
+    ADMIN PREVIEW MODE &bull; This e-blog is currently unpaid/frozen for public visitors.
   </div>
 
-  <!-- Error / Not Found State -->
-  <div id="error-view" class="hidden min-h-screen flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
-    <div class="w-14 h-14 rounded-2xl bg-slate-200 flex items-center justify-center text-2xl mb-4">🔍</div>
-    <h1 id="error-title" class="text-xl font-bold text-slate-900">Profile Not Found</h1>
-    <p id="error-msg" class="mt-2 text-sm text-slate-600">This QR profile link doesn't exist yet or has been moved.</p>
-    <a href="/builder.html" class="mt-6 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-6 py-3 rounded-xl shadow-sm transition">
-      Create Your Own Free CV &amp; QR Page &rarr;
+  <header class="relative z-20 max-w-4xl mx-auto px-4 pt-5 pb-2 flex flex-wrap items-center justify-between gap-2">
+    <a href="/" class="inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase opacity-85 hover:opacity-100">
+      <span class="w-6 h-6 rounded-md cta-primary flex items-center justify-center text-[10px] font-extrabold">QR</span>
+      <span class="brand-name font-head">ScanCV</span>
     </a>
-  </div>
 
-  <!-- Profile Content -->
-  <main id="profile-view" class="hidden max-w-2xl mx-auto px-4 pt-6 space-y-4">
+    <div class="flex items-center gap-2 flex-wrap">
+      <button id="reality-badge" type="button" onclick="handleRealityBadgeClick(event)" class="cta-ghost px-3 py-1.5 text-[11px] font-mono-tech flex items-center gap-2 cursor-pointer">
+        <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: var(--accent);"></span>
+        <span id="reality-badge-name">NEPTUNE DREAM</span>
+        <span id="reality-badge-hint" class="hidden text-[10px] opacity-70">&bull; Click to Morph</span>
+      </button>
 
-    <!-- Top Brand Strip -->
-    <div class="flex items-center justify-between text-xs text-slate-500 px-1">
-      <a href="/" class="font-semibold text-indigo-600 hover:underline flex items-center gap-1.5">
-        <span class="w-5 h-5 rounded bg-indigo-600 text-white inline-flex items-center justify-center text-[10px] font-bold">QR</span>
-        <span class="brand-name">ScanCV</span> Candidate Story
-      </a>
-      <span id="availability-badge" class="hidden bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-1 rounded-full text-[11px]"></span>
+      <select id="admin-theme-switcher" onchange="setBlogTheme(this.value, true)" class="hidden cta-ghost text-[11px] font-mono-tech px-2.5 py-1.5 cursor-pointer focus:outline-none">
+        <option value="neptune-dream">1. Neptune Dream</option>
+        <option value="event-horizon">2. Event Horizon Chrome</option>
+        <option value="neotokyo-rainglass">3. Neo-Tokyo Rainglass</option>
+        <option value="ferrofluid-obsidian">4. Ferrofluid Obsidian</option>
+        <option value="solar-flare">5. Solar Flare Glass</option>
+        <option value="cryo-prism">6. Cryo-Prism Diamond</option>
+        <option value="kintsugi-gold">7. Kintsugi Seismic Gold</option>
+        <option value="lhc-collider">8. LHC Particle Collider</option>
+        <option value="abyssal-trench">9. Abyssal Trench Optics</option>
+        <option value="cymatics-monolith">10. Cymatics Monolith</option>
+        <option value="random">&infin; Random Mode</option>
+      </select>
     </div>
+  </header>
 
-    <!-- Hero Card -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="h-20 bg-gradient-to-r from-indigo-600 via-blue-600 to-slate-800"></div>
-      <div class="px-6 pb-6 -mt-10">
-        <div class="flex items-end justify-between gap-4">
-          <div id="avatar-box" class="w-20 h-20 rounded-2xl border-4 border-white shadow-md bg-indigo-100 text-indigo-700 font-extrabold text-2xl flex items-center justify-center overflow-hidden shrink-0"></div>
-          <button onclick="shareProfile()" class="mb-1 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition">
-            Share Link
-          </button>
-        </div>
-        <h1 id="p-name" class="mt-3 text-2xl font-extrabold text-slate-900 leading-tight"></h1>
-        <p id="p-role" class="text-sm font-semibold text-indigo-600 mt-0.5"></p>
-        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
-          <span id="p-location" class="hidden"></span>
-          <a id="p-link" href="#" target="_blank" rel="noopener" class="hidden text-indigo-600 hover:underline font-medium">Portfolio / LinkedIn &nearr;</a>
-        </div>
-        <p id="p-summary" class="mt-4 text-sm text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-100 hidden"></p>
-      </div>
-    </section>
-
-    <!-- My Story Card -->
-    <section id="sec-story" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-      <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Beyond The Paper CV</div>
-      <h2 class="text-lg font-bold text-slate-900">Who I Am &amp; My Journey</h2>
-      <p id="p-story" class="mt-3 text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
-    </section>
-
-    <!-- Why Hire Me & Expectations Card -->
-    <section id="sec-pitch" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
-      <div id="block-why" class="hidden">
-        <h2 class="text-lg font-bold text-slate-900">Why You Should Hire Me</h2>
-        <p id="p-why" class="mt-2 text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
-      </div>
-      <div id="block-expectations" class="hidden pt-4 border-t border-slate-100">
-        <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">What I'm Looking For</h3>
-        <p id="p-expectations" class="mt-1.5 text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
-      </div>
-    </section>
-
-    <!-- Skills & Languages Card -->
-    <section id="sec-skills" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-      <h2 class="text-lg font-bold text-slate-900">Skills &amp; Strengths</h2>
-      <div id="p-skills" class="mt-3 flex flex-wrap gap-2"></div>
-      <div id="block-languages" class="hidden mt-4 pt-4 border-t border-slate-100 text-xs text-slate-600">
-        <strong class="text-slate-800">Languages:</strong> <span id="p-languages"></span>
-      </div>
-    </section>
-
-    <!-- Projects Card -->
-    <section id="sec-projects" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-      <h2 class="text-lg font-bold text-slate-900 mb-3">Projects &amp; Proof of Work</h2>
-      <div id="p-projects" class="space-y-3"></div>
-    </section>
-
-    <!-- Experience Card -->
-    <section id="sec-experience" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-      <h2 class="text-lg font-bold text-slate-900 mb-3">Experience &amp; Internships</h2>
-      <div id="p-experience" class="space-y-4"></div>
-    </section>
-
-    <!-- Education Card -->
-    <section id="sec-education" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-      <h2 class="text-lg font-bold text-slate-900 mb-3">Education</h2>
-      <div id="p-education" class="space-y-3"></div>
-    </section>
-
-    <!-- Certifications Card -->
-    <section id="sec-certs" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-      <h2 class="text-lg font-bold text-slate-900 mb-2">Certifications &amp; Achievements</h2>
-      <ul id="p-certs" class="list-disc pl-5 text-sm text-slate-700 space-y-1"></ul>
-    </section>
-
-    <!-- Viral Growth Footer -->
-    <div class="text-center pt-4 pb-6">
-      <a href="/builder.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-indigo-600 transition">
-        Want a smart QR Story Page on your CV? Build yours free on <strong class="brand-name underline">ScanCV</strong> &rarr;
-      </a>
+  <main id="app-root" class="relative z-10 max-w-4xl mx-auto px-4 pt-4 pb-16">
+    <div id="loading-state" class="glass-card p-10 text-center space-y-3 mt-10">
+      <div class="text-xs font-mono-tech uppercase tracking-widest text-muted">Synchronizing Identity Stream</div>
+      <div class="text-lg font-head font-bold">Entering Digital Blog Environment...</div>
     </div>
   </main>
 
-  <!-- Sticky Bottom Action Bar for Recruiters -->
-  <div id="action-bar" class="hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 p-3 z-40 shadow-lg">
-    <div class="max-w-2xl mx-auto flex gap-2.5">
-      <a id="btn-call" href="#" class="hidden flex-1 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold py-3 rounded-xl text-center transition">
-        Call
-      </a>
-      <a id="btn-wa" href="#" target="_blank" rel="noopener" class="hidden flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-3 rounded-xl text-center transition">
-        WhatsApp
-      </a>
-      <a id="btn-email" href="#" class="hidden flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-3 rounded-xl text-center transition">
-        Email
-      </a>
+  <div id="cert-lightbox" onclick="closeCertLightbox()" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="max-w-3xl w-full space-y-3">
+      <div class="flex items-center justify-between text-white">
+        <div id="lightbox-caption" class="text-sm font-bold"></div>
+        <button type="button" onclick="closeCertLightbox()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">Close &times;</button>
+      </div>
+      <img id="lightbox-img" src="" alt="Certificate Proof" class="w-full max-h-[80vh] object-contain rounded-xl border border-white/20 bg-black" />
     </div>
   </div>
 
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 glass-card px-4 py-2.5 text-xs font-mono-tech"></div>
+
   <script>
+    const BLOG_THEMES = [
+      { id: "neptune-dream", name: "Neptune Dream", subtitle: "Divine Chrome-Plasma Abyss" },
+      { id: "event-horizon", name: "Event Horizon Chrome", subtitle: "Relativistic Gravity Well" },
+      { id: "neotokyo-rainglass", name: "Neo-Tokyo Rainglass", subtitle: "Monsoon Optical Refraction" },
+      { id: "ferrofluid-obsidian", name: "Ferrofluid Obsidian", subtitle: "Magnetic Dipole Field" },
+      { id: "solar-flare", name: "Solar Flare Glass", subtitle: "Coronal Plasma Loops" },
+      { id: "cryo-prism", name: "Cryo-Prism Diamond", subtitle: "Spectral Crystal Dispersion" },
+      { id: "kintsugi-gold", name: "Kintsugi Seismic Gold", subtitle: "Tectonic Molten Flow" },
+      { id: "lhc-collider", name: "LHC Particle Collider", subtitle: "Lorentz Spiral Decay" },
+      { id: "abyssal-trench", name: "Abyssal Trench Optics", subtitle: "Hydro-Bioluminescent Currents" },
+      { id: "cymatics-monolith", name: "Cymatics Monolith", subtitle: "Chladni Acoustic Resonance" }
+    ];
+
+    let isRandomShiftMode = false;
+    let isAdminPreview = false;
+    let activeThemeId = "neptune-dream";
+
+    const canvas = document.getElementById("physics-canvas");
+    const ctx = canvas.getContext("2d", { alpha: true });
+    let W = 0, H = 0, DPR = 1, simTime = 0, lastFrame = 0;
+
+    const pointer = { x: -999, y: -999, active: false };
+    window.addEventListener("mousemove", e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; }, { passive: true });
+    window.addEventListener("touchmove", e => {
+      if (e.touches && e.touches[0]) {
+        pointer.x = e.touches[0].clientX;
+        pointer.y = e.touches[0].clientY;
+        pointer.active = true;
+      }
+    }, { passive: true });
+    window.addEventListener("mouseleave", () => { pointer.active = false; });
+
+    let S = {};
+
+    function resizeCanvas() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      canvas.style.width = W + "px";
+      canvas.style.height = H + "px";
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      initPhysicsState(activeThemeId);
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    function pickNonRepeatingRandomTheme() {
+      let lastId = "";
+      try { lastId = sessionStorage.getItem("scancv_last_random_theme") || activeThemeId; } catch (e) {}
+      const pool = BLOG_THEMES.filter(t => t.id !== lastId);
+      const chosen = pool[Math.floor(Math.random() * pool.length)] || BLOG_THEMES[0];
+      try { sessionStorage.setItem("scancv_last_random_theme", chosen.id); } catch (e) {}
+      return chosen.id;
+    }
+
+    function flashMorph() {
+      const fl = document.getElementById("morph-flash");
+      if (!fl) return;
+      fl.classList.add("active");
+      setTimeout(() => fl.classList.remove("active"), 220);
+    }
+
+    function setBlogTheme(themeId, announce) {
+      if (themeId === "random") {
+        isRandomShiftMode = true;
+        themeId = pickNonRepeatingRandomTheme();
+      }
+      const meta = BLOG_THEMES.find(t => t.id === themeId) || BLOG_THEMES[0];
+      activeThemeId = meta.id;
+      document.documentElement.setAttribute("data-blog-theme", activeThemeId);
+      initPhysicsState(activeThemeId);
+
+      const nameEl = document.getElementById("reality-badge-name");
+      const hintEl = document.getElementById("reality-badge-hint");
+      if (nameEl) nameEl.textContent = meta.name.toUpperCase();
+      if (hintEl) hintEl.classList.toggle("hidden", !(isRandomShiftMode || isAdminPreview));
+
+      if (announce) {
+        flashMorph();
+        showToast(meta.name + " — " + meta.subtitle);
+      }
+    }
+
+    function handleRealityBadgeClick(e) {
+      if (e) e.stopPropagation();
+      if (isRandomShiftMode || isAdminPreview) {
+        setBlogTheme(pickNonRepeatingRandomTheme(), true);
+      }
+    }
+
+    document.addEventListener("click", function (e) {
+      if (!isRandomShiftMode) return;
+      if (e.target.closest("a, button, input, select, textarea, img, #cert-lightbox")) return;
+      setBlogTheme(pickNonRepeatingRandomTheme(), true);
+    });
+
+    function initPhysicsState(theme) {
+      const mobile = W < 640;
+      S = {};
+
+      if (theme === "neptune-dream") {
+        const dropCount = mobile ? 30 : 58;
+        S.diamonds = Array.from({ length: dropCount }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vy: 1.6 + Math.random() * 2.8,
+          vx: -0.35 - Math.random() * 0.45,
+          len: 10 + Math.random() * 22,
+          alpha: 0.16 + Math.random() * 0.45,
+          phase: Math.random() * Math.PI * 2
+        }));
+      } else if (theme === "event-horizon") {
+        const count = mobile ? 68 : 130;
+        const maxR = Math.min(W, H) * 0.46;
+        S.orbiters = Array.from({ length: count }, () => {
+          const a = 55 + Math.random() * maxR;
+          return {
+            a,
+            b: a * (0.26 + Math.random() * 0.24),
+            angle: Math.random() * Math.PI * 2,
+            speed: (22 / Math.pow(a, 1.15)) * (0.8 + Math.random() * 0.4),
+            size: 0.9 + Math.random() * 1.9,
+            tilt: -0.26 + (Math.random() - 0.5) * 0.14
+          };
+        });
+      } else if (theme === "neotokyo-rainglass") {
+        S.bokeh = Array.from({ length: mobile ? 10 : 18 }, (_, i) => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 45 + Math.random() * 110,
+          hue: i % 3 === 0 ? "244, 63, 94" : (i % 3 === 1 ? "56, 189, 248" : "251, 191, 36"),
+          phase: Math.random() * Math.PI * 2
+        }));
+        S.drops = Array.from({ length: mobile ? 38 : 75 }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 1.8 + Math.random() * 3.8,
+          vy: 0.4 + Math.random() * 1.6,
+          stall: Math.random() * 100
+        }));
+      } else if (theme === "ferrofluid-obsidian") {
+        S.spacing = mobile ? 34 : 30;
+        S.cols = Math.ceil(W / S.spacing) + 1;
+        S.rows = Math.ceil(H / S.spacing) + 1;
+      } else if (theme === "solar-flare") {
+        S.loops = Array.from({ length: mobile ? 7 : 12 }, (_, i) => ({
+          x1: W * (0.05 + (i / 11) * 0.78),
+          span: 110 + Math.random() * 240,
+          height: 120 + Math.random() * (H * 0.42),
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.35 + Math.random() * 0.45
+        }));
+        S.sparks = Array.from({ length: mobile ? 45 : 85 }, () => ({
+          loopIdx: Math.floor(Math.random() * (mobile ? 7 : 12)),
+          t: Math.random(),
+          dt: 0.002 + Math.random() * 0.005,
+          size: 1 + Math.random() * 2
+        }));
+      } else if (theme === "cryo-prism") {
+        S.shards = Array.from({ length: mobile ? 14 : 26 }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 14 + Math.random() * 44,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.008,
+          vy: -0.15 - Math.random() * 0.25
+        }));
+      } else if (theme === "kintsugi-gold") {
+        const pts = Array.from({ length: mobile ? 14 : 24 }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H
+        }));
+        S.edges = [];
+        for (let i = 0; i < pts.length; i++) {
+          let nearest = [];
+          for (let j = 0; j < pts.length; j++) {
+            if (i === j) continue;
+            nearest.push({ j, d: Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) });
+          }
+          nearest.sort((a, b) => a.d - b.d);
+          for (let k = 0; k < 2; k++) {
+            const target = pts[nearest[k].j];
+            S.edges.push({ x1: pts[i].x, y1: pts[i].y, x2: target.x, y2: target.y });
+          }
+        }
+        S.pulses = Array.from({ length: mobile ? 36 : 70 }, () => ({
+          edgeIdx: Math.floor(Math.random() * Math.max(1, S.edges.length)),
+          t: Math.random(),
+          v: 0.003 + Math.random() * 0.006
+        }));
+      } else if (theme === "lhc-collider") {
+        S.tracks = [];
+        S.nextCollision = 0.2;
+      } else if (theme === "abyssal-trench") {
+        S.ribbons = Array.from({ length: mobile ? 3 : 5 }, (_, i) => ({
+          baseY: H * (0.18 + i * 0.17),
+          amp: 26 + Math.random() * 36,
+          freq: 0.004 + Math.random() * 0.003,
+          speed: 0.6 + Math.random() * 0.5,
+          phase: Math.random() * Math.PI * 2,
+          hue: i % 2 === 0 ? "45, 212, 191" : "56, 189, 248"
+        }));
+        S.motes = Array.from({ length: mobile ? 32 : 60 }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 1 + Math.random() * 2.2,
+          vy: -0.18 - Math.random() * 0.35,
+          phase: Math.random() * Math.PI * 2
+        }));
+      } else if (theme === "cymatics-monolith") {
+        const count = mobile ? 170 : 320;
+        S.modes = [[3, 5], [4, 7], [2, 6], [5, 8], [3, 7]];
+        S.grains = Array.from({ length: count }, () => ({
+          x: Math.random(),
+          y: Math.random(),
+          vx: 0,
+          vy: 0
+        }));
+      }
+    }
+
+    function stepAndRender(ts) {
+      const dt = Math.min(0.05, lastFrame ? (ts - lastFrame) / 1000 : 0.016);
+      lastFrame = ts;
+      simTime += dt;
+
+      const ax = pointer.active ? pointer.x : W * (0.5 + 0.26 * Math.cos(simTime * 0.38));
+      const ay = pointer.active ? pointer.y : H * (0.45 + 0.22 * Math.sin(simTime * 0.52));
+
+      if (activeThemeId === "neptune-dream") {
+        ctx.clearRect(0, 0, W, H);
+        const cx = W * 0.5;
+        const cy = H * 0.36;
+        const breath = 0.88 + 0.12 * Math.sin(simTime * 0.7);
+
+        const divineGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(W, H) * 0.52 * breath);
+        divineGrad.addColorStop(0, "rgba(226, 244, 255, 0.22)");
+        divineGrad.addColorStop(0.22, "rgba(56, 189, 248, 0.22)");
+        divineGrad.addColorStop(0.55, "rgba(29, 78, 216, 0.14)");
+        divineGrad.addColorStop(1, "rgba(2, 6, 20, 0)");
+        ctx.fillStyle = divineGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let w = 0; w < 6; w++) {
+          ctx.beginPath();
+          const baseY = H * (0.16 + w * 0.15);
+          for (let x = 0; x <= W; x += 22) {
+            const pull = Math.exp(-Math.pow((x - ax) / 240, 2)) * ((ay - baseY) * 0.14);
+            const y = baseY
+              + Math.sin(x * 0.0032 + simTime * (0.45 + w * 0.11) + w * 1.4) * (36 + w * 6)
+              + Math.cos(x * 0.0075 - simTime * 0.32 + w) * 16
+              + pull;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          const lg = ctx.createLinearGradient(0, baseY - 50, W, baseY + 50);
+          lg.addColorStop(0, "rgba(30, 64, 175, 0.02)");
+          lg.addColorStop(0.35, "rgba(125, 211, 252, 0.18)");
+          lg.addColorStop(0.55, "rgba(241, 245, 249, 0.34)");
+          lg.addColorStop(0.8, "rgba(56, 189, 248, 0.16)");
+          lg.addColorStop(1, "rgba(30, 58, 138, 0.02)");
+          ctx.strokeStyle = lg;
+          ctx.lineWidth = w % 2 === 0 ? 2.2 : 1.1;
+          ctx.stroke();
+        }
+
+        for (const d of S.diamonds) {
+          d.x += d.vx;
+          d.y += d.vy;
+          if (d.y > H + 30) { d.y = -20; d.x = Math.random() * W; }
+          if (d.x < -20) d.x = W + 20;
+          const glint = 0.55 + 0.45 * Math.sin(simTime * 5 + d.phase);
+          ctx.strokeStyle = `rgba(224, 242, 254, ${d.alpha * glint})`;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - d.vx * d.len * 0.5, d.y - d.vy * d.len * 0.5);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+      } else if (activeThemeId === "event-horizon") {
+        ctx.fillStyle = "rgba(4, 4, 6, 0.24)";
+        ctx.fillRect(0, 0, W, H);
+        const cx = W * 0.5;
+        const cy = H * 0.46;
+
+        const ringR = Math.min(W, H) * 0.11;
+        const g = ctx.createRadialGradient(cx, cy, ringR * 0.85, cx, cy, ringR * 2.6);
+        g.addColorStop(0, "rgba(255, 248, 225, 0.36)");
+        g.addColorStop(0.25, "rgba(251, 191, 36, 0.18)");
+        g.addColorStop(1, "rgba(4, 4, 6, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR * 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (const p of S.orbiters) {
+          p.angle += p.speed * dt * 2.4;
+          const ox = Math.cos(p.angle) * p.a;
+          const oy = Math.sin(p.angle) * p.b;
+          const cosT = Math.cos(p.tilt), sinT = Math.sin(p.tilt);
+          const x = cx + ox * cosT - oy * sinT;
+          const y = cy + ox * sinT + oy * cosT;
+          const doppler = 0.5 + 0.5 * Math.cos(p.angle);
+          ctx.fillStyle = doppler > 0.65
+            ? `rgba(255, 245, 215, ${0.4 + doppler * 0.5})`
+            : `rgba(186, 206, 232, ${0.22 + doppler * 0.4})`;
+          ctx.beginPath();
+          ctx.arc(x, y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.fillStyle = "#020203";
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR * 0.88, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 232, 179, 0.55)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+      } else if (activeThemeId === "neotokyo-rainglass") {
+        ctx.clearRect(0, 0, W, H);
+        for (const b of S.bokeh) {
+          const pulse = 0.75 + 0.25 * Math.sin(simTime * 0.9 + b.phase);
+          const grad = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, b.r * pulse);
+          grad.addColorStop(0, `rgba(${b.hue}, 0.24)`);
+          grad.addColorStop(0.55, `rgba(${b.hue}, 0.08)`);
+          grad.addColorStop(1, "rgba(7, 8, 18, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r * pulse, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (const d of S.drops) {
+          d.stall -= dt * 30;
+          if (d.stall <= 0) {
+            d.y += d.vy * (1 + d.r * 0.35);
+            d.x += Math.sin(d.y * 0.04) * 0.22;
+            if (Math.random() < 0.015) d.stall = 20 + Math.random() * 55;
+          }
+          if (d.y > H + 20) { d.y = -15; d.x = Math.random() * W; }
+
+          ctx.strokeStyle = "rgba(186, 230, 253, 0.08)";
+          ctx.lineWidth = d.r * 0.55;
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x, d.y - d.r * 9);
+          ctx.stroke();
+
+          ctx.fillStyle = "rgba(226, 232, 240, 0.14)";
+          ctx.beginPath();
+          ctx.ellipse(d.x, d.y, d.r * 0.82, d.r * 1.15, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+          ctx.beginPath();
+          ctx.arc(d.x - d.r * 0.25, d.y - d.r * 0.3, d.r * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+      } else if (activeThemeId === "ferrofluid-obsidian") {
+        ctx.clearRect(0, 0, W, H);
+        const poles = [
+          { x: ax, y: ay, strength: 1.4 },
+          { x: W * (0.5 + 0.3 * Math.sin(simTime * 0.45)), y: H * (0.5 + 0.28 * Math.cos(simTime * 0.37)), strength: -1.1 },
+          { x: W * (0.5 - 0.25 * Math.cos(simTime * 0.31)), y: H * (0.5 - 0.24 * Math.sin(simTime * 0.42)), strength: 1.0 }
+        ];
+        ctx.lineWidth = 1.3;
+        for (let r = 0; r < S.rows; r++) {
+          for (let c = 0; c < S.cols; c++) {
+            const x = c * S.spacing;
+            const y = r * S.spacing;
+            let bx = 0, by = 0;
+            for (const p of poles) {
+              const dx = p.x - x, dy = p.y - y;
+              const d2 = dx * dx + dy * dy + 1600;
+              const f = (p.strength * 9000) / d2;
+              bx += dx * f;
+              by += dy * f;
+            }
+            const mag = Math.min(1, Math.hypot(bx, by) * 0.06);
+            const ang = Math.atan2(by, bx);
+            const len = 5 + mag * 14;
+            const alpha = 0.12 + mag * 0.62;
+            ctx.strokeStyle = `rgba(228, 228, 231, ${alpha})`;
+            ctx.beginPath();
+            ctx.moveTo(x - Math.cos(ang) * len * 0.4, y - Math.sin(ang) * len * 0.4);
+            ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+            ctx.stroke();
+          }
+        }
+
+      } else if (activeThemeId === "solar-flare") {
+        ctx.clearRect(0, 0, W, H);
+        const hg = ctx.createLinearGradient(0, H * 0.55, 0, H);
+        hg.addColorStop(0, "rgba(12, 5, 3, 0)");
+        hg.addColorStop(0.7, "rgba(234, 88, 12, 0.16)");
+        hg.addColorStop(1, "rgba(251, 146, 60, 0.32)");
+        ctx.fillStyle = hg;
+        ctx.fillRect(0, H * 0.55, W, H * 0.45);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (const l of S.loops) {
+          const lift = l.height * (0.7 + 0.3 * Math.sin(simTime * l.speed + l.phase));
+          const x2 = l.x1 + l.span;
+          const cx = l.x1 + l.span * 0.5 + Math.sin(simTime * 0.7 + l.phase) * 35;
+          const cy = H - lift;
+          ctx.strokeStyle = "rgba(251, 146, 60, 0.24)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(l.x1, H + 10);
+          ctx.quadraticCurveTo(cx, cy, x2, H + 10);
+          ctx.stroke();
+        }
+        for (const sp of S.sparks) {
+          const l = S.loops[sp.loopIdx % S.loops.length];
+          sp.t = (sp.t + sp.dt) % 1;
+          const lift = l.height * (0.7 + 0.3 * Math.sin(simTime * l.speed + l.phase));
+          const x2 = l.x1 + l.span;
+          const cx = l.x1 + l.span * 0.5 + Math.sin(simTime * 0.7 + l.phase) * 35;
+          const cy = H - lift;
+          const inv = 1 - sp.t;
+          const px = inv * inv * l.x1 + 2 * inv * sp.t * cx + sp.t * sp.t * x2;
+          const py = inv * inv * (H + 10) + 2 * inv * sp.t * cy + sp.t * sp.t * (H + 10);
+          ctx.fillStyle = "rgba(254, 240, 138, 0.75)";
+          ctx.beginPath();
+          ctx.arc(px, py, sp.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+      } else if (activeThemeId === "cryo-prism") {
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const cx = W * 0.5, cy = H * 0.4;
+        const beamAng = simTime * 0.14;
+        const channels = [
+          { off: -0.025, col: "rgba(244, 63, 94, 0.12)" },
+          { off: 0, col: "rgba(224, 242, 254, 0.18)" },
+          { off: 0.025, col: "rgba(56, 189, 248, 0.14)" }
+        ];
+        for (let b = 0; b < 5; b++) {
+          const base = beamAng + (b / 5) * Math.PI * 2;
+          for (const ch of channels) {
+            ctx.strokeStyle = ch.col;
+            ctx.lineWidth = 26;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(base + ch.off) * Math.max(W, H), cy + Math.sin(base + ch.off) * Math.max(W, H));
+            ctx.stroke();
+          }
+        }
+        for (const sh of S.shards) {
+          sh.rot += sh.vrot;
+          sh.y += sh.vy;
+          if (sh.y < -60) { sh.y = H + 60; sh.x = Math.random() * W; }
+          ctx.save();
+          ctx.translate(sh.x, sh.y);
+          ctx.rotate(sh.rot);
+          ctx.strokeStyle = "rgba(224, 242, 254, 0.25)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, -sh.r);
+          ctx.lineTo(sh.r * 0.65, 0);
+          ctx.lineTo(0, sh.r);
+          ctx.lineTo(-sh.r * 0.65, 0);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+
+      } else if (activeThemeId === "kintsugi-gold") {
+        ctx.clearRect(0, 0, W, H);
+        ctx.strokeStyle = "rgba(234, 179, 8, 0.2)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        for (const e of S.edges) {
+          ctx.moveTo(e.x1, e.y1);
+          ctx.lineTo(e.x2, e.y2);
+        }
+        ctx.stroke();
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (const p of S.pulses) {
+          const e = S.edges[p.edgeIdx];
+          if (!e) continue;
+          p.t += p.v;
+          if (p.t >= 1) {
+            p.t = 0;
+            p.edgeIdx = Math.floor(Math.random() * S.edges.length);
+          }
+          const x = e.x1 + (e.x2 - e.x1) * p.t;
+          const y = e.y1 + (e.y2 - e.y1) * p.t;
+          const g = ctx.createRadialGradient(x, y, 0.5, x, y, 11);
+          g.addColorStop(0, "rgba(254, 249, 195, 0.92)");
+          g.addColorStop(0.4, "rgba(234, 179, 8, 0.45)");
+          g.addColorStop(1, "rgba(234, 179, 8, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, 11, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+      } else if (activeThemeId === "lhc-collider") {
+        ctx.fillStyle = "rgba(4, 8, 17, 0.14)";
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = "rgba(34, 211, 238, 0.08)";
+        ctx.lineWidth = 1;
+        const cx = W * 0.5, cy = H * 0.46;
+        for (let r = 80; r < Math.max(W, H) * 0.55; r += 90) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        S.nextCollision -= dt;
+        if (S.nextCollision <= 0) {
+          S.nextCollision = 2.6;
+          const burst = W < 640 ? 18 : 30;
+          for (let i = 0; i < burst; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 2.2 + Math.random() * 4.5;
+            S.tracks.push({
+              x: cx,
+              y: cy,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              charge: (Math.random() > 0.5 ? 1 : -1) * (0.014 + Math.random() * 0.025),
+              life: 1,
+              col: i % 3 === 0 ? "244, 114, 182" : "34, 211, 238"
+            });
+          }
+        }
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let i = S.tracks.length - 1; i >= 0; i--) {
+          const t = S.tracks[i];
+          const ox = t.x, oy = t.y;
+          const cosC = Math.cos(t.charge), sinC = Math.sin(t.charge);
+          const nvx = t.vx * cosC - t.vy * sinC;
+          const nvy = t.vx * sinC + t.vy * cosC;
+          t.vx = nvx * 0.992;
+          t.vy = nvy * 0.992;
+          t.x += t.vx;
+          t.y += t.vy;
+          t.life -= dt * 0.42;
+
+          ctx.strokeStyle = `rgba(${t.col}, ${Math.max(0, t.life) * 0.78})`;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          ctx.lineTo(t.x, t.y);
+          ctx.stroke();
+
+          if (t.life <= 0) S.tracks.splice(i, 1);
+        }
+        ctx.restore();
+
+      } else if (activeThemeId === "abyssal-trench") {
+        ctx.clearRect(0, 0, W, H);
+        for (let s = 0; s < 4; s++) {
+          const sx = W * (0.18 + s * 0.22) + Math.sin(simTime * 0.3 + s) * 40;
+          const sg = ctx.createLinearGradient(sx, 0, sx + 90, H * 0.85);
+          sg.addColorStop(0, "rgba(45, 212, 191, 0.13)");
+          sg.addColorStop(1, "rgba(1, 10, 15, 0)");
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.moveTo(sx - 45, 0);
+          ctx.lineTo(sx + 45, 0);
+          ctx.lineTo(sx + 170, H);
+          ctx.lineTo(sx - 10, H);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (const rb of S.ribbons) {
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 20) {
+            const y = rb.baseY + Math.sin(x * rb.freq + simTime * rb.speed + rb.phase) * rb.amp;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(${rb.hue}, 0.28)`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        for (const m of S.motes) {
+          m.y += m.vy;
+          m.x += Math.sin(simTime + m.phase) * 0.3;
+          if (m.y < -10) { m.y = H + 10; m.x = Math.random() * W; }
+          const glow = 0.4 + 0.6 * Math.sin(simTime * 2.5 + m.phase);
+          ctx.fillStyle = `rgba(153, 246, 228, ${glow * 0.55})`;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+      } else if (activeThemeId === "cymatics-monolith") {
+        ctx.fillStyle = "rgba(10, 11, 13, 0.28)";
+        ctx.fillRect(0, 0, W, H);
+        const modeIdx = Math.floor(simTime / 5.5) % S.modes.length;
+        const [n, m] = S.modes[modeIdx];
+        const size = Math.min(W, H) * 0.9;
+        const ox = (W - size) * 0.5;
+        const oy = (H - size) * 0.5;
+
+        ctx.fillStyle = "rgba(228, 228, 231, 0.72)";
+        for (const g of S.grains) {
+          const val = Math.cos(n * Math.PI * g.x) * Math.cos(m * Math.PI * g.y)
+                    - Math.cos(m * Math.PI * g.x) * Math.cos(n * Math.PI * g.y);
+          const eps = 0.008;
+          const dxVal = (Math.cos(n * Math.PI * (g.x + eps)) * Math.cos(m * Math.PI * g.y)
+                       - Math.cos(m * Math.PI * (g.x + eps)) * Math.cos(n * Math.PI * g.y)) - val;
+          const dyVal = (Math.cos(n * Math.PI * g.x) * Math.cos(m * Math.PI * (g.y + eps))
+                       - Math.cos(m * Math.PI * g.x) * Math.cos(n * Math.PI * (g.y + eps))) - val;
+
+          const jitter = Math.abs(val) * 0.0038;
+          g.vx = g.vx * 0.84 - val * dxVal * 0.07 + (Math.random() - 0.5) * jitter;
+          g.vy = g.vy * 0.84 - val * dyVal * 0.07 + (Math.random() - 0.5) * jitter;
+          g.x = (g.x + g.vx + 1) % 1;
+          g.y = (g.y + g.vy + 1) % 1;
+
+          ctx.fillRect(ox + g.x * size, oy + g.y * size, 1.8, 1.8);
+        }
+      }
+
+      requestAnimationFrame(stepAndRender);
+    }
+
     const cfg = window.APP_CONFIG || {};
     const siteName = cfg.SITE_NAME || "ScanCV";
+    const ADMIN_EMAILS = ["aryandebnath87@gmail.com"];
     document.querySelectorAll(".brand-name").forEach(el => el.textContent = siteName);
+
+    let supabaseClient = null;
+    try {
+      if (window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
+        supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+      }
+    } catch (e) {}
 
     function esc(str) {
       return String(str || "")
@@ -152,223 +978,230 @@
         .replace(/"/g, "&quot;");
     }
 
-    function getUsernameFromUrl() {
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    function openCertLightbox(imgSrc, title) {
+      document.getElementById("lightbox-img").src = imgSrc;
+      document.getElementById("lightbox-caption").textContent = title || "Certificate Proof";
+      document.getElementById("cert-lightbox").classList.remove("hidden");
+    }
+
+    function closeCertLightbox() {
+      document.getElementById("cert-lightbox").classList.add("hidden");
+    }
+
+    function safeUrl(url) {
+      const s = String(url || "").trim();
+      if (!s) return "";
+      return /^https?:\/\//i.test(s) ? s : ("https://" + s);
+    }
+
+    function renderLockedScreen(title, message) {
+      document.getElementById("app-root").innerHTML = `
+        <div class="glass-card p-8 sm:p-10 text-center max-w-lg mx-auto mt-10 space-y-4">
+          <div class="text-[11px] font-mono-tech uppercase tracking-widest" style="color: var(--accent);">Digital Blog Paused</div>
+          <h1 class="text-2xl sm:text-3xl font-head font-extrabold">${esc(title)}</h1>
+          <p class="text-sm text-muted leading-relaxed">${esc(message)}</p>
+          <div class="pt-2 flex flex-wrap justify-center gap-3">
+            <a href="/builder.html" class="cta-primary px-5 py-2.5 text-xs font-extrabold">Open CV Builder &amp; Upgrade &rarr;</a>
+            <a href="/" class="cta-ghost px-5 py-2.5 text-xs font-bold">Back to Home</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBlogProfile(row) {
+      const cv = row.cv_data || {};
+      const profile = row.profile_data || {};
+      const fullName = cv.fullName || row.username || "Candidate";
+      const targetRole = cv.targetRole || "Digital Resume Profile";
+      const skills = String(cv.skills || "").split(",").map(s => s.trim()).filter(Boolean);
+      const certs = Array.isArray(profile.certificates)
+        ? profile.certificates.filter(c => c && (c.title || c.issuer || c.proofUrl || c.imageDataUrl))
+        : [];
+
+      document.title = fullName + " — " + siteName + " Digital Blog";
+
+      const rawWa = String(profile.whatsapp || cv.phone || "").replace(/\D/g, "");
+      const waNum = rawWa.length === 10 ? ("91" + rawWa) : rawWa;
+      const waHref = waNum ? ("https://wa.me/" + waNum + "?text=" + encodeURIComponent("Hi " + fullName + ", I just scanned your digital resume blog.")) : "";
+
+      const avatarHtml = cv.photoDataUrl
+        ? `<img src="${cv.photoDataUrl}" alt="${esc(fullName)}" class="w-24 h-28 sm:w-28 sm:h-32 object-cover rounded-2xl border shrink-0 shadow-lg" style="border-color: var(--border-specular);" />`
+        : `<div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl cta-primary flex items-center justify-center text-3xl font-head font-extrabold shrink-0">${esc(fullName.charAt(0).toUpperCase())}</div>`;
+
+      const certsHtml = certs.length ? `
+        <section class="glass-card p-6 sm:p-8 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <div class="text-[11px] font-mono-tech uppercase tracking-widest" style="color: var(--accent);">Verified Credibility Vault</div>
+              <h2 class="text-xl sm:text-2xl font-head font-extrabold mt-0.5">Certificates &amp; Proofs</h2>
+            </div>
+            <span class="text-[11px] font-mono-tech px-2.5 py-1 rounded-full cta-ghost">${certs.length} Credential${certs.length > 1 ? "s" : ""}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${certs.map((c, idx) => `
+              <div class="p-4 rounded-xl border space-y-2.5 flex flex-col justify-between" style="background: var(--surface-strong); border-color: var(--border-hairline);">
+                <div class="space-y-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="text-sm font-bold leading-snug">${esc(c.title || ("Certificate #" + (idx + 1)))}</h3>
+                    ${c.year ? `<span class="text-[10px] font-mono-tech px-2 py-0.5 rounded-full border shrink-0" style="border-color: var(--border-hairline); color: var(--accent);">${esc(c.year)}</span>` : ""}
+                  </div>
+                  ${c.issuer ? `<div class="text-xs text-muted">${esc(c.issuer)}</div>` : ""}
+                </div>
+                ${c.imageDataUrl ? `
+                  <button type="button" onclick="openCertLightbox('${c.imageDataUrl}', '${esc(c.title || "Certificate Proof").replace(/'/g, "\\'")}')" class="block w-full overflow-hidden rounded-lg border cursor-zoom-in group" style="border-color: var(--border-hairline);">
+                    <img src="${c.imageDataUrl}" alt="${esc(c.title || "Certificate")}" class="w-full h-36 object-cover group-hover:scale-105 transition duration-300" />
+                  </button>
+                ` : ""}
+                ${c.proofUrl ? `
+                  <a href="${esc(safeUrl(c.proofUrl))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold hover:underline pt-1" style="color: var(--accent);">
+                    Inspect Credential Link &nearr;
+                  </a>
+                ` : ""}
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      ` : "";
+
+      document.getElementById("app-root").innerHTML = `
+        <div class="space-y-5 mt-3">
+          <section class="glass-card p-6 sm:p-9 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+              ${avatarHtml}
+              <div class="space-y-2 flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  ${profile.availability ? `<span class="text-[10px] font-mono-tech uppercase tracking-wider px-2.5 py-1 rounded-full cta-primary font-bold">${esc(profile.availability)}</span>` : ""}
+                  ${cv.location ? `<span class="text-[11px] font-mono-tech text-muted">${esc(cv.location)}</span>` : ""}
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-head font-extrabold tracking-tight leading-none">${esc(fullName)}</h1>
+                <p class="text-sm sm:text-base font-medium" style="color: var(--accent);">${esc(targetRole)}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              ${waHref ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="cta-primary px-5 py-2.5 text-xs font-extrabold inline-flex items-center gap-2">1-Tap WhatsApp Connect &rarr;</a>` : ""}
+              ${cv.email ? `<a href="mailto:${esc(cv.email)}" class="cta-ghost px-4 py-2.5 text-xs font-bold">Email Candidate</a>` : ""}
+              ${cv.phone ? `<a href="tel:${esc(cv.phone)}" class="cta-ghost px-4 py-2.5 text-xs font-bold">Call</a>` : ""}
+              ${cv.link ? `<a href="${esc(safeUrl(cv.link))}" target="_blank" rel="noopener noreferrer" class="cta-ghost px-4 py-2.5 text-xs font-bold">Portfolio / LinkedIn &nearr;</a>` : ""}
+            </div>
+          </section>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${profile.story ? `
+              <section class="glass-card p-6 sm:p-7 space-y-2.5 md:col-span-2">
+                <div class="text-[11px] font-mono-tech uppercase tracking-widest" style="color: var(--accent);">01 // Digital Blog Introduction</div>
+                <h2 class="text-xl sm:text-2xl font-head font-extrabold">My Story &amp; Mindset</h2>
+                <p class="text-sm sm:text-[15px] leading-relaxed text-muted whitespace-pre-line">${esc(profile.story)}</p>
+              </section>
+            ` : ""}
+
+            ${profile.whyHireMe ? `
+              <section class="glass-card p-6 space-y-2.5">
+                <div class="text-[11px] font-mono-tech uppercase tracking-widest" style="color: var(--accent);">02 // Value Proposition</div>
+                <h2 class="text-lg sm:text-xl font-head font-extrabold">Why Hire Me</h2>
+                <p class="text-sm leading-relaxed text-muted whitespace-pre-line">${esc(profile.whyHireMe)}</p>
+              </section>
+            ` : ""}
+
+            ${profile.expectations ? `
+              <section class="glass-card p-6 space-y-2.5">
+                <div class="text-[11px] font-mono-tech uppercase tracking-widest" style="color: var(--accent);">03 // Trajectory</div>
+                <h2 class="text-lg sm:text-xl font-head font-extrabold">Goals &amp; Expectations</h2>
+                <p class="text-sm leading-relaxed text-muted whitespace-pre-line">${esc(profile.expectations)}</p>
+              </section>
+            ` : ""}
+          </div>
+
+          ${certsHtml}
+
+          ${skills.length ? `
+            <section class="glass-card p-6 space-y-3">
+              <div class="text-[11px] font-mono-tech uppercase tracking-widest" style="color: var(--accent);">Core Capabilities</div>
+              <div class="flex flex-wrap gap-2">
+                ${skills.map(s => `<span class="text-xs font-semibold px-3 py-1.5 rounded-full border" style="background: var(--surface-strong); border-color: var(--border-hairline);">${esc(s)}</span>`).join("")}
+              </div>
+            </section>
+          ` : ""}
+
+          <footer class="pt-4 text-center space-y-2">
+            <p class="text-[11px] font-mono-tech text-muted">
+              ${isRandomShiftMode ? "Random Quantum Shift Active — Click anywhere on the background to experience another physics reality." : ("Powered by " + esc(siteName) + " Hyper-Realistic Identity Engine")}
+            </p>
+            <a href="/builder.html" class="inline-block text-xs font-bold hover:underline" style="color: var(--accent);">
+              Build Your Own QR Digital Blog &rarr;
+            </a>
+          </footer>
+        </div>
+      `;
+    }
+
+    (async function init() {
+      resizeCanvas();
+      setBlogTheme("neptune-dream", false);
+      requestAnimationFrame(stepAndRender);
+
       const params = new URLSearchParams(window.location.search);
-      if (params.get("id")) return params.get("id").trim().toLowerCase();
-      const parts = window.location.pathname.split("/").filter(Boolean);
-      const uIndex = parts.indexOf("u");
-      if (uIndex !== -1 && parts[uIndex + 1]) {
-        return decodeURIComponent(parts[uIndex + 1]).trim().toLowerCase();
-      }
-      return "";
-    }
+      const slug = (params.get("id") || "").trim().toLowerCase();
 
-    function formatWhatsAppNumber(raw) {
-      const digits = String(raw || "").replace(/\D/g, "");
-      if (!digits) return "";
-      if (digits.length === 10) return "91" + digits;
-      return digits;
-    }
-
-    function showError(title, msg) {
-      document.getElementById("loading-view").classList.add("hidden");
-      document.getElementById("error-title").textContent = title;
-      document.getElementById("error-msg").textContent = msg;
-      document.getElementById("error-view").classList.remove("hidden");
-    }
-
-    function shareProfile() {
-      if (navigator.share) {
-        navigator.share({ title: document.title, url: window.location.href }).catch(() => {});
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(window.location.href);
-        alert("Profile link copied!");
-      }
-    }
-
-    async function loadProfile() {
-      const username = getUsernameFromUrl();
-      if (!username) {
-        showError("No Username Provided", "Scan a valid CV QR code or check the profile link.");
+      if (!slug) {
+        renderLockedScreen("No Profile Selected", "Scan a candidate's resume QR code or open /u?id=username to view their live Digital Blog.");
         return;
       }
 
-      const supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
-      const { data, error } = await supabaseClient
+      if (!supabaseClient) {
+        renderLockedScreen("Configuration Missing", "Supabase is not configured in config.js.");
+        return;
+      }
+
+      try {
+        const { data: sess } = await supabaseClient.auth.getSession();
+        const u = sess && sess.session ? sess.session.user : null;
+        const email = (u && u.email ? u.email : "").trim().toLowerCase();
+        if (u && (ADMIN_EMAILS.includes(email) || (cfg.ADMIN_USER_ID && u.id === cfg.ADMIN_USER_ID))) {
+          isAdminPreview = true;
+          const switcher = document.getElementById("admin-theme-switcher");
+          if (switcher) switcher.classList.remove("hidden");
+        }
+      } catch (e) {}
+
+      const { data: row, error } = await supabaseClient
         .from("resumes")
-        .select("username, cv_data, profile_data, is_qr_active")
-        .eq("username", username)
+        .select("*")
+        .eq("username", slug)
         .maybeSingle();
 
-      if (error || !data) {
-        showError("Profile Not Found", "We couldn't find a candidate page for \"" + username + "\".");
+      if (error || !row) {
+        renderLockedScreen("Digital Blog Not Found", "This profile link does not exist yet or hasn't been published.");
         return;
       }
 
-      if (data.is_qr_active === false) {
-        showError("QR Page Inactive", "This candidate's QR Story Page is not activated yet.");
+      const isPaidActive = Boolean(row.is_qr_active) && Boolean(row.expires_at) && (new Date(row.expires_at).getTime() > Date.now());
+      const chosenTheme = (row.profile_data && row.profile_data.blogTheme) || "neptune-dream";
+
+      setBlogTheme(chosenTheme, false);
+      const switcher = document.getElementById("admin-theme-switcher");
+      if (switcher) switcher.value = chosenTheme;
+
+      if (!isPaidActive && !isAdminPreview) {
+        renderLockedScreen("1-Year Blog Pass Required", "This candidate's Digital Blog & Certificate Vault is currently paused until their 1-year pass is active.");
         return;
       }
 
-      const cv = data.cv_data || {};
-      const prof = data.profile_data || {};
-      const fullName = cv.fullName || data.username;
-      document.title = fullName + " — Candidate Story | " + siteName;
-
-      // Avatar or initials
-      const avatarBox = document.getElementById("avatar-box");
-      if (cv.photoDataUrl) {
-        avatarBox.innerHTML = '<img src="' + cv.photoDataUrl + '" alt="Candidate photo" class="w-full h-full object-cover" />';
-      } else {
-        const initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "CV";
-        avatarBox.textContent = initials;
+      if (!isPaidActive && isAdminPreview) {
+        document.getElementById("admin-banner").classList.remove("hidden");
       }
 
-      document.getElementById("p-name").textContent = fullName;
-      document.getElementById("p-role").textContent = cv.targetRole || "Job Seeker";
-
-      if (prof.availability) {
-        const badge = document.getElementById("availability-badge");
-        badge.textContent = prof.availability;
-        badge.classList.remove("hidden");
-      }
-
-      if (cv.location) {
-        const loc = document.getElementById("p-location");
-        loc.textContent = "📍 " + cv.location;
-        loc.classList.remove("hidden");
-      }
-
-      if (cv.link) {
-        const lnk = document.getElementById("p-link");
-        const href = /^https?:\/\//i.test(cv.link) ? cv.link : "https://" + cv.link;
-        lnk.href = href;
-        lnk.classList.remove("hidden");
-      }
-
-      if (cv.summary) {
-        const el = document.getElementById("p-summary");
-        el.textContent = cv.summary;
-        el.classList.remove("hidden");
-      }
-
-      // Story
-      if (prof.story) {
-        document.getElementById("p-story").textContent = prof.story;
-        document.getElementById("sec-story").classList.remove("hidden");
-      }
-
-      // Why Hire Me & Expectations
-      if (prof.whyHireMe || prof.expectations) {
-        document.getElementById("sec-pitch").classList.remove("hidden");
-        if (prof.whyHireMe) {
-          document.getElementById("p-why").textContent = prof.whyHireMe;
-          document.getElementById("block-why").classList.remove("hidden");
-        }
-        if (prof.expectations) {
-          document.getElementById("p-expectations").textContent = prof.expectations;
-          document.getElementById("block-expectations").classList.remove("hidden");
-        }
-      }
-
-      // Skills
-      const skills = String(cv.skills || "").split(",").map(s => s.trim()).filter(Boolean);
-      if (skills.length || cv.languages) {
-        document.getElementById("sec-skills").classList.remove("hidden");
-        document.getElementById("p-skills").innerHTML = skills
-          .map(s => '<span class="px-3 py-1 bg-indigo-50 text-indigo-800 border border-indigo-100 rounded-full text-xs font-semibold">' + esc(s) + '</span>')
-          .join("");
-        if (cv.languages) {
-          document.getElementById("p-languages").textContent = cv.languages;
-          document.getElementById("block-languages").classList.remove("hidden");
-        }
-      }
-
-      // Projects
-      const projects = (cv.projects || []).filter(p => p.title || p.desc);
-      if (projects.length) {
-        document.getElementById("sec-projects").classList.remove("hidden");
-        document.getElementById("p-projects").innerHTML = projects.map(p => `
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 class="font-bold text-sm text-slate-900">${esc(p.title)}</h3>
-              ${p.tools ? '<span class="text-[11px] font-semibold text-indigo-600">' + esc(p.tools) + '</span>' : ''}
-            </div>
-            ${p.desc ? '<p class="mt-1.5 text-xs text-slate-700 leading-relaxed whitespace-pre-line">' + esc(p.desc) + '</p>' : ''}
-          </div>
-        `).join("");
-      }
-
-      // Experience
-      const exp = (cv.experience || []).filter(e => e.role || e.company);
-      if (exp.length) {
-        document.getElementById("sec-experience").classList.remove("hidden");
-        document.getElementById("p-experience").innerHTML = exp.map(e => `
-          <div class="border-l-2 border-indigo-200 pl-3.5">
-            <div class="flex flex-wrap justify-between gap-1">
-              <h3 class="font-bold text-sm text-slate-900">${esc(e.role)}</h3>
-              <span class="text-xs text-slate-500">${esc(e.duration)}</span>
-            </div>
-            <div class="text-xs font-semibold text-indigo-600">${esc(e.company)}</div>
-            ${e.desc ? '<p class="mt-1.5 text-xs text-slate-700 leading-relaxed whitespace-pre-line">' + esc(e.desc) + '</p>' : ''}
-          </div>
-        `).join("");
-      }
-
-      // Education
-      const edu = (cv.education || []).filter(e => e.degree || e.institute);
-      if (edu.length) {
-        document.getElementById("sec-education").classList.remove("hidden");
-        document.getElementById("p-education").innerHTML = edu.map(e => `
-          <div class="flex justify-between items-start gap-2 pb-2.5 border-b border-slate-100 last:border-0 last:pb-0">
-            <div>
-              <div class="font-bold text-sm text-slate-900">${esc(e.degree)}</div>
-              <div class="text-xs text-slate-600">${esc(e.institute)}</div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-xs font-semibold text-slate-800">${esc(e.year)}</div>
-              ${e.score ? '<div class="text-[11px] text-indigo-600 font-medium">' + esc(e.score) + '</div>' : ''}
-            </div>
-          </div>
-        `).join("");
-      }
-
-      // Certs
-      const certs = String(cv.certs || "").split("\n").map(c => c.trim()).filter(Boolean);
-      if (certs.length) {
-        document.getElementById("sec-certs").classList.remove("hidden");
-        document.getElementById("p-certs").innerHTML = certs.map(c => '<li>' + esc(c) + '</li>').join("");
-      }
-
-      // Action bar
-      let hasAction = false;
-      if (cv.phone) {
-        const btnCall = document.getElementById("btn-call");
-        btnCall.href = "tel:" + cv.phone.replace(/\s+/g, "");
-        btnCall.classList.remove("hidden");
-        hasAction = true;
-      }
-      const waNum = formatWhatsAppNumber(prof.whatsapp || cv.phone);
-      if (waNum) {
-        const btnWa = document.getElementById("btn-wa");
-        const msg = encodeURIComponent("Hi " + fullName + ", I scanned your CV QR code and wanted to connect regarding an opportunity.");
-        btnWa.href = "https://wa.me/" + waNum + "?text=" + msg;
-        btnWa.classList.remove("hidden");
-        hasAction = true;
-      }
-      if (cv.email) {
-        const btnEmail = document.getElementById("btn-email");
-        btnEmail.href = "mailto:" + cv.email;
-        btnEmail.classList.remove("hidden");
-        hasAction = true;
-      }
-      if (hasAction) document.getElementById("action-bar").classList.remove("hidden");
-
-      document.getElementById("loading-view").classList.add("hidden");
-      document.getElementById("profile-view").classList.remove("hidden");
-    }
-
-    loadProfile();
+      renderBlogProfile(row);
+    })();
   </script>
 </body>
 </html>
