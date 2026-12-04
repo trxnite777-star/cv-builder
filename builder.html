@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="galactic-starmap">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>CV Builder</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -10,21 +10,332 @@
   <script src="/config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Merriweather:wght@700&family=Orbitron:wght@600;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    .font-serif-cv { font-family: 'Merriweather', Georgia, serif; }
+    :root {
+      --bg-app: #060919;
+      --bg-header: rgba(10, 15, 36, 0.84);
+      --bg-panel: rgba(12, 18, 42, 0.86);
+      --bg-card: rgba(22, 31, 66, 0.72);
+      --bg-input: rgba(8, 12, 28, 0.85);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-ui: rgba(99, 179, 237, 0.28);
+      --accent-ui: #38bdf8;
+      --accent-2: #a855f7;
+      --accent-text: #06101f;
+      --shadow-ui: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --radius-ui: 14px;
+      --border-width: 1px;
+      --font-display: 'Orbitron', 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
 
-    /* A4 Sheet Dimensions */
+    /* 1. GALACTIC STAR-MAP REVEAL */
+    html[data-theme="galactic-starmap"] {
+      --bg-app: #050816;
+      --bg-header: rgba(8, 13, 34, 0.84);
+      --bg-panel: rgba(10, 16, 40, 0.84);
+      --bg-card: rgba(20, 30, 68, 0.68);
+      --bg-input: rgba(6, 10, 26, 0.88);
+      --text-main: #eef6ff;
+      --text-muted: #94a9cc;
+      --border-ui: rgba(56, 189, 248, 0.34);
+      --accent-ui: #38bdf8;
+      --accent-2: #c084fc;
+      --accent-text: #041224;
+      --shadow-ui: 0 12px 35px rgba(14, 165, 233, 0.16);
+      --radius-ui: 16px;
+      --border-width: 1px;
+      --font-display: 'Orbitron', 'Inter', sans-serif;
+    }
+
+    /* 2. PIXEL COMIC */
+    html[data-theme="pixel-comic"] {
+      --bg-app: #fff3b0;
+      --bg-header: #ffffff;
+      --bg-panel: #fffdf5;
+      --bg-card: #fef08a;
+      --bg-input: #ffffff;
+      --text-main: #111111;
+      --text-muted: #374151;
+      --border-ui: #111111;
+      --accent-ui: #ff2e63;
+      --accent-2: #00d2ff;
+      --accent-text: #ffffff;
+      --shadow-ui: 4px 4px 0px #111111;
+      --radius-ui: 6px;
+      --border-width: 2.5px;
+      --font-display: 'Silkscreen', monospace;
+    }
+
+    /* 3. CYBER-VEDIC ASTRA */
+    html[data-theme="cyber-vedic"] {
+      --bg-app: #12091c;
+      --bg-header: rgba(24, 11, 38, 0.88);
+      --bg-panel: rgba(28, 13, 44, 0.86);
+      --bg-card: rgba(52, 24, 72, 0.65);
+      --bg-input: rgba(18, 8, 28, 0.9);
+      --text-main: #fef3c7;
+      --text-muted: #d6b889;
+      --border-ui: rgba(245, 158, 11, 0.45);
+      --accent-ui: #f59e0b;
+      --accent-2: #fb7185;
+      --accent-text: #1c0a00;
+      --shadow-ui: 0 10px 30px rgba(245, 158, 11, 0.18);
+      --radius-ui: 14px;
+      --border-width: 1px;
+      --font-display: 'Cinzel', Georgia, serif;
+    }
+
+    /* 4. BIOLUMINESCENT ABYSS */
+    html[data-theme="bio-abyss"] {
+      --bg-app: #021318;
+      --bg-header: rgba(3, 25, 32, 0.86);
+      --bg-panel: rgba(4, 30, 38, 0.84);
+      --bg-card: rgba(7, 52, 62, 0.65);
+      --bg-input: rgba(2, 20, 26, 0.9);
+      --text-main: #e6fffb;
+      --text-muted: #7dd3cf;
+      --border-ui: rgba(20, 241, 217, 0.34);
+      --accent-ui: #14f1d9;
+      --accent-2: #ff3cac;
+      --accent-text: #02181c;
+      --shadow-ui: 0 10px 32px rgba(20, 241, 217, 0.16);
+      --radius-ui: 18px;
+      --border-width: 1px;
+      --font-display: 'Orbitron', 'Inter', sans-serif;
+    }
+
+    /* 5. CHRONO-BLUEPRINT 2027 */
+    html[data-theme="chrono-blueprint"] {
+      --bg-app: #082046;
+      --bg-header: rgba(9, 36, 78, 0.92);
+      --bg-panel: rgba(10, 42, 92, 0.88);
+      --bg-card: rgba(15, 58, 122, 0.72);
+      --bg-input: rgba(6, 26, 58, 0.9);
+      --text-main: #e0f2fe;
+      --text-muted: #93c5fd;
+      --border-ui: rgba(125, 211, 252, 0.45);
+      --accent-ui: #7dd3fc;
+      --accent-2: #fde047;
+      --accent-text: #062044;
+      --shadow-ui: 0 0 0 1px rgba(125, 211, 252, 0.25);
+      --radius-ui: 4px;
+      --border-width: 1px;
+      --font-display: 'JetBrains Mono', monospace;
+    }
+
+    /* 6. Y3K LIQUID CHROME */
+    html[data-theme="y3k-chrome"] {
+      --bg-app: #11131a;
+      --bg-header: rgba(22, 25, 36, 0.86);
+      --bg-panel: rgba(24, 28, 40, 0.84);
+      --bg-card: rgba(44, 50, 70, 0.62);
+      --bg-input: rgba(15, 18, 27, 0.9);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border-ui: rgba(226, 232, 240, 0.32);
+      --accent-ui: #e2e8f0;
+      --accent-2: #818cf8;
+      --accent-text: #0f172a;
+      --shadow-ui: 0 12px 34px rgba(129, 140, 248, 0.2);
+      --radius-ui: 20px;
+      --border-width: 1px;
+      --font-display: 'Orbitron', 'Inter', sans-serif;
+    }
+
+    /* 7. SOLARIS PAPER-ORIGAMI */
+    html[data-theme="solaris-origami"] {
+      --bg-app: #f7efe2;
+      --bg-header: rgba(255, 251, 244, 0.92);
+      --bg-panel: rgba(255, 252, 247, 0.94);
+      --bg-card: #f3e5d0;
+      --bg-input: #ffffff;
+      --text-main: #291d14;
+      --text-muted: #6e5847;
+      --border-ui: #d9bfa0;
+      --accent-ui: #d95d39;
+      --accent-2: #eab308;
+      --accent-text: #ffffff;
+      --shadow-ui: 0 8px 24px rgba(120, 72, 32, 0.1);
+      --radius-ui: 12px;
+      --border-width: 1.5px;
+      --font-display: 'Merriweather', Georgia, serif;
+    }
+
+    /* 8. QUANTUM GLITCH MATRIX */
+    html[data-theme="quantum-matrix"] {
+      --bg-app: #030905;
+      --bg-header: rgba(5, 16, 9, 0.9);
+      --bg-panel: rgba(7, 20, 11, 0.88);
+      --bg-card: rgba(12, 36, 20, 0.72);
+      --bg-input: rgba(3, 10, 5, 0.95);
+      --text-main: #dcfce7;
+      --text-muted: #86efac;
+      --border-ui: rgba(34, 197, 94, 0.45);
+      --accent-ui: #22c55e;
+      --accent-2: #f43f5e;
+      --accent-text: #021206;
+      --shadow-ui: 0 0 22px rgba(34, 197, 94, 0.18);
+      --radius-ui: 4px;
+      --border-width: 1px;
+      --font-display: 'JetBrains Mono', monospace;
+    }
+
+    /* Global Themed Chrome */
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-app);
+      color: var(--text-main);
+      transition: background 0.35s ease, color 0.3s ease;
+    }
+    .font-serif-cv { font-family: 'Merriweather', Georgia, serif; }
+    .theme-display { font-family: var(--font-display); }
+
+    .ui-header {
+      background: var(--bg-header);
+      border-bottom: var(--border-width) solid var(--border-ui);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .ui-panel {
+      background: var(--bg-panel);
+      border-color: var(--border-ui);
+      color: var(--text-main);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .ui-card {
+      background: var(--bg-card) !important;
+      border: var(--border-width) solid var(--border-ui) !important;
+      border-radius: var(--radius-ui) !important;
+      box-shadow: var(--shadow-ui);
+      color: var(--text-main) !important;
+    }
+
+    .ui-input,
+    #editor-pane input[type="text"],
+    #editor-pane input[type="email"],
+    #editor-pane textarea,
+    #editor-pane select,
+    header select {
+      background: var(--bg-input) !important;
+      color: var(--text-main) !important;
+      border: var(--border-width) solid var(--border-ui) !important;
+      border-radius: calc(var(--radius-ui) * 0.7) !important;
+    }
+    #editor-pane input::placeholder,
+    #editor-pane textarea::placeholder {
+      color: var(--text-muted);
+      opacity: 0.78;
+    }
+    #editor-pane label,
+    #editor-pane h3 {
+      color: var(--text-main);
+    }
+    .ui-muted { color: var(--text-muted) !important; }
+
+    .ui-accent-btn {
+      background: linear-gradient(135deg, var(--accent-ui), var(--accent-2));
+      color: var(--accent-text);
+      border: var(--border-width) solid var(--border-ui);
+      border-radius: calc(var(--radius-ui) * 0.75);
+      box-shadow: var(--shadow-ui);
+    }
+    .ui-ghost-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: var(--border-width) solid var(--border-ui);
+      border-radius: calc(var(--radius-ui) * 0.75);
+    }
+    .ui-ghost-btn:hover {
+      filter: brightness(1.12);
+    }
+
+    /* Pixel Comic Halftone & Hard Shadow Boost */
+    html[data-theme="pixel-comic"] body {
+      background-image: radial-gradient(rgba(17, 17, 17, 0.14) 1.5px, transparent 1.5px);
+      background-size: 14px 14px;
+    }
+    html[data-theme="pixel-comic"] .ui-accent-btn,
+    html[data-theme="pixel-comic"] .ui-ghost-btn {
+      box-shadow: 3px 3px 0px #111111;
+    }
+    html[data-theme="pixel-comic"] .ui-accent-btn:active,
+    html[data-theme="pixel-comic"] .ui-ghost-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #111111;
+    }
+
+    /* Hypergraphics Folding-Down Reality Selector */
+    .reality-fold-wrap {
+      perspective: 1100px;
+    }
+    .reality-fold-panel {
+      transform-origin: top center;
+      transform: rotateX(-85deg) scaleY(0.86);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      background: var(--bg-header);
+      border: var(--border-width) solid var(--border-ui);
+      border-radius: var(--radius-ui);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .reality-fold-panel.open {
+      transform: rotateX(0deg) scaleY(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .reality-tile {
+      border: var(--border-width) solid var(--border-ui);
+      border-radius: calc(var(--radius-ui) * 0.75);
+      background: var(--bg-card);
+      color: var(--text-main);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .reality-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-ui);
+    }
+    .reality-tile.active-reality {
+      border-color: var(--accent-ui);
+      box-shadow: 0 0 0 2px var(--accent-ui);
+    }
+
+    /* Mobile iOS Anti-Zoom & Ergonomics */
+    @media (max-width: 640px) {
+      #editor-pane input[type="text"],
+      #editor-pane input[type="email"],
+      #editor-pane textarea,
+      #editor-pane select {
+        font-size: 16px !important;
+      }
+    }
+
+    /* Protect A4 Sheet from UI Theme Overrides */
     #cv-sheet {
       width: 210mm;
       min-height: 297mm;
-      background: #ffffff;
-      color: #111827;
+      background: #ffffff !important;
+      color: #111827 !important;
+      font-family: 'Inter', sans-serif !important;
       box-sizing: border-box;
       position: relative;
       display: flex;
       flex-direction: column;
+      z-index: 10;
+    }
+    #cv-sheet * {
+      font-family: inherit;
+    }
+    #cv-sheet .font-serif-cv {
+      font-family: 'Merriweather', Georgia, serif !important;
     }
 
     /* Exact Indian Passport Photo Box (35mm x 45mm) */
@@ -44,10 +355,13 @@
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
+        background-image: none !important;
+        color: #111827 !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
       .no-print,
+      #reality-canvas,
       body:not(.qr-paid-print) #cv-qr-footer {
         display: none !important;
       }
@@ -74,25 +388,55 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col relative overflow-x-hidden">
+
+  <!-- Animated Hypergraphics Reality Canvas (Hidden on Print) -->
+  <canvas id="reality-canvas" class="no-print fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
   <!-- Top Toolbar -->
-  <header class="no-print sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-3">
-        <a href="/" class="flex items-center gap-2 font-extrabold text-lg text-slate-900">
-          <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">QR</span>
-          <span class="brand-name">ScanCV</span>
+  <header class="no-print ui-header sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+
+      <!-- Left: Brand + Reality Folder + Desktop Layout Controls -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <a href="/" class="flex items-center gap-2 font-extrabold text-sm sm:text-base shrink-0">
+          <span class="w-7 h-7 rounded-lg ui-accent-btn flex items-center justify-center text-[11px] font-extrabold">QR</span>
+          <span class="brand-name theme-display truncate max-w-[110px] sm:max-w-none">ScanCV</span>
         </a>
-        <div class="hidden md:flex items-center gap-1.5 border-l border-slate-200 pl-3">
-          <label class="text-xs font-semibold text-slate-500">Layout:</label>
-          <select id="template-select" onchange="setTemplate(this.value)" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+
+        <!-- Hypergraphics Folding-Down Reality Selector -->
+        <div class="relative reality-fold-wrap">
+          <button id="reality-folder-btn" type="button" onclick="toggleRealityFolder(event)" class="ui-ghost-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold transition cursor-pointer">
+            <span id="reality-active-icon" class="text-sm leading-none">&#10024;</span>
+            <span id="reality-active-label" class="theme-display hidden xs:inline sm:inline truncate max-w-[115px]">Star-Map</span>
+            <span id="reality-chevron" class="text-[10px] transition-transform duration-300">&#9662;</span>
+          </button>
+
+          <!-- Folding Dropdown Panel -->
+          <div id="reality-folder-panel" class="reality-fold-panel fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-[58px] sm:top-[calc(100%+10px)] sm:w-[440px] max-h-[75vh] overflow-y-auto p-3.5 z-50">
+            <div class="flex items-center justify-between mb-2.5 pb-2 border-b" style="border-color: var(--border-ui);">
+              <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-widest ui-muted">2027 Reality Engine</div>
+                <div class="text-xs font-extrabold theme-display">Choose Your Interface Dimension</div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ui-ghost-btn">8 Realities</span>
+            </div>
+            <div id="reality-grid" class="grid grid-cols-2 gap-2"></div>
+            <p class="text-[10px] ui-muted mt-2.5 text-center">Transforms your workspace graphics live. Printed A4 PDF stays crisp &amp; recruiter-ready.</p>
+          </div>
+        </div>
+
+        <a href="/forum.html" target="_blank" rel="noopener noreferrer" class="hidden xl:inline-flex text-xs font-bold px-2.5 py-1.5 ui-ghost-btn transition">
+          Forum
+        </a>
+
+        <div class="hidden lg:flex items-center gap-1.5 pl-2 border-l" style="border-color: var(--border-ui);">
+          <select id="template-select" onchange="setTemplate(this.value)" class="text-xs font-semibold px-2.5 py-1.5 focus:outline-none">
             <option value="fresher">Indian Fresher (35&times;45mm Photo)</option>
             <option value="classic">ATS Classic Clean</option>
             <option value="modern">Modern Executive Header</option>
           </select>
-          <label class="text-xs font-semibold text-slate-500 ml-2">Accent:</label>
-          <select id="accent-select" onchange="setAccent(this.value)" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none">
+          <select id="accent-select" onchange="setAccent(this.value)" class="text-xs font-semibold px-2 py-1.5 focus:outline-none">
             <option value="#1e3a8a">Navy Blue</option>
             <option value="#0f172a">Charcoal</option>
             <option value="#0f766e">Deep Teal</option>
@@ -101,51 +445,71 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <span id="save-status" class="hidden sm:inline text-xs font-medium text-slate-500 mr-1"></span>
-        <button type="button" onclick="window.openBlogPaywallModal()" class="text-xs font-bold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-2 rounded-lg transition">
+      <!-- Right: Desktop Full Actions + Mobile Compact Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <span id="save-status" class="hidden xl:inline text-xs font-semibold ui-muted mr-1"></span>
+
+        <button type="button" onclick="window.openBlogPaywallModal()" class="hidden md:inline-flex text-xs font-bold ui-ghost-btn px-3 py-2 transition">
           Upgrade Blog + QR (<span class="local-blog-price">&#8377;4.99</span>/Yr)
         </button>
-        <button type="button" onclick="window.openEbookCheckout()" class="text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-2 rounded-lg transition">
+        <button type="button" onclick="window.openEbookCheckout()" class="hidden md:inline-flex text-xs font-bold ui-ghost-btn px-3 py-2 transition">
           E-Book (<span class="local-ebook-price">&#8377;59</span>)
         </button>
-        <button id="auth-btn" onclick="openAuthModal()" class="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg transition">
+        <button id="auth-btn" onclick="openAuthModal()" class="hidden md:inline-flex text-xs font-semibold ui-ghost-btn px-3 py-2 transition">
           Login / Sign Up
         </button>
-        <button id="save-btn" onclick="handleSaveClick()" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg shadow-xs transition">
+        <button id="save-btn" onclick="handleSaveClick()" class="hidden sm:inline-flex text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg transition">
           Save Draft
         </button>
-        <button onclick="handlePrintClick()" class="text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg shadow-xs transition">
+        <button onclick="handlePrintClick()" class="ui-accent-btn text-xs font-extrabold px-3 sm:px-3.5 py-2 transition">
           Export PDF
+        </button>
+
+        <!-- Mobile Quick Menu Button -->
+        <button id="mob-menu-btn" type="button" onclick="toggleMobileMenu()" aria-label="Menu" class="md:hidden ui-ghost-btn w-9 h-9 flex items-center justify-center text-base font-extrabold">
+          &#9776;
         </button>
       </div>
     </div>
 
-    <!-- Mobile Controls Bar -->
-    <div class="lg:hidden flex border-t border-slate-200 bg-slate-50">
-      <button id="mob-tab-edit" onclick="switchMobilePane('edit')" class="flex-1 py-2.5 text-xs font-bold text-indigo-600 border-b-2 border-indigo-600 bg-white">
+    <!-- Mobile Quick Drawer -->
+    <div id="mob-menu-drawer" class="hidden md:hidden px-3 pb-3 pt-2 border-t space-y-2" style="border-color: var(--border-ui);">
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="handleSaveClick(); toggleMobileMenu(false);" class="py-2.5 text-xs font-bold rounded-lg bg-emerald-600 text-white">Save Draft</button>
+        <button id="auth-btn-mob" type="button" onclick="openAuthModal(); toggleMobileMenu(false);" class="py-2.5 text-xs font-bold ui-ghost-btn">Login / Sign Up</button>
+        <button type="button" onclick="window.openBlogPaywallModal(); toggleMobileMenu(false);" class="py-2.5 text-xs font-bold ui-ghost-btn">Blog + QR (<span class="local-blog-price">&#8377;4.99</span>/Yr)</button>
+        <button type="button" onclick="window.openEbookCheckout(); toggleMobileMenu(false);" class="py-2.5 text-xs font-bold ui-ghost-btn">E-Book (<span class="local-ebook-price">&#8377;59</span>)</button>
+      </div>
+      <a href="/forum.html" target="_blank" rel="noopener noreferrer" class="block w-full py-2 text-center text-xs font-bold ui-ghost-btn">
+        Open Community Forum &nearr;
+      </a>
+    </div>
+
+    <!-- Mobile Edit / Preview Switcher -->
+    <div class="lg:hidden flex border-t" style="border-color: var(--border-ui);">
+      <button id="mob-tab-edit" onclick="switchMobilePane('edit')" class="flex-1 py-2.5 text-xs font-extrabold border-b-2" style="border-color: var(--accent-ui); color: var(--accent-ui);">
         1. Edit Details
       </button>
-      <button id="mob-tab-preview" onclick="switchMobilePane('preview')" class="flex-1 py-2.5 text-xs font-bold text-slate-500 border-b-2 border-transparent">
+      <button id="mob-tab-preview" onclick="switchMobilePane('preview')" class="flex-1 py-2.5 text-xs font-bold border-b-2 border-transparent ui-muted">
         2. Live A4 CV Preview
       </button>
     </div>
   </header>
 
   <!-- Workspace -->
-  <div class="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto">
+  <div class="relative z-10 flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto">
 
     <!-- LEFT: Editor Panel -->
-    <aside id="editor-pane" class="no-print w-full lg:w-[460px] xl:w-[500px] bg-white border-r border-slate-200 lg:h-[calc(100vh-57px)] lg:overflow-y-auto shrink-0">
+    <aside id="editor-pane" class="no-print ui-panel w-full lg:w-[460px] xl:w-[500px] border-r lg:h-[calc(100vh-58px)] lg:overflow-y-auto shrink-0">
 
       <!-- Mobile Layout Switcher -->
-      <div class="md:hidden p-3 bg-slate-50 border-b border-slate-200 flex gap-2">
-        <select onchange="setTemplate(this.value)" id="template-select-mob" class="flex-1 text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2 py-2">
+      <div class="lg:hidden p-3 border-b flex gap-2" style="border-color: var(--border-ui);">
+        <select onchange="setTemplate(this.value)" id="template-select-mob" class="flex-1 text-xs font-semibold px-2.5 py-2">
           <option value="fresher">Indian Fresher (Photo Box)</option>
           <option value="classic">ATS Classic Clean</option>
           <option value="modern">Modern Executive</option>
         </select>
-        <select onchange="setAccent(this.value)" id="accent-select-mob" class="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2 py-2">
+        <select onchange="setAccent(this.value)" id="accent-select-mob" class="text-xs font-semibold px-2.5 py-2">
           <option value="#1e3a8a">Navy</option>
           <option value="#0f172a">Charcoal</option>
           <option value="#0f766e">Teal</option>
@@ -154,64 +518,64 @@
       </div>
 
       <!-- Editor Tabs -->
-      <div class="sticky top-0 z-10 flex bg-white border-b border-slate-200">
-        <button id="tab-cv-btn" onclick="switchEditorTab('cv')" class="flex-1 py-3 text-xs font-bold text-indigo-600 border-b-2 border-indigo-600">
+      <div class="sticky top-0 z-10 flex ui-header">
+        <button id="tab-cv-btn" onclick="switchEditorTab('cv')" class="flex-1 py-3 text-xs font-extrabold border-b-2" style="border-color: var(--accent-ui); color: var(--accent-ui);">
           Tab 1: CV Details
         </button>
-        <button id="tab-qr-btn" onclick="switchEditorTab('qr')" class="flex-1 py-3 text-xs font-bold text-slate-500 border-b-2 border-transparent hover:text-slate-800">
-          Tab 2: Digital Blog &amp; QR (#Renewable)
+        <button id="tab-qr-btn" onclick="switchEditorTab('qr')" class="flex-1 py-3 text-xs font-bold border-b-2 border-transparent ui-muted">
+          Tab 2: Digital Blog &amp; QR
         </button>
       </div>
 
       <!-- TAB 1: CV DETAILS -->
       <div id="tab-cv" class="p-4 sm:p-5 space-y-6">
 
-        <div class="flex items-center justify-between bg-indigo-50 border border-indigo-100 rounded-xl px-3.5 py-2.5">
-          <span class="text-xs text-indigo-900 font-medium">Sample fresher data loaded so you can see how it looks.</span>
-          <button onclick="clearForm()" class="text-xs font-bold text-indigo-700 hover:underline shrink-0 ml-2">Clear All</button>
+        <div class="ui-card flex items-center justify-between px-3.5 py-2.5">
+          <span class="text-xs font-medium">Sample fresher data loaded so you can see how it looks.</span>
+          <button onclick="clearForm()" class="text-xs font-extrabold underline shrink-0 ml-2" style="color: var(--accent-ui);">Clear All</button>
         </div>
 
         <!-- Basic Info -->
         <div class="space-y-3">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">1. Contact Details</h3>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">1. Contact Details</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
-              <input id="in-fullName" oninput="syncFromInputs()" type="text" placeholder="e.g. Rohit Sharma" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              <label class="block text-xs font-semibold mb-1">Full Name</label>
+              <input id="in-fullName" oninput="syncFromInputs()" type="text" placeholder="e.g. Rohit Sharma" class="w-full text-sm px-3 py-2 focus:outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Target Job Role</label>
-              <input id="in-targetRole" oninput="syncFromInputs()" type="text" placeholder="e.g. Junior Sales Executive" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              <label class="block text-xs font-semibold mb-1">Target Job Role</label>
+              <input id="in-targetRole" oninput="syncFromInputs()" type="text" placeholder="e.g. Junior Sales Executive" class="w-full text-sm px-3 py-2 focus:outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
-              <input id="in-phone" oninput="syncFromInputs()" type="text" placeholder="+91 98765 43210" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              <label class="block text-xs font-semibold mb-1">Phone Number</label>
+              <input id="in-phone" oninput="syncFromInputs()" type="text" placeholder="+91 98765 43210" class="w-full text-sm px-3 py-2 focus:outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-              <input id="in-email" oninput="syncFromInputs()" type="email" placeholder="rohit.sharma@gmail.com" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              <label class="block text-xs font-semibold mb-1">Email Address</label>
+              <input id="in-email" oninput="syncFromInputs()" type="email" placeholder="rohit.sharma@gmail.com" class="w-full text-sm px-3 py-2 focus:outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">City &amp; State</label>
-              <input id="in-location" oninput="syncFromInputs()" type="text" placeholder="Kolkata, West Bengal" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              <label class="block text-xs font-semibold mb-1">City &amp; State</label>
+              <input id="in-location" oninput="syncFromInputs()" type="text" placeholder="Kolkata, West Bengal" class="w-full text-sm px-3 py-2 focus:outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">LinkedIn / Portfolio (Optional)</label>
-              <input id="in-link" oninput="syncFromInputs()" type="text" placeholder="linkedin.com/in/rohit" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              <label class="block text-xs font-semibold mb-1">LinkedIn / Portfolio (Optional)</label>
+              <input id="in-link" oninput="syncFromInputs()" type="text" placeholder="linkedin.com/in/rohit" class="w-full text-sm px-3 py-2 focus:outline-none" />
             </div>
           </div>
 
           <!-- Passport Photo Box Options -->
-          <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-            <label class="block text-xs font-bold text-slate-700">Passport Photo Box (35mm &times; 45mm)</label>
+          <div class="ui-card p-3 space-y-2">
+            <label class="block text-xs font-bold">Passport Photo Box (35mm &times; 45mm)</label>
             <div class="flex flex-wrap gap-2">
-              <select id="in-photoMode" onchange="syncFromInputs()" class="flex-1 text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">
+              <select id="in-photoMode" onchange="syncFromInputs()" class="flex-1 text-xs font-semibold px-2.5 py-2">
                 <option value="placeholder">Attach Physical Photo Later (Guide Box)</option>
                 <option value="empty">Attach Later (Clean Empty Frame)</option>
                 <option value="upload">Upload Digital Photo Now</option>
                 <option value="hide">Hide Photo Box (Strict ATS)</option>
               </select>
-              <label id="photo-upload-wrap" class="hidden cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+              <label id="photo-upload-wrap" class="hidden cursor-pointer ui-accent-btn text-xs font-bold px-3 py-2">
                 Choose Image
                 <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
               </label>
@@ -222,32 +586,32 @@
         <!-- Professional Summary + AI Polish -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">2. Professional Summary</h3>
-            <button type="button" onclick="polishField('summary', 'in-summary', this)" class="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg transition">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">2. Professional Summary</h3>
+            <button type="button" onclick="polishField('summary', 'in-summary', this)" class="text-xs font-bold ui-ghost-btn px-2.5 py-1 transition">
               &#10024; Polish with AI
             </button>
           </div>
-          <textarea id="in-summary" oninput="syncFromInputs()" rows="3" placeholder="Write 2-3 casual lines about yourself, then click Polish with AI..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+          <textarea id="in-summary" oninput="syncFromInputs()" rows="3" placeholder="Write 2-3 casual lines about yourself, then click Polish with AI..." class="w-full text-sm px-3 py-2 focus:outline-none"></textarea>
         </div>
 
         <!-- Skills & Languages -->
         <div class="space-y-3">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">3. Skills &amp; Languages</h3>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">3. Skills &amp; Languages</h3>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Core Skills (separate with commas)</label>
-            <textarea id="in-skills" oninput="syncFromInputs()" rows="2" placeholder="MS Excel, Tally Prime, Customer Support, Communication, Canva" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+            <label class="block text-xs font-semibold mb-1">Core Skills (separate with commas)</label>
+            <textarea id="in-skills" oninput="syncFromInputs()" rows="2" placeholder="MS Excel, Tally Prime, Customer Support, Communication, Canva" class="w-full text-sm px-3 py-2 focus:outline-none"></textarea>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Languages Known</label>
-            <input id="in-languages" oninput="syncFromInputs()" type="text" placeholder="English (Fluent), Hindi (Fluent), Bengali (Native)" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <label class="block text-xs font-semibold mb-1">Languages Known</label>
+            <input id="in-languages" oninput="syncFromInputs()" type="text" placeholder="English (Fluent), Hindi (Fluent), Bengali (Native)" class="w-full text-sm px-3 py-2 focus:outline-none" />
           </div>
         </div>
 
         <!-- Education Dynamic List -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">4. Education</h3>
-            <button type="button" onclick="addEdu()" class="text-xs font-bold text-indigo-600 hover:underline">+ Add Education</button>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">4. Education</h3>
+            <button type="button" onclick="addEdu()" class="text-xs font-extrabold underline" style="color: var(--accent-ui);">+ Add Education</button>
           </div>
           <div id="edu-list" class="space-y-3"></div>
         </div>
@@ -255,8 +619,8 @@
         <!-- Projects Dynamic List -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">5. Projects / Practical Work</h3>
-            <button type="button" onclick="addProject()" class="text-xs font-bold text-indigo-600 hover:underline">+ Add Project</button>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">5. Projects / Practical Work</h3>
+            <button type="button" onclick="addProject()" class="text-xs font-extrabold underline" style="color: var(--accent-ui);">+ Add Project</button>
           </div>
           <div id="proj-list" class="space-y-3"></div>
         </div>
@@ -264,120 +628,120 @@
         <!-- Internships / Experience Dynamic List -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">6. Internships / Work Experience (Optional)</h3>
-            <button type="button" onclick="addExp()" class="text-xs font-bold text-indigo-600 hover:underline">+ Add Role</button>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">6. Internships / Work Experience</h3>
+            <button type="button" onclick="addExp()" class="text-xs font-extrabold underline" style="color: var(--accent-ui);">+ Add Role</button>
           </div>
           <div id="exp-list" class="space-y-3"></div>
         </div>
 
         <!-- Certifications -->
         <div class="space-y-2">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">7. Certifications &amp; Achievements (One per line)</h3>
-          <textarea id="in-certs" oninput="syncFromInputs()" rows="3" placeholder="Google Digital Marketing Certificate — Coursera (2025)" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">7. Certifications &amp; Achievements</h3>
+          <textarea id="in-certs" oninput="syncFromInputs()" rows="3" placeholder="Google Digital Marketing Certificate — Coursera (2025)" class="w-full text-sm px-3 py-2 focus:outline-none"></textarea>
         </div>
 
         <!-- Indian Declaration Toggle -->
-        <label class="flex items-center gap-2.5 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer">
-          <input id="in-declaration" type="checkbox" onchange="syncFromInputs()" class="w-4 h-4 accent-indigo-600" />
-          <span class="text-xs font-semibold text-slate-700">Include Indian Formal Declaration &amp; Signature line at bottom</span>
+        <label class="ui-card flex items-center gap-2.5 p-3 cursor-pointer">
+          <input id="in-declaration" type="checkbox" onchange="syncFromInputs()" class="w-4 h-4 accent-indigo-500" />
+          <span class="text-xs font-semibold">Include Indian Formal Declaration &amp; Signature line at bottom</span>
         </label>
 
-        <button onclick="switchEditorTab('qr')" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+        <button onclick="switchEditorTab('qr')" class="w-full py-3 ui-accent-btn text-xs font-extrabold transition">
           Next: Digital Blog + QR (<span class="local-blog-price">&#8377;4.99</span> / 1 Yr) &rarr;
         </button>
       </div>
 
       <!-- TAB 2: SMART QR STORY PAGE -->
       <div id="tab-qr" class="hidden p-4 sm:p-5 space-y-5">
-        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold text-indigo-950">1-Year Digital Blog + QR (#Renewable)</h3>
+        <div class="ui-card p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-sm font-extrabold theme-display">1-Year Digital Blog + QR</h3>
             <span id="sub-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300"><span class="local-blog-price">&#8377;4.99</span>/Yr Required</span>
           </div>
-          <p class="text-xs text-indigo-800 leading-relaxed">
+          <p class="text-xs ui-muted leading-relaxed">
             Build your personal digital blog identity with your story, proof links, and certificates. Live scanner &amp; blog updates stay frozen until upgraded—and the scanner footer is hidden on exported PDFs until active.
           </p>
           <div class="flex items-center justify-between pt-1">
-            <span id="sub-expiry-label" class="text-[11px] font-semibold text-indigo-900">1-Year Pass: <span class="local-blog-price">&#8377;4.99</span> (#renewable)</span>
-            <button type="button" onclick="window.openBlogPaywallModal()" class="text-xs font-extrabold text-indigo-700 underline">Upgrade / Renew</button>
+            <span id="sub-expiry-label" class="text-[11px] font-semibold">1-Year Pass: <span class="local-blog-price">&#8377;4.99</span> (#renewable)</span>
+            <button type="button" onclick="window.openBlogPaywallModal()" class="text-xs font-extrabold underline" style="color: var(--accent-ui);">Upgrade / Renew</button>
           </div>
         </div>
 
         <!-- QR Toggle -->
-        <label class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer">
-          <span class="text-xs font-bold text-slate-800">Show Scannable QR Code in Preview</span>
-          <input id="in-showQr" type="checkbox" checked onchange="syncFromInputs()" class="w-4 h-4 accent-indigo-600" />
+        <label class="ui-card flex items-center justify-between p-3 cursor-pointer">
+          <span class="text-xs font-bold">Show Scannable QR Code in Preview</span>
+          <input id="in-showQr" type="checkbox" checked onchange="syncFromInputs()" class="w-4 h-4 accent-indigo-500" />
         </label>
 
         <!-- Username Slug -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Choose Your Custom QR Blog Link</label>
-          <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500">
-            <span class="bg-slate-100 text-slate-500 text-xs px-2.5 py-2.5 border-r border-slate-200 font-medium">/u?id=</span>
-            <input id="in-username" oninput="sanitizeUsernameInput()" type="text" placeholder="rohit-sharma" class="flex-1 text-sm px-3 py-2 focus:outline-none" />
+          <label class="block text-xs font-bold mb-1">Choose Your Custom QR Blog Link</label>
+          <div class="flex items-center overflow-hidden rounded-lg border" style="border-color: var(--border-ui); background: var(--bg-input);">
+            <span class="text-xs px-2.5 py-2.5 border-r font-medium ui-muted" style="border-color: var(--border-ui);">/u?id=</span>
+            <input id="in-username" oninput="sanitizeUsernameInput()" type="text" placeholder="rohit-sharma" class="flex-1 text-sm px-3 py-2 focus:outline-none !border-0 !rounded-none" />
           </div>
-          <p id="live-qr-link-hint" class="text-[11px] text-slate-500 mt-1.5"></p>
+          <p id="live-qr-link-hint" class="text-[11px] ui-muted mt-1.5"></p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Number (for 1-Tap HR Chat)</label>
-            <input id="in-whatsapp" oninput="syncFromInputs()" type="text" placeholder="9876543210" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <label class="block text-xs font-semibold mb-1">WhatsApp Number (for 1-Tap HR Chat)</label>
+            <input id="in-whatsapp" oninput="syncFromInputs()" type="text" placeholder="9876543210" class="w-full text-sm px-3 py-2 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Availability / Notice Period</label>
-            <input id="in-availability" oninput="syncFromInputs()" type="text" placeholder="Immediate Joiner" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <label class="block text-xs font-semibold mb-1">Availability / Notice Period</label>
+            <input id="in-availability" oninput="syncFromInputs()" type="text" placeholder="Immediate Joiner" class="w-full text-sm px-3 py-2 focus:outline-none" />
           </div>
         </div>
 
         <!-- Story + AI -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-slate-700">Short Digital Blog Intro (Story &amp; Journey)</label>
-            <button type="button" onclick="polishField('story', 'in-story', this)" class="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg">
+            <label class="text-xs font-bold">Short Digital Blog Intro (Story &amp; Journey)</label>
+            <button type="button" onclick="polishField('story', 'in-story', this)" class="text-xs font-bold ui-ghost-btn px-2.5 py-1">
               &#10024; Polish with AI
             </button>
           </div>
-          <textarea id="in-story" oninput="syncFromInputs()" rows="4" placeholder="Share your short digital blog introduction—who you are, what sparked your interest, and how you work..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+          <textarea id="in-story" oninput="syncFromInputs()" rows="4" placeholder="Share your short digital blog introduction—who you are, what sparked your interest, and how you work..." class="w-full text-sm px-3 py-2 focus:outline-none"></textarea>
         </div>
 
         <!-- Why Hire Me + AI -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-slate-700">Why Companies Should Hire Me</label>
-            <button type="button" onclick="polishField('why_hire_me', 'in-whyHireMe', this)" class="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg">
+            <label class="text-xs font-bold">Why Companies Should Hire Me</label>
+            <button type="button" onclick="polishField('why_hire_me', 'in-whyHireMe', this)" class="text-xs font-bold ui-ghost-btn px-2.5 py-1">
               &#10024; Polish with AI
             </button>
           </div>
-          <textarea id="in-whyHireMe" oninput="syncFromInputs()" rows="3" placeholder="What attitude, reliability, or fast learning makes you worth hiring even as a fresher?" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+          <textarea id="in-whyHireMe" oninput="syncFromInputs()" rows="3" placeholder="What attitude, reliability, or fast learning makes you worth hiring even as a fresher?" class="w-full text-sm px-3 py-2 focus:outline-none"></textarea>
         </div>
 
         <!-- Expectations -->
         <div class="space-y-1.5">
-          <label class="block text-xs font-bold text-slate-700">Role Expectations &amp; Career Goals</label>
-          <textarea id="in-expectations" oninput="syncFromInputs()" rows="2" placeholder="e.g. Looking for a full-time entry-level role in Kolkata or Remote where I can learn fast and contribute to team targets." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+          <label class="block text-xs font-bold">Role Expectations &amp; Career Goals</label>
+          <textarea id="in-expectations" oninput="syncFromInputs()" rows="2" placeholder="e.g. Looking for a full-time entry-level role in Kolkata or Remote where I can learn fast and contribute to team targets." class="w-full text-sm px-3 py-2 focus:outline-none"></textarea>
         </div>
 
         <!-- Certificates & Credibility Showcase -->
         <div class="space-y-3 pt-1">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Certificates &amp; Credibility Proofs</h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">Add certificates, credential links, or compact images to build trust on your blog.</p>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">Certificates &amp; Proofs</h3>
+              <p class="text-[11px] ui-muted mt-0.5">Add certificates, credential links, or compact images to build trust on your blog.</p>
             </div>
-            <button type="button" onclick="addCertificate()" class="text-xs font-bold text-indigo-600 hover:underline shrink-0">+ Add Certificate</button>
+            <button type="button" onclick="addCertificate()" class="text-xs font-extrabold underline shrink-0" style="color: var(--accent-ui);">+ Add Certificate</button>
           </div>
           <div id="cert-list" class="space-y-3"></div>
         </div>
 
         <div class="flex flex-col gap-2 pt-2">
-          <button onclick="handleSaveClick()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+          <button onclick="handleSaveClick()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
             Save Blog &amp; QR Draft
           </button>
-          <button type="button" onclick="window.openBlogPaywallModal()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+          <button type="button" onclick="window.openBlogPaywallModal()" class="w-full py-2.5 ui-accent-btn text-xs font-extrabold transition">
             Upgrade to Publish Live Blog &amp; Scanner (<span class="local-blog-price">&#8377;4.99</span>/Yr) &rarr;
           </button>
-          <a id="open-live-qr-btn" href="#" target="_blank" class="hidden w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold text-center transition">
+          <a id="open-live-qr-btn" href="#" target="_blank" class="hidden w-full py-2.5 ui-ghost-btn text-xs font-bold text-center transition">
             Open My Live QR Blog Page &nearr;
           </a>
         </div>
@@ -385,7 +749,7 @@
     </aside>
 
     <!-- RIGHT: Live A4 Preview Pane -->
-    <section id="preview-pane" class="hidden lg:flex flex-1 bg-slate-200/80 p-4 sm:p-8 justify-center items-start overflow-auto lg:h-[calc(100vh-57px)]">
+    <section id="preview-pane" class="hidden lg:flex flex-1 p-3 sm:p-8 justify-center items-start overflow-auto lg:h-[calc(100vh-58px)]">
       <div id="preview-scale-wrap" class="origin-top transition-transform">
         <div id="cv-sheet" class="shadow-2xl border border-slate-300"></div>
       </div>
@@ -393,8 +757,8 @@
   </div>
 
   <!-- Digital Blog + QR Scanner Paywall Modal (1 Year · #Renewable) -->
-  <div id="blog-paywall-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative">
+  <div id="blog-paywall-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-900 rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative">
       <button type="button" onclick="window.closeModal('blog-paywall-modal')" aria-label="Close" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xl font-bold">&times;</button>
       <div class="bg-indigo-950 text-white p-5">
         <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-400/20 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 rounded-full">1 Year Subscription &bull; #Renewable</span>
@@ -418,8 +782,8 @@
   </div>
 
   <!-- Auth Modal -->
-  <div id="auth-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 relative">
+  <div id="auth-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-900 rounded-2xl shadow-2xl max-w-sm w-full p-6 relative">
       <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
       <div class="flex gap-2 mb-5 bg-slate-100 p-1 rounded-xl">
         <button id="mode-signup-btn" onclick="setAuthMode('signup')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-indigo-600 shadow-sm">Create Free Account</button>
@@ -431,11 +795,11 @@
       <form onsubmit="submitAuth(event)" class="mt-4 space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
-          <input id="auth-email" type="email" required placeholder="you@gmail.com" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          <input id="auth-email" type="email" required placeholder="you@gmail.com" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Password (min 6 characters)</label>
-          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
         </div>
         <p id="auth-error" class="hidden text-xs text-red-600 font-medium bg-red-50 p-2.5 rounded-lg border border-red-200"></p>
         <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
@@ -446,8 +810,8 @@
   </div>
 
   <!-- Single-Price E-Book Checkout Modal -->
-  <div id="ebook-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative my-auto">
+  <div id="ebook-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white text-slate-900 rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative my-auto">
       <button type="button" onclick="window.closeModal('ebook-modal')" aria-label="Close" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xl font-bold shadow-sm">&times;</button>
 
       <div id="ebook-postprint-banner" class="hidden bg-emerald-600 text-white px-5 py-2.5 text-xs font-bold">
@@ -480,9 +844,372 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="no-print hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl max-w-xs"></div>
+  <div id="toast" class="no-print hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white border border-slate-700 text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl max-w-xs"></div>
 
   <script>
+    /* ============================================================
+       HYPERGRAPHICS 8-REALITY ENGINE (2027 EDITION)
+    ============================================================ */
+    const REALITIES = [
+      {
+        id: "galactic-starmap",
+        name: "Star-Map Reveal",
+        short: "Star-Map",
+        vibe: "Living constellation cosmos",
+        icon: "🌌",
+        swatch: "linear-gradient(135deg, #050816 0%, #38bdf8 55%, #c084fc 100%)"
+      },
+      {
+        id: "pixel-comic",
+        name: "Pixel Comic",
+        short: "Comic",
+        vibe: "Halftone ink & arcade pop",
+        icon: "💥",
+        swatch: "linear-gradient(135deg, #fff3b0 0%, #ff2e63 55%, #00d2ff 100%)"
+      },
+      {
+        id: "cyber-vedic",
+        name: "Cyber-Vedic Astra",
+        short: "Astra",
+        vibe: "Sacred geometry & gold aura",
+        icon: "🔱",
+        swatch: "linear-gradient(135deg, #12091c 0%, #f59e0b 60%, #fb7185 100%)"
+      },
+      {
+        id: "bio-abyss",
+        name: "Bioluminescent Abyss",
+        short: "Abyss",
+        vibe: "Glowing deep-ocean spores",
+        icon: "🪼",
+        swatch: "linear-gradient(135deg, #021318 0%, #14f1d9 55%, #ff3cac 100%)"
+      },
+      {
+        id: "chrono-blueprint",
+        name: "Chrono-Blueprint 2027",
+        short: "Blueprint",
+        vibe: "Holographic CAD laser grid",
+        icon: "📐",
+        swatch: "linear-gradient(135deg, #082046 0%, #38bdf8 65%, #fde047 100%)"
+      },
+      {
+        id: "y3k-chrome",
+        name: "Y3K Liquid Chrome",
+        short: "Y3K Chrome",
+        vibe: "Iridescent prism silver",
+        icon: "🪩",
+        swatch: "linear-gradient(135deg, #11131a 0%, #e2e8f0 50%, #818cf8 100%)"
+      },
+      {
+        id: "solaris-origami",
+        name: "Solaris Origami",
+        short: "Origami",
+        vibe: "Warm folded paper & sun",
+        icon: "🦢",
+        swatch: "linear-gradient(135deg, #f7efe2 0%, #d95d39 60%, #eab308 100%)"
+      },
+      {
+        id: "quantum-matrix",
+        name: "Quantum Matrix",
+        short: "Quantum",
+        vibe: "Cascading cyber terminal",
+        icon: "⚡",
+        swatch: "linear-gradient(135deg, #030905 0%, #22c55e 60%, #f43f5e 100%)"
+      }
+    ];
+
+    let activeReality = (function () {
+      try {
+        const saved = localStorage.getItem("scancv_ui_theme");
+        if (REALITIES.some(r => r.id === saved)) return saved;
+      } catch (e) {}
+      return "galactic-starmap";
+    })();
+
+    let pointer = { x: -999, y: -999 };
+    window.addEventListener("mousemove", e => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+    window.addEventListener("touchmove", e => {
+      if (e.touches && e.touches[0]) {
+        pointer.x = e.touches[0].clientX;
+        pointer.y = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    function renderRealityGrid() {
+      const grid = document.getElementById("reality-grid");
+      if (!grid) return;
+      grid.innerHTML = REALITIES.map(r => `
+        <button type="button" onclick="selectReality('${r.id}')" class="reality-tile ${r.id === activeReality ? "active-reality" : ""} p-2.5 text-left flex items-start gap-2.5 cursor-pointer">
+          <span class="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center text-sm shadow-sm border border-white/20" style="background:${r.swatch};">${r.icon}</span>
+          <span class="min-w-0">
+            <span class="block text-[11px] font-extrabold leading-tight truncate">${r.name}</span>
+            <span class="block text-[10px] ui-muted leading-snug mt-0.5">${r.vibe}</span>
+          </span>
+        </button>
+      `).join("");
+    }
+
+    function applyReality(id, announce) {
+      const found = REALITIES.find(r => r.id === id) || REALITIES[0];
+      activeReality = found.id;
+      document.documentElement.setAttribute("data-theme", activeReality);
+      try { localStorage.setItem("scancv_ui_theme", activeReality); } catch (e) {}
+      const iconEl = document.getElementById("reality-active-icon");
+      const labelEl = document.getElementById("reality-active-label");
+      if (iconEl) iconEl.textContent = found.icon;
+      if (labelEl) labelEl.textContent = found.short;
+      renderRealityGrid();
+      initRealityScene();
+      if (announce) showToast("Reality shifted: " + found.name);
+    }
+
+    function selectReality(id) {
+      applyReality(id, true);
+      toggleRealityFolder(null, false);
+    }
+
+    function toggleRealityFolder(e, forceState) {
+      if (e) e.stopPropagation();
+      const panel = document.getElementById("reality-folder-panel");
+      const chev = document.getElementById("reality-chevron");
+      if (!panel) return;
+      const shouldOpen = typeof forceState === "boolean" ? forceState : !panel.classList.contains("open");
+      panel.classList.toggle("open", shouldOpen);
+      if (chev) chev.style.transform = shouldOpen ? "rotate(180deg)" : "rotate(0deg)";
+    }
+
+    document.addEventListener("click", function (e) {
+      const panel = document.getElementById("reality-folder-panel");
+      const btn = document.getElementById("reality-folder-btn");
+      if (panel && panel.classList.contains("open") && !panel.contains(e.target) && !btn.contains(e.target)) {
+        toggleRealityFolder(null, false);
+      }
+    });
+
+    function toggleMobileMenu(forceState) {
+      const drawer = document.getElementById("mob-menu-drawer");
+      if (!drawer) return;
+      const open = typeof forceState === "boolean" ? forceState : drawer.classList.contains("hidden");
+      drawer.classList.toggle("hidden", !open);
+    }
+
+    /* Live Canvas Renderer for all 8 Realities */
+    const rCanvas = document.getElementById("reality-canvas");
+    const rCtx = rCanvas ? rCanvas.getContext("2d") : null;
+    let rW = 0, rH = 0, rTick = 0, rNodes = [], rDrops = [];
+
+    function resizeRealityCanvas() {
+      if (!rCanvas) return;
+      rW = rCanvas.width = window.innerWidth;
+      rH = rCanvas.height = window.innerHeight;
+      initRealityScene();
+    }
+    window.addEventListener("resize", resizeRealityCanvas);
+
+    function initRealityScene() {
+      const count = rW < 640 ? 34 : 72;
+      rNodes = [];
+      for (let i = 0; i < count; i++) {
+        rNodes.push({
+          x: Math.random() * (rW || 1200),
+          y: Math.random() * (rH || 800),
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: 1.2 + Math.random() * 2.6,
+          phase: Math.random() * Math.PI * 2,
+          colorIdx: i % 3
+        });
+      }
+      const cols = Math.max(12, Math.floor((rW || 1200) / 28));
+      rDrops = Array.from({ length: cols }, () => Math.random() * (rH || 800));
+    }
+
+    function drawRealityFrame() {
+      if (!rCtx) return;
+      rTick += 0.016;
+      rCtx.clearRect(0, 0, rW, rH);
+
+      if (activeReality === "galactic-starmap") {
+        // Deep Nebula Glow + Interactive Star Map Constellations
+        const g1 = rCtx.createRadialGradient(rW * 0.25, rH * 0.2, 20, rW * 0.25, rH * 0.2, rW * 0.55);
+        g1.addColorStop(0, "rgba(56, 189, 248, 0.14)");
+        g1.addColorStop(1, "rgba(5, 8, 22, 0)");
+        rCtx.fillStyle = g1;
+        rCtx.fillRect(0, 0, rW, rH);
+
+        const g2 = rCtx.createRadialGradient(rW * 0.8, rH * 0.75, 20, rW * 0.8, rH * 0.75, rW * 0.5);
+        g2.addColorStop(0, "rgba(192, 132, 252, 0.14)");
+        g2.addColorStop(1, "rgba(5, 8, 22, 0)");
+        rCtx.fillStyle = g2;
+        rCtx.fillRect(0, 0, rW, rH);
+
+        for (let i = 0; i < rNodes.length; i++) {
+          const n = rNodes[i];
+          n.x = (n.x + n.vx + rW) % rW;
+          n.y = (n.y + n.vy + rH) % rH;
+          const twinkle = 0.45 + 0.55 * Math.sin(rTick * 2.4 + n.phase);
+          rCtx.beginPath();
+          rCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          rCtx.fillStyle = `rgba(224, 242, 254, ${twinkle})`;
+          rCtx.fill();
+
+          for (let j = i + 1; j < rNodes.length; j++) {
+            const m = rNodes[j];
+            const dx = n.x - m.x, dy = n.y - m.y;
+            const d = Math.hypot(dx, dy);
+            if (d < 135) {
+              rCtx.strokeStyle = `rgba(56, 189, 248, ${(1 - d / 135) * 0.26})`;
+              rCtx.lineWidth = 0.8;
+              rCtx.beginPath();
+              rCtx.moveTo(n.x, n.y);
+              rCtx.lineTo(m.x, m.y);
+              rCtx.stroke();
+            }
+          }
+          const pd = Math.hypot(n.x - pointer.x, n.y - pointer.y);
+          if (pd < 180) {
+            rCtx.strokeStyle = `rgba(192, 132, 252, ${(1 - pd / 180) * 0.65})`;
+            rCtx.lineWidth = 1.2;
+            rCtx.beginPath();
+            rCtx.moveTo(n.x, n.y);
+            rCtx.lineTo(pointer.x, pointer.y);
+            rCtx.stroke();
+          }
+        }
+      } else if (activeReality === "pixel-comic") {
+        // Floating Retro Pixel Blocks & Comic Action Bursts
+        const colors = ["#ff2e63", "#00d2ff", "#111111"];
+        for (let i = 0; i < Math.min(24, rNodes.length); i++) {
+          const n = rNodes[i];
+          n.y = (n.y - 0.35 + rH) % rH;
+          const sz = Math.round(n.r * 5);
+          rCtx.fillStyle = colors[n.colorIdx];
+          rCtx.globalAlpha = 0.14;
+          rCtx.fillRect(Math.round(n.x / 8) * 8, Math.round(n.y / 8) * 8, sz, sz);
+        }
+        rCtx.globalAlpha = 1;
+      } else if (activeReality === "cyber-vedic") {
+        // Rotating Sacred Geometry Chakra Rings + Golden Embers
+        const cx = rW * 0.72, cy = rH * 0.5;
+        const maxR = Math.min(rW, rH) * 0.42;
+        rCtx.save();
+        rCtx.translate(cx, cy);
+        for (let ring = 1; ring <= 3; ring++) {
+          const rad = maxR * (ring / 3);
+          rCtx.save();
+          rCtx.rotate(rTick * (ring % 2 === 0 ? -0.14 : 0.18));
+          rCtx.strokeStyle = `rgba(245, 158, 11, ${0.14 + ring * 0.04})`;
+          rCtx.lineWidth = 1.2;
+          rCtx.beginPath();
+          rCtx.arc(0, 0, rad, 0, Math.PI * 2);
+          rCtx.stroke();
+          const spokes = 8 * ring;
+          for (let s = 0; s < spokes; s++) {
+            const ang = (s / spokes) * Math.PI * 2;
+            rCtx.beginPath();
+            rCtx.moveTo(Math.cos(ang) * (rad - 10), Math.sin(ang) * (rad - 10));
+            rCtx.lineTo(Math.cos(ang) * (rad + 10), Math.sin(ang) * (rad + 10));
+            rCtx.stroke();
+          }
+          rCtx.restore();
+        }
+        rCtx.restore();
+
+        for (const n of rNodes) {
+          n.y = (n.y - 0.4 + rH) % rH;
+          const glow = 0.3 + 0.5 * Math.sin(rTick * 2 + n.phase);
+          rCtx.fillStyle = `rgba(251, 191, 36, ${glow * 0.65})`;
+          rCtx.beginPath();
+          rCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          rCtx.fill();
+        }
+      } else if (activeReality === "bio-abyss") {
+        // Drifting Bioluminescent Spores
+        for (const n of rNodes) {
+          n.y = (n.y - 0.25 + rH) % rH;
+          n.x = (n.x + Math.sin(rTick + n.phase) * 0.35 + rW) % rW;
+          const pulse = 0.5 + 0.5 * Math.sin(rTick * 2.2 + n.phase);
+          const col = n.colorIdx === 0 ? "20, 241, 217" : (n.colorIdx === 1 ? "255, 60, 172" : "56, 189, 248");
+          const rad = n.r * 5 * (0.7 + pulse * 0.5);
+          const grad = rCtx.createRadialGradient(n.x, n.y, 0.5, n.x, n.y, rad);
+          grad.addColorStop(0, `rgba(${col}, 0.75)`);
+          grad.addColorStop(1, `rgba(${col}, 0)`);
+          rCtx.fillStyle = grad;
+          rCtx.beginPath();
+          rCtx.arc(n.x, n.y, rad, 0, Math.PI * 2);
+          rCtx.fill();
+        }
+      } else if (activeReality === "chrono-blueprint") {
+        // CAD Engineering Grid + Sweeping Laser Scan Line
+        const step = 36;
+        rCtx.strokeStyle = "rgba(125, 211, 252, 0.12)";
+        rCtx.lineWidth = 1;
+        rCtx.beginPath();
+        for (let x = 0; x < rW; x += step) { rCtx.moveTo(x, 0); rCtx.lineTo(x, rH); }
+        for (let y = 0; y < rH; y += step) { rCtx.moveTo(0, y); rCtx.lineTo(rW, y); }
+        rCtx.stroke();
+
+        const scanY = (rTick * 90) % rH;
+        const grad = rCtx.createLinearGradient(0, scanY - 35, 0, scanY + 35);
+        grad.addColorStop(0, "rgba(125, 211, 252, 0)");
+        grad.addColorStop(0.5, "rgba(125, 211, 252, 0.28)");
+        grad.addColorStop(1, "rgba(125, 211, 252, 0)");
+        rCtx.fillStyle = grad;
+        rCtx.fillRect(0, scanY - 35, rW, 70);
+      } else if (activeReality === "y3k-chrome") {
+        // Liquid Chrome Iridescent Ribbon Waves
+        for (let w = 0; w < 4; w++) {
+          rCtx.beginPath();
+          for (let x = 0; x <= rW; x += 24) {
+            const y = rH * (0.25 + w * 0.18) + Math.sin(x * 0.004 + rTick * (1.1 + w * 0.25) + w) * 42;
+            if (x === 0) rCtx.moveTo(x, y); else rCtx.lineTo(x, y);
+          }
+          rCtx.strokeStyle = w % 2 === 0 ? "rgba(226, 232, 240, 0.2)" : "rgba(129, 140, 248, 0.24)";
+          rCtx.lineWidth = 2;
+          rCtx.stroke();
+        }
+      } else if (activeReality === "solaris-origami") {
+        // Gentle Floating Origami Triangles
+        for (let i = 0; i < Math.min(20, rNodes.length); i++) {
+          const n = rNodes[i];
+          n.y = (n.y - 0.18 + rH) % rH;
+          n.x = (n.x + 0.12 + rW) % rW;
+          const s = n.r * 9;
+          rCtx.save();
+          rCtx.translate(n.x, n.y);
+          rCtx.rotate(rTick * 0.25 + n.phase);
+          rCtx.fillStyle = n.colorIdx === 0 ? "rgba(217, 93, 57, 0.12)" : "rgba(234, 179, 8, 0.14)";
+          rCtx.beginPath();
+          rCtx.moveTo(0, -s);
+          rCtx.lineTo(s, s);
+          rCtx.lineTo(-s, s);
+          rCtx.closePath();
+          rCtx.fill();
+          rCtx.restore();
+        }
+      } else if (activeReality === "quantum-matrix") {
+        // Cascading Quantum Glyphs
+        rCtx.font = "13px 'JetBrains Mono', monospace";
+        const glyphs = "01ΩλΔ∑27";
+        for (let i = 0; i < rDrops.length; i++) {
+          const x = i * 28;
+          const y = rDrops[i];
+          const ch = glyphs[Math.floor((rTick * 8 + i) % glyphs.length)];
+          rCtx.fillStyle = i % 7 === 0 ? "rgba(244, 63, 94, 0.32)" : "rgba(34, 197, 94, 0.26)";
+          rCtx.fillText(ch, x, y);
+          rDrops[i] = y > rH ? -20 : y + 1.8;
+        }
+      }
+
+      requestAnimationFrame(drawRealityFrame);
+    }
+
+    resizeRealityCanvas();
+    applyReality(activeReality, false);
+    requestAnimationFrame(drawRealityFrame);
+
+    /* ============================================================
+       CORE CV BUILDER, SUPABASE, PAYWALL & CERTIFICATES ENGINE
+    ============================================================ */
     const cfg = window.APP_CONFIG || {};
     const siteName = cfg.SITE_NAME || "ScanCV";
     document.title = siteName + " — Free AI CV Builder";
@@ -627,7 +1354,6 @@
             template: parsed.template || "fresher",
             accent: parsed.accent || "#1e3a8a",
             username: parsed.username || "",
-            // Never persist local paid entitlement across reloads without cloud verification
             subscription: Object.assign({}, DEFAULT_STATE.subscription, {
               planYears: 1,
               expiresAt: null,
@@ -816,8 +1542,12 @@
       const isCv = tab === "cv";
       document.getElementById("tab-cv").classList.toggle("hidden", !isCv);
       document.getElementById("tab-qr").classList.toggle("hidden", isCv);
-      document.getElementById("tab-cv-btn").className = "flex-1 py-3 text-xs font-bold border-b-2 " + (isCv ? "text-indigo-600 border-indigo-600" : "text-slate-500 border-transparent");
-      document.getElementById("tab-qr-btn").className = "flex-1 py-3 text-xs font-bold border-b-2 " + (!isCv ? "text-indigo-600 border-indigo-600" : "text-slate-500 border-transparent");
+      const cvBtn = document.getElementById("tab-cv-btn");
+      const qrBtn = document.getElementById("tab-qr-btn");
+      cvBtn.style.borderColor = isCv ? "var(--accent-ui)" : "transparent";
+      cvBtn.style.color = isCv ? "var(--accent-ui)" : "var(--text-muted)";
+      qrBtn.style.borderColor = !isCv ? "var(--accent-ui)" : "transparent";
+      qrBtn.style.color = !isCv ? "var(--accent-ui)" : "var(--text-muted)";
     }
 
     function switchMobilePane(pane) {
@@ -825,8 +1555,12 @@
       document.getElementById("editor-pane").classList.toggle("hidden", !isEdit);
       document.getElementById("preview-pane").classList.toggle("hidden", isEdit);
       document.getElementById("preview-pane").classList.toggle("flex", !isEdit);
-      document.getElementById("mob-tab-edit").className = "flex-1 py-2.5 text-xs font-bold border-b-2 " + (isEdit ? "text-indigo-600 border-indigo-600 bg-white" : "text-slate-500 border-transparent");
-      document.getElementById("mob-tab-preview").className = "flex-1 py-2.5 text-xs font-bold border-b-2 " + (!isEdit ? "text-indigo-600 border-indigo-600 bg-white" : "text-slate-500 border-transparent");
+      const editBtn = document.getElementById("mob-tab-edit");
+      const prevBtn = document.getElementById("mob-tab-preview");
+      editBtn.style.borderColor = isEdit ? "var(--accent-ui)" : "transparent";
+      editBtn.style.color = isEdit ? "var(--accent-ui)" : "var(--text-muted)";
+      prevBtn.style.borderColor = !isEdit ? "var(--accent-ui)" : "transparent";
+      prevBtn.style.color = !isEdit ? "var(--accent-ui)" : "var(--text-muted)";
       if (!isEdit) scalePreviewToFit();
     }
 
@@ -911,7 +1645,7 @@
       const hint = document.getElementById("live-qr-link-hint");
       const openBtn = document.getElementById("open-live-qr-btn");
       if (isSavedInCloud && isBlogSubscriptionActive() && state.username) {
-        hint.innerHTML = 'Live blog &amp; QR link: <span class="text-emerald-700 font-semibold">' + esc(url) + '</span>';
+        hint.innerHTML = 'Live blog &amp; QR link: <span class="text-emerald-400 font-semibold">' + esc(url) + '</span>';
         openBtn.href = "/u?id=" + state.username;
         openBtn.classList.remove("hidden");
       } else {
@@ -1011,70 +1745,70 @@
       if (!listEl) return;
       const certs = Array.isArray(state.profile.certificates) ? state.profile.certificates : [];
       if (!certs.length) {
-        listEl.innerHTML = '<div class="p-3 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-[11px] text-slate-500 text-center">No certificates added yet. Click "+ Add Certificate" to showcase skills &amp; credibility on your digital blog.</div>';
+        listEl.innerHTML = '<div class="ui-card p-3 text-[11px] ui-muted text-center">No certificates added yet. Click "+ Add Certificate" to showcase skills &amp; credibility on your digital blog.</div>';
         return;
       }
       listEl.innerHTML = certs.map((ct, i) => `
-        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative">
+        <div class="ui-card p-3 space-y-2 relative">
           <div class="flex justify-between items-center">
-            <span class="text-[11px] font-bold text-slate-500">Certificate #${i + 1}</span>
-            <button type="button" onclick="removeCertificate(${i})" class="text-xs text-red-500 font-bold hover:underline">Remove</button>
+            <span class="text-[11px] font-bold ui-muted">Certificate #${i + 1}</span>
+            <button type="button" onclick="removeCertificate(${i})" class="text-xs text-rose-400 font-bold hover:underline">Remove</button>
           </div>
-          <input value="${esc(ct.title)}" oninput="updateCertificate(${i}, 'title', this.value)" placeholder="Certificate Title (e.g. Data Analytics)" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+          <input value="${esc(ct.title)}" oninput="updateCertificate(${i}, 'title', this.value)" placeholder="Certificate Title (e.g. Data Analytics)" class="w-full text-xs font-semibold px-2.5 py-1.5" />
           <div class="grid grid-cols-3 gap-2">
-            <input value="${esc(ct.issuer)}" oninput="updateCertificate(${i}, 'issuer', this.value)" placeholder="Issuer / Platform" class="col-span-2 text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            <input value="${esc(ct.year)}" oninput="updateCertificate(${i}, 'year', this.value)" placeholder="Year" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <input value="${esc(ct.issuer)}" oninput="updateCertificate(${i}, 'issuer', this.value)" placeholder="Issuer / Platform" class="col-span-2 text-xs px-2.5 py-1.5" />
+            <input value="${esc(ct.year)}" oninput="updateCertificate(${i}, 'year', this.value)" placeholder="Year" class="text-xs px-2.5 py-1.5" />
           </div>
-          <input value="${esc(ct.proofUrl)}" oninput="updateCertificate(${i}, 'proofUrl', this.value)" placeholder="Credential / Drive Link (optional https://...)" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+          <input value="${esc(ct.proofUrl)}" oninput="updateCertificate(${i}, 'proofUrl', this.value)" placeholder="Credential / Drive Link (optional https://...)" class="w-full text-xs px-2.5 py-1.5" />
           <div class="flex items-center justify-between gap-2 pt-0.5">
-            <label class="cursor-pointer bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-semibold px-2.5 py-1 rounded-lg">
+            <label class="cursor-pointer ui-ghost-btn text-[11px] font-semibold px-2.5 py-1">
               ${ct.imageDataUrl ? "Replace Proof Image" : "Attach Proof Image"}
               <input type="file" accept="image/*" onchange="handleCertificateImageUpload(${i}, event)" class="hidden" />
             </label>
-            ${ct.imageDataUrl ? `<button type="button" onclick="clearCertificateImage(${i})" class="text-[11px] font-semibold text-slate-500 hover:text-red-600">Remove Image</button>` : `<span class="text-[10px] text-slate-400">Optional JPG/PNG (&le;3MB)</span>`}
+            ${ct.imageDataUrl ? `<button type="button" onclick="clearCertificateImage(${i})" class="text-[11px] font-semibold text-rose-400 hover:underline">Remove Image</button>` : `<span class="text-[10px] ui-muted">Optional JPG/PNG (&le;3MB)</span>`}
           </div>
-          ${ct.imageDataUrl ? `<img src="${ct.imageDataUrl}" alt="Certificate preview" class="w-full h-24 object-cover rounded-lg border border-slate-200 bg-white mt-1" />` : ""}
+          ${ct.imageDataUrl ? `<img src="${ct.imageDataUrl}" alt="Certificate preview" class="w-full h-24 object-cover rounded-lg border border-slate-400/30 bg-white mt-1" />` : ""}
         </div>
       `).join("");
     }
 
     function renderDynamicLists() {
       document.getElementById("edu-list").innerHTML = (state.cv.education || []).map((ed, i) => `
-        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative">
-          <button type="button" onclick="removeItem('education', ${i})" class="absolute top-2.5 right-2.5 text-xs text-red-500 font-bold hover:underline">Remove</button>
-          <input value="${esc(ed.degree)}" oninput="updateItem('education', ${i}, 'degree', this.value)" placeholder="Degree / Class XII" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-          <input value="${esc(ed.institute)}" oninput="updateItem('education', ${i}, 'institute', this.value)" placeholder="College / School Name" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+        <div class="ui-card p-3 space-y-2 relative">
+          <button type="button" onclick="removeItem('education', ${i})" class="absolute top-2.5 right-2.5 text-xs text-rose-400 font-bold hover:underline">Remove</button>
+          <input value="${esc(ed.degree)}" oninput="updateItem('education', ${i}, 'degree', this.value)" placeholder="Degree / Class XII" class="w-full text-xs font-semibold px-2.5 py-1.5" />
+          <input value="${esc(ed.institute)}" oninput="updateItem('education', ${i}, 'institute', this.value)" placeholder="College / School Name" class="w-full text-xs px-2.5 py-1.5" />
           <div class="grid grid-cols-2 gap-2">
-            <input value="${esc(ed.year)}" oninput="updateItem('education', ${i}, 'year', this.value)" placeholder="Year (e.g. 2025)" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            <input value="${esc(ed.score)}" oninput="updateItem('education', ${i}, 'score', this.value)" placeholder="CGPA / % (optional)" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <input value="${esc(ed.year)}" oninput="updateItem('education', ${i}, 'year', this.value)" placeholder="Year (e.g. 2025)" class="text-xs px-2.5 py-1.5" />
+            <input value="${esc(ed.score)}" oninput="updateItem('education', ${i}, 'score', this.value)" placeholder="CGPA / % (optional)" class="text-xs px-2.5 py-1.5" />
           </div>
         </div>
       `).join("");
 
       document.getElementById("proj-list").innerHTML = (state.cv.projects || []).map((pr, i) => `
-        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative">
+        <div class="ui-card p-3 space-y-2 relative">
           <div class="flex justify-between items-center">
-            <span class="text-[11px] font-bold text-slate-500">Project #${i + 1}</span>
+            <span class="text-[11px] font-bold ui-muted">Project #${i + 1}</span>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="polishProject(${i}, this)" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md">&#10024; AI Polish</button>
-              <button type="button" onclick="removeItem('projects', ${i})" class="text-xs text-red-500 font-bold">Remove</button>
+              <button type="button" onclick="polishProject(${i}, this)" class="text-[11px] font-bold ui-ghost-btn px-2 py-0.5">&#10024; AI Polish</button>
+              <button type="button" onclick="removeItem('projects', ${i})" class="text-xs text-rose-400 font-bold">Remove</button>
             </div>
           </div>
-          <input value="${esc(pr.title)}" oninput="updateItem('projects', ${i}, 'title', this.value)" placeholder="Project Title" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-          <input value="${esc(pr.tools)}" oninput="updateItem('projects', ${i}, 'tools', this.value)" placeholder="Tools / Skills Used" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-          <textarea id="proj-desc-${i}" oninput="updateItem('projects', ${i}, 'desc', this.value)" rows="2" placeholder="What you built and the result..." class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">${esc(pr.desc)}</textarea>
+          <input value="${esc(pr.title)}" oninput="updateItem('projects', ${i}, 'title', this.value)" placeholder="Project Title" class="w-full text-xs font-semibold px-2.5 py-1.5" />
+          <input value="${esc(pr.tools)}" oninput="updateItem('projects', ${i}, 'tools', this.value)" placeholder="Tools / Skills Used" class="w-full text-xs px-2.5 py-1.5" />
+          <textarea id="proj-desc-${i}" oninput="updateItem('projects', ${i}, 'desc', this.value)" rows="2" placeholder="What you built and the result..." class="w-full text-xs px-2.5 py-1.5">${esc(pr.desc)}</textarea>
         </div>
       `).join("");
 
       document.getElementById("exp-list").innerHTML = (state.cv.experience || []).map((ex, i) => `
-        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative">
-          <button type="button" onclick="removeItem('experience', ${i})" class="absolute top-2.5 right-2.5 text-xs text-red-500 font-bold hover:underline">Remove</button>
-          <input value="${esc(ex.role)}" oninput="updateItem('experience', ${i}, 'role', this.value)" placeholder="Role / Position" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+        <div class="ui-card p-3 space-y-2 relative">
+          <button type="button" onclick="removeItem('experience', ${i})" class="absolute top-2.5 right-2.5 text-xs text-rose-400 font-bold hover:underline">Remove</button>
+          <input value="${esc(ex.role)}" oninput="updateItem('experience', ${i}, 'role', this.value)" placeholder="Role / Position" class="w-full text-xs font-semibold px-2.5 py-1.5" />
           <div class="grid grid-cols-2 gap-2">
-            <input value="${esc(ex.company)}" oninput="updateItem('experience', ${i}, 'company', this.value)" placeholder="Company Name" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            <input value="${esc(ex.duration)}" oninput="updateItem('experience', ${i}, 'duration', this.value)" placeholder="Jan 2025 – Mar 2025" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <input value="${esc(ex.company)}" oninput="updateItem('experience', ${i}, 'company', this.value)" placeholder="Company Name" class="text-xs px-2.5 py-1.5" />
+            <input value="${esc(ex.duration)}" oninput="updateItem('experience', ${i}, 'duration', this.value)" placeholder="Jan 2025 – Mar 2025" class="text-xs px-2.5 py-1.5" />
           </div>
-          <textarea oninput="updateItem('experience', ${i}, 'desc', this.value)" rows="2" placeholder="Key tasks or achievements..." class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">${esc(ex.desc)}</textarea>
+          <textarea oninput="updateItem('experience', ${i}, 'desc', this.value)" rows="2" placeholder="Key tasks or achievements..." class="w-full text-xs px-2.5 py-1.5">${esc(ex.desc)}</textarea>
         </div>
       `).join("");
     }
@@ -1358,10 +2092,11 @@
       const pane = document.getElementById("preview-pane");
       const wrap = document.getElementById("preview-scale-wrap");
       if (!pane || !wrap || pane.classList.contains("hidden")) return;
-      const availableW = pane.clientWidth - 32;
+      const availableW = pane.clientWidth - 24;
       const sheetPx = 794;
-      const scale = availableW < sheetPx ? Math.max(0.4, availableW / sheetPx) : 1;
+      const scale = availableW < sheetPx ? Math.max(0.36, availableW / sheetPx) : 1;
       wrap.style.transform = scale < 1 ? `scale(${scale})` : "none";
+      wrap.style.marginBottom = scale < 1 ? `-${Math.round((1 - scale) * 1122)}px` : "0px";
     }
     window.addEventListener("resize", scalePreviewToFit);
 
@@ -1441,11 +2176,10 @@
 
     function updateAuthUi() {
       const btn = document.getElementById("auth-btn");
-      if (currentUser) {
-        btn.textContent = currentUser.email.split("@")[0] + " (Logout)";
-      } else {
-        btn.textContent = "Login / Sign Up";
-      }
+      const mobBtn = document.getElementById("auth-btn-mob");
+      const label = currentUser ? (currentUser.email.split("@")[0] + " (Logout)") : "Login / Sign Up";
+      if (btn) btn.textContent = label;
+      if (mobBtn) mobBtn.textContent = label;
       updateQrHint();
     }
 
@@ -1503,8 +2237,10 @@
         document.getElementById("in-username").value = state.username;
       }
 
-      btn.disabled = true;
-      btn.textContent = "Saving...";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+      }
 
       const activePass = isBlogSubscriptionActive();
       const payload = {
@@ -1517,7 +2253,6 @@
         plan_years: 1,
         expires_at: activePass ? state.subscription.expiresAt : null,
         reminders_sent: activePass ? (Array.isArray(state.subscription.remindersSent) ? state.subscription.remindersSent : []) : [],
-        // Freeze live blog/scanner publication unless upgraded with an active 1-year pass
         is_qr_active: activePass,
         updated_at: new Date().toISOString()
       };
@@ -1526,7 +2261,7 @@
         .from("resumes")
         .upsert(payload, { onConflict: "user_id" });
 
-      btn.disabled = false;
+      if (btn) btn.disabled = false;
       syncRegionLabelsAndLinks();
 
       if (error) {
@@ -1540,7 +2275,7 @@
       }
 
       isSavedInCloud = true;
-      status.textContent = activePass ? "Live ✓" : "Frozen Draft Saved ✓";
+      if (status) status.textContent = activePass ? "Live ✓" : "Frozen Draft Saved ✓";
       saveLocalDraft();
       updateQrHint();
       renderPreview();
