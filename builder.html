@@ -2326,30 +2326,49 @@
 
     async function submitInlineAuth(e) {
       e.preventDefault();
-      if (!supabaseClient) {
-        showToast("Supabase is not configured in config.js");
-        return;
-      }
-      const email = document.getElementById("bar-email").value.trim();
-      const password = document.getElementById("bar-password").value;
       const errEl = document.getElementById("bar-error");
       errEl.classList.add("hidden");
 
-      const res = inlineAuthMode === "signup"
-        ? await supabaseClient.auth.signUp({ email, password })
-        : await supabaseClient.auth.signInWithPassword({ email, password });
-
-      if (res.error) {
-        errEl.textContent = res.error.message;
+      if (!supabaseClient) {
+        errEl.textContent = "Supabase not loaded. Check SUPABASE_URL and SUPABASE_ANON_KEY in config.js.";
         errEl.classList.remove("hidden");
         return;
       }
 
-      currentUser = res.data.user;
-      document.getElementById("bar-password").value = "";
-      updateAuthUi();
-      showToast(isAdminUser() ? "Admin Pass Active!" : (inlineAuthMode === "signup" ? "Account created!" : "Logged in!"));
-      await loadFromCloud();
+      const mode = (e.submitter && e.submitter.dataset && e.submitter.dataset.mode) || inlineAuthMode || "login";
+      const email = document.getElementById("bar-email").value.trim();
+      const password = document.getElementById("bar-password").value;
+      const btns = e.target.querySelectorAll('button[type="submit"]');
+      btns.forEach(b => b.disabled = true);
+
+      try {
+        const res = mode === "signup"
+          ? await supabaseClient.auth.signUp({ email, password })
+          : await supabaseClient.auth.signInWithPassword({ email, password });
+
+        if (res.error) {
+          errEl.textContent = res.error.message;
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        if (!res.data || !res.data.session) {
+          errEl.textContent = "No active session returned. Turn OFF 'Confirm email' in Supabase Auth → Providers → Email.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        currentUser = res.data.session.user;
+        document.getElementById("bar-password").value = "";
+        updateAuthUi();
+        showToast(isAdminUser() ? "Admin Pass Active!" : (mode === "signup" ? "Account created!" : "Logged in!"));
+        await loadFromCloud();
+      } catch (err) {
+        errEl.textContent = "Connection error: " + (err && err.message ? err.message : "Check Supabase URL/keys in config.js");
+        errEl.classList.remove("hidden");
+      } finally {
+        btns.forEach(b => b.disabled = false);
+      }
     }
 
     function openAuthModal() {
@@ -2392,25 +2411,57 @@
 
     async function submitAuth(e) {
       e.preventDefault();
-      if (!supabaseClient) {
-        showToast("Supabase is not configured in config.js");
-        return;
-      }
-      const email = document.getElementById("auth-email").value.trim();
-      const password = document.getElementById("auth-password").value;
       const errBox = document.getElementById("auth-error");
       const btn = document.getElementById("auth-submit-btn");
-
       errBox.classList.add("hidden");
+
+      if (!supabaseClient) {
+        errBox.textContent = "Supabase not loaded. Check SUPABASE_URL and SUPABASE_ANON_KEY in config.js.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+
       btn.disabled = true;
       btn.textContent = "Please wait...";
 
-      let res;
-      if (authMode === "signup") {
-        res = await supabaseClient.auth.signUp({ email, password });
-      } else {
-        res = await supabaseClient.auth.signInWithPassword({ email, password });
+      try {
+        const res = authMode === "signup"
+          ? await supabaseClient.auth.signUp({ email, password })
+          : await supabaseClient.auth.signInWithPassword({ email, password });
+
+        if (res.error) {
+          errBox.textContent = res.error.message;
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        if (!res.data || !res.data.session) {
+          errBox.textContent = "Account created, but Confirm Email is still ON in Supabase Auth settings.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        currentUser = res.data.session.user;
+        updateAuthUi();
+        const shouldSave = pendingSaveAfterAuth;
+        closeAuthModal();
+        showToast(isAdminUser() ? "Admin Pass Active!" : (authMode === "signup" ? "Account created!" : "Logged in!"));
+
+        await loadFromCloud();
+        if (shouldSave) {
+          await saveToCloud();
+        }
+      } catch (err) {
+        errBox.textContent = "Connection error: " + (err && err.message ? err.message : "Check config.js");
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        setAuthMode(authMode);
       }
+    }
 
       btn.disabled = false;
       setAuthMode(authMode);
