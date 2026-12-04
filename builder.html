@@ -680,7 +680,7 @@
             <span id="sub-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300"><span class="local-blog-price">&#8377;4.99</span>/Yr Required</span>
           </div>
           <p class="text-xs ui-muted leading-relaxed">
-            Build your personal digital blog identity with your story, proof links, and certificates. Live scanner &amp; blog updates stay frozen until upgraded—and the scanner footer is hidden on exported PDFs until active.
+            Build your personal digital blog identity with your story, proof links, certificates, and live physics environment. Live scanner &amp; blog updates stay frozen until upgraded—and the scanner footer is hidden on exported PDFs until active.
           </p>
           <div class="flex items-center justify-between pt-1 gap-2">
             <span id="sub-expiry-label" class="text-[11px] font-semibold">1-Year Pass: <span class="local-blog-price">&#8377;4.99</span> (#renewable)</span>
@@ -702,6 +702,77 @@
             <input id="in-username" oninput="sanitizeUsernameInput()" type="text" placeholder="rohit-sharma" class="flex-1 text-sm px-3 py-2 focus:outline-none !border-0 !rounded-none" />
           </div>
           <p id="live-qr-link-hint" class="text-[11px] ui-muted mt-1.5"></p>
+        </div>
+
+        <!-- Public Digital Blog Physics Reality Selector -->
+        <div class="ui-card p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="in-blogTheme" class="text-xs font-extrabold theme-display">Public Blog Physics Reality</label>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ui-ghost-btn">10 Worlds + Random</span>
+          </div>
+          <p class="text-[11px] ui-muted">Choose the live physics atmosphere visitors see when they scan your QR code—or select Random to morph into a new environment on every visit &amp; click.</p>
+          <select id="in-blogTheme" onchange="syncFromInputs()" class="w-full text-xs font-semibold px-3 py-2.5 focus:outline-none">
+            <option value="neptune-dream">1. Neptune Dream (Divine Chrome-Plasma Abyss)</option>
+            <option value="event-horizon">2. Event Horizon Chrome (Relativistic Gravity)</option>
+            <option value="neotokyo-rainglass">3. Neo-Tokyo Rainglass (Monsoon Glass Physics)</option>
+            <option value="ferrofluid-obsidian">4. Ferrofluid Obsidian (Magnetic Dipole Field)</option>
+            <option value="solar-flare">5. Solar Flare Glass (Coronal Plasma Loops)</option>
+            <option value="cryo-prism">6. Cryo-Prism Diamond (Optical Ray Refraction)</option>
+            <option value="kintsugi-gold">7. Kintsugi Seismic Gold (Tectonic Molten Flow)</option>
+            <option value="lhc-collider">8. LHC Particle Collider (Lorentz Decay Tracks)</option>
+            <option value="abyssal-trench">9. Abyssal Trench Optics (Hydro-Biolume Currents)</option>
+            <option value="cymatics-monolith">10. Cymatics Monolith (Acoustic Sand Resonance)</option>
+            <option value="random">&infin; Random Quantum Shift (Changes on Every Visit &amp; Click)</option>
+          </select>
+        </div>
+
+        <!-- ADMIN ONLY: Remote Public Blog Theme Controller (Change Any User's Public Blog Theme) -->
+        <div id="admin-theme-panel" class="hidden ui-card p-4 space-y-3 border-amber-400/60">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">Admin Control</span>
+              <h4 class="text-xs font-extrabold theme-display mt-1.5">Set Public Theme for Any User's Blog</h4>
+            </div>
+            <button type="button" onclick="adminLoadAllBlogs()" class="text-[11px] font-bold ui-ghost-btn px-2.5 py-1 cursor-pointer">
+              Load Users
+            </button>
+          </div>
+          <p class="text-[11px] ui-muted">Pick any candidate's blog slug and assign a specific physics theme or Random mode. Changes publish immediately for all public visitors.</p>
+
+          <select id="admin-user-picker" onchange="adminSelectBlogFromPicker(this.value)" class="hidden w-full text-xs font-semibold px-2.5 py-2 focus:outline-none"></select>
+
+          <div class="space-y-2">
+            <div>
+              <label class="block text-[11px] font-bold mb-1">Target Blog Username (/u?id=...)</label>
+              <input id="admin-target-slug" type="text" placeholder="e.g. ananya-sen-675" class="w-full text-xs px-3 py-2 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold mb-1">Assign Public Theme</label>
+              <select id="admin-target-theme" class="w-full text-xs font-semibold px-2.5 py-2 focus:outline-none">
+                <option value="neptune-dream">1. Neptune Dream (Divine Chrome-Plasma Abyss)</option>
+                <option value="event-horizon">2. Event Horizon Chrome (Relativistic Gravity)</option>
+                <option value="neotokyo-rainglass">3. Neo-Tokyo Rainglass (Monsoon Glass Physics)</option>
+                <option value="ferrofluid-obsidian">4. Ferrofluid Obsidian (Magnetic Dipole Field)</option>
+                <option value="solar-flare">5. Solar Flare Glass (Coronal Plasma Loops)</option>
+                <option value="cryo-prism">6. Cryo-Prism Diamond (Optical Ray Refraction)</option>
+                <option value="kintsugi-gold">7. Kintsugi Seismic Gold (Tectonic Molten Flow)</option>
+                <option value="lhc-collider">8. LHC Particle Collider (Lorentz Decay Tracks)</option>
+                <option value="abyssal-trench">9. Abyssal Trench Optics (Hydro-Biolume Currents)</option>
+                <option value="cymatics-monolith">10. Cymatics Monolith (Acoustic Sand Resonance)</option>
+                <option value="random">&infin; Random Quantum Shift (Changes on Every Visit &amp; Click)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button id="admin-apply-theme-btn" type="button" onclick="adminApplyPublicBlogTheme()" class="flex-1 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer transition">
+              Apply Theme to Public Blog
+            </button>
+            <button type="button" onclick="adminOpenTargetBlog()" class="px-3 py-2 ui-ghost-btn text-xs font-bold cursor-pointer">
+              Open &nearr;
+            </button>
+          </div>
+          <p id="admin-theme-status" class="hidden text-[11px] font-semibold"></p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -784,7 +855,7 @@
       <div class="bg-indigo-950 text-white p-5">
         <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-400/20 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 rounded-full">1 Year Subscription &bull; #Renewable</span>
         <h3 class="text-lg font-extrabold mt-2">Short Digital Blog Intro &amp; Scanner Pass</h3>
-        <p class="text-xs text-indigo-200 mt-1">Unlocks live blog, certificates &amp; scanner updates and includes the scanner footer on exported PDFs for 1 year. Renews with 5 email reminders across 26 days before expiry.</p>
+        <p class="text-xs text-indigo-200 mt-1">Unlocks live blog, physics realities, certificates &amp; scanner updates and includes the scanner footer on exported PDFs for 1 year. Renews with 5 email reminders across 26 days before expiry.</p>
       </div>
       <div class="p-5 space-y-4">
         <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-4">
@@ -869,7 +940,7 @@
 
   <script>
     /* ============================================================
-       HYPERGRAPHICS 8-REALITY ENGINE (2027 EDITION)
+       HYPERGRAPHICS 8-REALITY WORKSPACE ENGINE (2027 EDITION)
     ============================================================ */
     const REALITIES = [
       { id: "galactic-starmap", name: "Star-Map Reveal", short: "Star-Map", vibe: "Living constellation cosmos", icon: "🌌", swatch: "linear-gradient(135deg, #050816 0%, #38bdf8 55%, #c084fc 100%)" },
@@ -957,7 +1028,7 @@
       drawer.classList.toggle("hidden", !open);
     }
 
-    /* Live Canvas Renderer for all 8 Realities */
+    /* Live Canvas Renderer for 8 Workspace Realities */
     const rCanvas = document.getElementById("reality-canvas");
     const rCtx = rCanvas ? rCanvas.getContext("2d") : null;
     let rW = 0, rH = 0, rTick = 0, rNodes = [], rDrops = [];
@@ -1160,7 +1231,7 @@
     }
 
     /* ============================================================
-       CORE CV BUILDER, SUPABASE, ADMIN BYPASS & CERTIFICATES
+       CORE CV BUILDER, SUPABASE, ADMIN CONTROLS & CERTIFICATES
     ============================================================ */
     const cfg = window.APP_CONFIG || {};
     const siteName = cfg.SITE_NAME || "ScanCV";
@@ -1168,6 +1239,20 @@
     document.querySelectorAll(".brand-name").forEach(el => el.textContent = siteName);
 
     const ADMIN_EMAILS = ["aryandebnath87@gmail.com"];
+
+    const VALID_BLOG_THEMES = [
+      "neptune-dream",
+      "event-horizon",
+      "neotokyo-rainglass",
+      "ferrofluid-obsidian",
+      "solar-flare",
+      "cryo-prism",
+      "kintsugi-gold",
+      "lhc-collider",
+      "abyssal-trench",
+      "cymatics-monolith",
+      "random"
+    ];
 
     const ebookCfg = Object.assign({
       TITLE: "Hired in 90 Seconds",
@@ -1228,6 +1313,7 @@
     let inlineAuthMode = "login";
     let quickBarDismissed = false;
     let pendingSaveAfterAuth = false;
+    let adminLoadedBlogs = [];
 
     const DEFAULT_STATE = {
       template: "fresher",
@@ -1275,6 +1361,7 @@
         showQr: true
       },
       profile: {
+        blogTheme: "neptune-dream",
         whatsapp: "9876543210",
         availability: "Immediate Joiner",
         story: "Growing up helping manage small family shop accounts taught me the value of discipline, clear numbers, and treating every customer with patience. I enjoy turning messy work into simple organized systems.",
@@ -1294,6 +1381,10 @@
 
     let state = loadLocalDraft();
 
+    function normalizeBlogTheme(theme) {
+      return VALID_BLOG_THEMES.includes(theme) ? theme : "neptune-dream";
+    }
+
     function normalizeCertificates(rawCerts) {
       if (!Array.isArray(rawCerts)) return [];
       return rawCerts.map(c => ({
@@ -1311,6 +1402,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           const mergedProfile = Object.assign({}, DEFAULT_STATE.profile, parsed.profile || {});
+          mergedProfile.blogTheme = normalizeBlogTheme(mergedProfile.blogTheme);
           mergedProfile.certificates = normalizeCertificates(parsed.profile && parsed.profile.certificates);
           return {
             template: parsed.template || "fresher",
@@ -1353,7 +1445,7 @@
       t.textContent = msg;
       t.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3600);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3800);
     }
 
     function isAdminUser() {
@@ -1409,7 +1501,7 @@
           blogBtn.setAttribute("target", "_blank");
           blogBtn.setAttribute("rel", "noopener noreferrer");
           blogBtn.onclick = null;
-          if (blogHint) blogHint.textContent = "Complete payment to unlock live blog, certificates & scanner updates.";
+          if (blogHint) blogHint.textContent = "Complete payment to unlock live blog, physics themes, certificates & scanner updates.";
         } else {
           blogBtn.href = "#";
           blogBtn.removeAttribute("target");
@@ -1427,12 +1519,17 @@
       const expLabel = document.getElementById("sub-expiry-label");
       const saveBtn = document.getElementById("save-btn");
       const tabSaveBtn = document.getElementById("tab-save-btn");
+      const adminPanel = document.getElementById("admin-theme-panel");
 
       syncPrintEntitlementClass();
 
       document.querySelectorAll('[data-paywall-btn="1"]').forEach(b => {
         b.style.display = active ? "none" : "";
       });
+
+      if (adminPanel) {
+        adminPanel.classList.toggle("hidden", !isAdmin);
+      }
 
       if (active) {
         const expDate = isAdmin
@@ -1442,7 +1539,7 @@
           pill.textContent = isAdmin ? "Admin Pass Active" : ("Active until " + expDate);
           pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300";
         }
-        if (expLabel) expLabel.textContent = isAdmin ? "Admin bypass active — full blog, QR & PDF unlocked" : ("1-Yr pass active until " + expDate + " (#renewable)");
+        if (expLabel) expLabel.textContent = isAdmin ? "Admin bypass active — full blog, themes, QR & PDF unlocked" : ("1-Yr pass active until " + expDate + " (#renewable)");
         if (saveBtn) saveBtn.textContent = "Publish / Save Live";
         if (tabSaveBtn) tabSaveBtn.textContent = "Publish / Save Live Blog & QR";
       } else {
@@ -1559,6 +1656,8 @@
       document.getElementById("in-showQr").checked = state.cv.showQr !== false;
 
       document.getElementById("in-username").value = state.username || "";
+      const btEl = document.getElementById("in-blogTheme");
+      if (btEl) btEl.value = normalizeBlogTheme(state.profile.blogTheme);
       document.getElementById("in-whatsapp").value = state.profile.whatsapp || "";
       document.getElementById("in-availability").value = state.profile.availability || "";
       document.getElementById("in-story").value = state.profile.story || "";
@@ -1588,6 +1687,8 @@
       state.cv.declaration = document.getElementById("in-declaration").checked;
       state.cv.showQr = document.getElementById("in-showQr").checked;
 
+      const btEl = document.getElementById("in-blogTheme");
+      if (btEl) state.profile.blogTheme = normalizeBlogTheme(btEl.value);
       state.profile.whatsapp = document.getElementById("in-whatsapp").value;
       state.profile.availability = document.getElementById("in-availability").value;
       state.profile.story = document.getElementById("in-story").value;
@@ -1626,6 +1727,136 @@
         hint.textContent = "QR preview: " + url + " (Live blog & scanner updates frozen until upgraded; hidden on PDF export)";
         openBtn.classList.add("hidden");
       }
+    }
+
+    /* ============================================================
+       ADMIN PUBLIC BLOG THEME OVERRIDE CONTROLS
+    ============================================================ */
+    function setAdminStatus(msg, isError) {
+      const el = document.getElementById("admin-theme-status");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = "text-[11px] font-semibold " + (isError ? "text-rose-400" : "text-emerald-400");
+      el.classList.remove("hidden");
+    }
+
+    async function adminLoadAllBlogs() {
+      if (!isAdminUser() || !supabaseClient) return;
+      setAdminStatus("Loading candidate blogs...", false);
+      const { data, error } = await supabaseClient
+        .from("resumes")
+        .select("username, candidate_email, is_qr_active, profile_data")
+        .order("updated_at", { ascending: false })
+        .limit(100);
+
+      if (error) {
+        setAdminStatus("Could not load list: " + error.message, true);
+        return;
+      }
+
+      adminLoadedBlogs = data || [];
+      const picker = document.getElementById("admin-user-picker");
+      if (!adminLoadedBlogs.length) {
+        setAdminStatus("No rows returned. Make sure the Admin RLS SELECT policy is added in Supabase.", true);
+        return;
+      }
+
+      picker.innerHTML = '<option value="">-- Select a User Blog (' + adminLoadedBlogs.length + ') --</option>' +
+        adminLoadedBlogs.map(r => {
+          const curTheme = (r.profile_data && r.profile_data.blogTheme) || "neptune-dream";
+          const badge = r.is_qr_active ? "LIVE" : "DRAFT";
+          return `<option value="${esc(r.username)}">${esc(r.username)} [${badge}] — ${esc(curTheme)} (${esc(r.candidate_email || "")})</option>`;
+        }).join("");
+      picker.classList.remove("hidden");
+      setAdminStatus("Loaded " + adminLoadedBlogs.length + " user blog(s). Pick one to change its public theme.", false);
+    }
+
+    function adminSelectBlogFromPicker(slug) {
+      if (!slug) return;
+      const slugInput = document.getElementById("admin-target-slug");
+      const themeSelect = document.getElementById("admin-target-theme");
+      if (slugInput) slugInput.value = slug;
+      const found = adminLoadedBlogs.find(r => r.username === slug);
+      if (found && themeSelect) {
+        themeSelect.value = normalizeBlogTheme(found.profile_data && found.profile_data.blogTheme);
+      }
+    }
+
+    async function adminApplyPublicBlogTheme() {
+      if (!isAdminUser() || !supabaseClient) {
+        showToast("Admin sign-in required.");
+        return;
+      }
+      const slug = (document.getElementById("admin-target-slug").value || "").trim().toLowerCase();
+      const chosenTheme = normalizeBlogTheme(document.getElementById("admin-target-theme").value);
+      const btn = document.getElementById("admin-apply-theme-btn");
+
+      if (!slug) {
+        setAdminStatus("Enter or pick a target username slug first.", true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Publishing Theme...";
+
+      const { data: existing, error: readErr } = await supabaseClient
+        .from("resumes")
+        .select("user_id, username, profile_data")
+        .eq("username", slug)
+        .maybeSingle();
+
+      if (readErr || !existing) {
+        btn.disabled = false;
+        btn.textContent = "Apply Theme to Public Blog";
+        setAdminStatus(readErr ? ("Read error: " + readErr.message) : ("No blog found for /u?id=" + slug), true);
+        return;
+      }
+
+      const updatedProfile = Object.assign({}, existing.profile_data || {}, {
+        blogTheme: chosenTheme
+      });
+
+      const { data: updatedRows, error: updErr } = await supabaseClient
+        .from("resumes")
+        .update({
+          profile_data: updatedProfile,
+          updated_at: new Date().toISOString()
+        })
+        .eq("username", slug)
+        .select("username");
+
+      btn.disabled = false;
+      btn.textContent = "Apply Theme to Public Blog";
+
+      if (updErr) {
+        setAdminStatus("Update error: " + updErr.message, true);
+        return;
+      }
+
+      if (!updatedRows || !updatedRows.length) {
+        setAdminStatus("Blocked by Supabase RLS. Run the Admin UPDATE policy SQL in Supabase first.", true);
+        return;
+      }
+
+      // If admin updated their own active blog slug, mirror it locally too
+      if (state.username === slug) {
+        state.profile.blogTheme = chosenTheme;
+        const btEl = document.getElementById("in-blogTheme");
+        if (btEl) btEl.value = chosenTheme;
+        saveLocalDraft();
+      }
+
+      setAdminStatus("Public theme for /u?id=" + slug + " is now set to " + chosenTheme + "!", false);
+      showToast("Updated public blog /u?id=" + slug + " → " + chosenTheme);
+    }
+
+    function adminOpenTargetBlog() {
+      const slug = (document.getElementById("admin-target-slug").value || state.username || "").trim().toLowerCase();
+      if (!slug) {
+        showToast("Enter a username slug first.");
+        return;
+      }
+      window.open("/u?id=" + encodeURIComponent(slug), "_blank", "noopener,noreferrer");
     }
 
     function handlePhotoUpload(e) {
@@ -1824,7 +2055,15 @@
         projects: [{ title: "", tools: "", desc: "" }],
         experience: [], certs: "", declaration: false, showQr: true
       };
-      state.profile = { whatsapp: "", availability: "Immediate Joiner", story: "", whyHireMe: "", expectations: "", certificates: [] };
+      state.profile = {
+        blogTheme: "neptune-dream",
+        whatsapp: "",
+        availability: "Immediate Joiner",
+        story: "",
+        whyHireMe: "",
+        expectations: "",
+        certificates: []
+      };
       saveLocalDraft();
       populateInputs();
     }
@@ -2229,6 +2468,7 @@
         state.template = data.template || "fresher";
         state.cv = Object.assign({}, DEFAULT_STATE.cv, data.cv_data || {});
         const cloudProfile = Object.assign({}, DEFAULT_STATE.profile, data.profile_data || {});
+        cloudProfile.blogTheme = normalizeBlogTheme(cloudProfile.blogTheme);
         cloudProfile.certificates = normalizeCertificates(data.profile_data && data.profile_data.certificates);
         state.profile = cloudProfile;
         const activeInDb = Boolean(data.is_qr_active) && Boolean(data.expires_at) && (new Date(data.expires_at).getTime() > Date.now());
