@@ -269,7 +269,7 @@
   <header class="relative z-20 max-w-4xl mx-auto px-4 pt-5 pb-2 flex flex-wrap items-center justify-between gap-2">
     <a href="/" class="inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase opacity-85 hover:opacity-100">
       <span class="w-6 h-6 rounded-md cta-primary flex items-center justify-center text-[10px] font-extrabold">QR</span>
-      <span class="brand-name font-head">ScanCV</span>
+      <span class="brand-name font-head">EASY RESUME MAKER</span>
     </a>
 
     <div class="flex items-center gap-2 flex-wrap">
@@ -279,19 +279,25 @@
         <span id="reality-badge-hint" class="hidden text-[10px] opacity-70">&bull; Click to Morph</span>
       </button>
 
-      <select id="admin-theme-switcher" onchange="setBlogTheme(this.value, true)" class="hidden cta-ghost text-[11px] font-mono-tech px-2.5 py-1.5 cursor-pointer focus:outline-none">
-        <option value="neptune-dream">1. Neptune Dream</option>
-        <option value="event-horizon">2. Event Horizon Chrome</option>
-        <option value="neotokyo-rainglass">3. Neo-Tokyo Rainglass</option>
-        <option value="ferrofluid-obsidian">4. Ferrofluid Obsidian</option>
-        <option value="solar-flare">5. Solar Flare Glass</option>
-        <option value="cryo-prism">6. Cryo-Prism Diamond</option>
-        <option value="kintsugi-gold">7. Kintsugi Seismic Gold</option>
-        <option value="lhc-collider">8. LHC Particle Collider</option>
-        <option value="abyssal-trench">9. Abyssal Trench Optics</option>
-        <option value="cymatics-monolith">10. Cymatics Monolith</option>
-        <option value="random">&infin; Random Mode</option>
-      </select>
+      <!-- Admin Live Theme Switcher + 1-Click Public Save -->
+      <div id="admin-controls-wrap" class="hidden flex items-center gap-1.5">
+        <select id="admin-theme-switcher" onchange="handleAdminThemePreview(this.value)" class="cta-ghost text-[11px] font-mono-tech px-2.5 py-1.5 cursor-pointer focus:outline-none">
+          <option value="neptune-dream">1. Neptune Dream</option>
+          <option value="event-horizon">2. Event Horizon Chrome</option>
+          <option value="neotokyo-rainglass">3. Neo-Tokyo Rainglass</option>
+          <option value="ferrofluid-obsidian">4. Ferrofluid Obsidian</option>
+          <option value="solar-flare">5. Solar Flare Glass</option>
+          <option value="cryo-prism">6. Cryo-Prism Diamond</option>
+          <option value="kintsugi-gold">7. Kintsugi Seismic Gold</option>
+          <option value="lhc-collider">8. LHC Particle Collider</option>
+          <option value="abyssal-trench">9. Abyssal Trench Optics</option>
+          <option value="cymatics-monolith">10. Cymatics Monolith</option>
+          <option value="random">&infin; Random Mode</option>
+        </select>
+        <button id="admin-save-public-btn" type="button" onclick="adminSavePublicTheme()" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold cursor-pointer transition">
+          Save Public
+        </button>
+      </div>
     </div>
   </header>
 
@@ -331,6 +337,8 @@
     let isRandomShiftMode = false;
     let isAdminPreview = false;
     let activeThemeId = "neptune-dream";
+    let currentRow = null;
+    let renderedCerts = [];
 
     const canvas = document.getElementById("physics-canvas");
     const ctx = canvas.getContext("2d", { alpha: true });
@@ -382,6 +390,8 @@
       if (themeId === "random") {
         isRandomShiftMode = true;
         themeId = pickNonRepeatingRandomTheme();
+      } else {
+        isRandomShiftMode = false;
       }
       const meta = BLOG_THEMES.find(t => t.id === themeId) || BLOG_THEMES[0];
       activeThemeId = meta.id;
@@ -399,17 +409,62 @@
       }
     }
 
+    function handleAdminThemePreview(val) {
+      setBlogTheme(val, true);
+    }
+
+    async function adminSavePublicTheme() {
+      if (!isAdminPreview || !supabaseClient || !currentRow) return;
+      const switcher = document.getElementById("admin-theme-switcher");
+      const btn = document.getElementById("admin-save-public-btn");
+      const chosen = switcher ? switcher.value : activeThemeId;
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        const updatedProfile = Object.assign({}, currentRow.profile_data || {}, { blogTheme: chosen });
+        const { data, error } = await supabaseClient
+          .from("resumes")
+          .update({ profile_data: updatedProfile, updated_at: new Date().toISOString() })
+          .eq("username", currentRow.username)
+          .select("username");
+
+        if (error) {
+          showToast("Save error: " + error.message);
+        } else if (!data || !data.length) {
+          showToast("Blocked by RLS — run Change 1 SQL in Supabase.");
+        } else {
+          currentRow.profile_data = updatedProfile;
+          showToast("Public theme saved: " + chosen);
+        }
+      } catch (e) {
+        showToast("Network error saving theme.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Public";
+      }
+    }
+
     function handleRealityBadgeClick(e) {
       if (e) e.stopPropagation();
       if (isRandomShiftMode || isAdminPreview) {
-        setBlogTheme(pickNonRepeatingRandomTheme(), true);
+        const nextId = pickNonRepeatingRandomTheme();
+        const prevRandom = isRandomShiftMode;
+        setBlogTheme(nextId, true);
+        isRandomShiftMode = prevRandom;
+        const hintEl = document.getElementById("reality-badge-hint");
+        if (hintEl) hintEl.classList.toggle("hidden", !(isRandomShiftMode || isAdminPreview));
       }
     }
 
     document.addEventListener("click", function (e) {
       if (!isRandomShiftMode) return;
       if (e.target.closest("a, button, input, select, textarea, img, #cert-lightbox")) return;
-      setBlogTheme(pickNonRepeatingRandomTheme(), true);
+      const nextId = pickNonRepeatingRandomTheme();
+      setBlogTheme(nextId, true);
+      isRandomShiftMode = true;
+      const hintEl = document.getElementById("reality-badge-hint");
+      if (hintEl) hintEl.classList.remove("hidden");
     });
 
     function initPhysicsState(theme) {
@@ -419,12 +474,9 @@
       if (theme === "neptune-dream") {
         const dropCount = mobile ? 30 : 58;
         S.diamonds = Array.from({ length: dropCount }, () => ({
-          x: Math.random() * W,
-          y: Math.random() * H,
-          vy: 1.6 + Math.random() * 2.8,
-          vx: -0.35 - Math.random() * 0.45,
-          len: 10 + Math.random() * 22,
-          alpha: 0.16 + Math.random() * 0.45,
+          x: Math.random() * W, y: Math.random() * H,
+          vy: 1.6 + Math.random() * 2.8, vx: -0.35 - Math.random() * 0.45,
+          len: 10 + Math.random() * 22, alpha: 0.16 + Math.random() * 0.45,
           phase: Math.random() * Math.PI * 2
         }));
       } else if (theme === "event-horizon") {
@@ -433,8 +485,7 @@
         S.orbiters = Array.from({ length: count }, () => {
           const a = 55 + Math.random() * maxR;
           return {
-            a,
-            b: a * (0.26 + Math.random() * 0.24),
+            a, b: a * (0.26 + Math.random() * 0.24),
             angle: Math.random() * Math.PI * 2,
             speed: (22 / Math.pow(a, 1.15)) * (0.8 + Math.random() * 0.4),
             size: 0.9 + Math.random() * 1.9,
@@ -443,18 +494,13 @@
         });
       } else if (theme === "neotokyo-rainglass") {
         S.bokeh = Array.from({ length: mobile ? 10 : 18 }, (_, i) => ({
-          x: Math.random() * W,
-          y: Math.random() * H,
-          r: 45 + Math.random() * 110,
+          x: Math.random() * W, y: Math.random() * H, r: 45 + Math.random() * 110,
           hue: i % 3 === 0 ? "244, 63, 94" : (i % 3 === 1 ? "56, 189, 248" : "251, 191, 36"),
           phase: Math.random() * Math.PI * 2
         }));
         S.drops = Array.from({ length: mobile ? 38 : 75 }, () => ({
-          x: Math.random() * W,
-          y: Math.random() * H,
-          r: 1.8 + Math.random() * 3.8,
-          vy: 0.4 + Math.random() * 1.6,
-          stall: Math.random() * 100
+          x: Math.random() * W, y: Math.random() * H,
+          r: 1.8 + Math.random() * 3.8, vy: 0.4 + Math.random() * 1.6, stall: Math.random() * 100
         }));
       } else if (theme === "ferrofluid-obsidian") {
         S.spacing = mobile ? 34 : 30;
@@ -462,32 +508,22 @@
         S.rows = Math.ceil(H / S.spacing) + 1;
       } else if (theme === "solar-flare") {
         S.loops = Array.from({ length: mobile ? 7 : 12 }, (_, i) => ({
-          x1: W * (0.05 + (i / 11) * 0.78),
-          span: 110 + Math.random() * 240,
-          height: 120 + Math.random() * (H * 0.42),
-          phase: Math.random() * Math.PI * 2,
+          x1: W * (0.05 + (i / 11) * 0.78), span: 110 + Math.random() * 240,
+          height: 120 + Math.random() * (H * 0.42), phase: Math.random() * Math.PI * 2,
           speed: 0.35 + Math.random() * 0.45
         }));
         S.sparks = Array.from({ length: mobile ? 45 : 85 }, () => ({
           loopIdx: Math.floor(Math.random() * (mobile ? 7 : 12)),
-          t: Math.random(),
-          dt: 0.002 + Math.random() * 0.005,
-          size: 1 + Math.random() * 2
+          t: Math.random(), dt: 0.002 + Math.random() * 0.005, size: 1 + Math.random() * 2
         }));
       } else if (theme === "cryo-prism") {
         S.shards = Array.from({ length: mobile ? 14 : 26 }, () => ({
-          x: Math.random() * W,
-          y: Math.random() * H,
-          r: 14 + Math.random() * 44,
-          rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 0.008,
+          x: Math.random() * W, y: Math.random() * H, r: 14 + Math.random() * 44,
+          rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.008,
           vy: -0.15 - Math.random() * 0.25
         }));
       } else if (theme === "kintsugi-gold") {
-        const pts = Array.from({ length: mobile ? 14 : 24 }, () => ({
-          x: Math.random() * W,
-          y: Math.random() * H
-        }));
+        const pts = Array.from({ length: mobile ? 14 : 24 }, () => ({ x: Math.random() * W, y: Math.random() * H }));
         S.edges = [];
         for (let i = 0; i < pts.length; i++) {
           let nearest = [];
@@ -503,37 +539,25 @@
         }
         S.pulses = Array.from({ length: mobile ? 36 : 70 }, () => ({
           edgeIdx: Math.floor(Math.random() * Math.max(1, S.edges.length)),
-          t: Math.random(),
-          v: 0.003 + Math.random() * 0.006
+          t: Math.random(), v: 0.003 + Math.random() * 0.006
         }));
       } else if (theme === "lhc-collider") {
         S.tracks = [];
         S.nextCollision = 0.2;
       } else if (theme === "abyssal-trench") {
         S.ribbons = Array.from({ length: mobile ? 3 : 5 }, (_, i) => ({
-          baseY: H * (0.18 + i * 0.17),
-          amp: 26 + Math.random() * 36,
-          freq: 0.004 + Math.random() * 0.003,
-          speed: 0.6 + Math.random() * 0.5,
-          phase: Math.random() * Math.PI * 2,
-          hue: i % 2 === 0 ? "45, 212, 191" : "56, 189, 248"
+          baseY: H * (0.18 + i * 0.17), amp: 26 + Math.random() * 36,
+          freq: 0.004 + Math.random() * 0.003, speed: 0.6 + Math.random() * 0.5,
+          phase: Math.random() * Math.PI * 2, hue: i % 2 === 0 ? "45, 212, 191" : "56, 189, 248"
         }));
         S.motes = Array.from({ length: mobile ? 32 : 60 }, () => ({
-          x: Math.random() * W,
-          y: Math.random() * H,
-          r: 1 + Math.random() * 2.2,
-          vy: -0.18 - Math.random() * 0.35,
-          phase: Math.random() * Math.PI * 2
+          x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.2,
+          vy: -0.18 - Math.random() * 0.35, phase: Math.random() * Math.PI * 2
         }));
       } else if (theme === "cymatics-monolith") {
         const count = mobile ? 170 : 320;
         S.modes = [[3, 5], [4, 7], [2, 6], [5, 8], [3, 7]];
-        S.grains = Array.from({ length: count }, () => ({
-          x: Math.random(),
-          y: Math.random(),
-          vx: 0,
-          vy: 0
-        }));
+        S.grains = Array.from({ length: count }, () => ({ x: Math.random(), y: Math.random(), vx: 0, vy: 0 }));
       }
     }
 
@@ -547,10 +571,8 @@
 
       if (activeThemeId === "neptune-dream") {
         ctx.clearRect(0, 0, W, H);
-        const cx = W * 0.5;
-        const cy = H * 0.36;
+        const cx = W * 0.5, cy = H * 0.36;
         const breath = 0.88 + 0.12 * Math.sin(simTime * 0.7);
-
         const divineGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(W, H) * 0.52 * breath);
         divineGrad.addColorStop(0, "rgba(226, 244, 255, 0.22)");
         divineGrad.addColorStop(0.22, "rgba(56, 189, 248, 0.22)");
@@ -568,8 +590,7 @@
             const pull = Math.exp(-Math.pow((x - ax) / 240, 2)) * ((ay - baseY) * 0.14);
             const y = baseY
               + Math.sin(x * 0.0032 + simTime * (0.45 + w * 0.11) + w * 1.4) * (36 + w * 6)
-              + Math.cos(x * 0.0075 - simTime * 0.32 + w) * 16
-              + pull;
+              + Math.cos(x * 0.0075 - simTime * 0.32 + w) * 16 + pull;
             if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
           const lg = ctx.createLinearGradient(0, baseY - 50, W, baseY + 50);
@@ -582,10 +603,8 @@
           ctx.lineWidth = w % 2 === 0 ? 2.2 : 1.1;
           ctx.stroke();
         }
-
         for (const d of S.diamonds) {
-          d.x += d.vx;
-          d.y += d.vy;
+          d.x += d.vx; d.y += d.vy;
           if (d.y > H + 30) { d.y = -20; d.x = Math.random() * W; }
           if (d.x < -20) d.x = W + 20;
           const glint = 0.55 + 0.45 * Math.sin(simTime * 5 + d.phase);
@@ -601,45 +620,33 @@
       } else if (activeThemeId === "event-horizon") {
         ctx.fillStyle = "rgba(4, 4, 6, 0.24)";
         ctx.fillRect(0, 0, W, H);
-        const cx = W * 0.5;
-        const cy = H * 0.46;
-
+        const cx = W * 0.5, cy = H * 0.46;
         const ringR = Math.min(W, H) * 0.11;
         const g = ctx.createRadialGradient(cx, cy, ringR * 0.85, cx, cy, ringR * 2.6);
         g.addColorStop(0, "rgba(255, 248, 225, 0.36)");
         g.addColorStop(0.25, "rgba(251, 191, 36, 0.18)");
         g.addColorStop(1, "rgba(4, 4, 6, 0)");
         ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(cx, cy, ringR * 2.6, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, ringR * 2.6, 0, Math.PI * 2); ctx.fill();
 
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
         for (const p of S.orbiters) {
           p.angle += p.speed * dt * 2.4;
-          const ox = Math.cos(p.angle) * p.a;
-          const oy = Math.sin(p.angle) * p.b;
+          const ox = Math.cos(p.angle) * p.a, oy = Math.sin(p.angle) * p.b;
           const cosT = Math.cos(p.tilt), sinT = Math.sin(p.tilt);
-          const x = cx + ox * cosT - oy * sinT;
-          const y = cy + ox * sinT + oy * cosT;
+          const x = cx + ox * cosT - oy * sinT, y = cy + ox * sinT + oy * cosT;
           const doppler = 0.5 + 0.5 * Math.cos(p.angle);
           ctx.fillStyle = doppler > 0.65
             ? `rgba(255, 245, 215, ${0.4 + doppler * 0.5})`
             : `rgba(186, 206, 232, ${0.22 + doppler * 0.4})`;
-          ctx.beginPath();
-          ctx.arc(x, y, p.size, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(x, y, p.size, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
 
         ctx.fillStyle = "#020203";
-        ctx.beginPath();
-        ctx.arc(cx, cy, ringR * 0.88, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255, 232, 179, 0.55)";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, ringR * 0.88, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(255, 232, 179, 0.55)"; ctx.lineWidth = 1.2; ctx.stroke();
 
       } else if (activeThemeId === "neotokyo-rainglass") {
         ctx.clearRect(0, 0, W, H);
@@ -650,9 +657,7 @@
           grad.addColorStop(0.55, `rgba(${b.hue}, 0.08)`);
           grad.addColorStop(1, "rgba(7, 8, 18, 0)");
           ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(b.x, b.y, b.r * pulse, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r * pulse, 0, Math.PI * 2); ctx.fill();
         }
         for (const d of S.drops) {
           d.stall -= dt * 30;
@@ -662,23 +667,12 @@
             if (Math.random() < 0.015) d.stall = 20 + Math.random() * 55;
           }
           if (d.y > H + 20) { d.y = -15; d.x = Math.random() * W; }
-
-          ctx.strokeStyle = "rgba(186, 230, 253, 0.08)";
-          ctx.lineWidth = d.r * 0.55;
-          ctx.beginPath();
-          ctx.moveTo(d.x, d.y);
-          ctx.lineTo(d.x, d.y - d.r * 9);
-          ctx.stroke();
-
+          ctx.strokeStyle = "rgba(186, 230, 253, 0.08)"; ctx.lineWidth = d.r * 0.55;
+          ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x, d.y - d.r * 9); ctx.stroke();
           ctx.fillStyle = "rgba(226, 232, 240, 0.14)";
-          ctx.beginPath();
-          ctx.ellipse(d.x, d.y, d.r * 0.82, d.r * 1.15, 0, 0, Math.PI * 2);
-          ctx.fill();
-
+          ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r * 0.82, d.r * 1.15, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
-          ctx.beginPath();
-          ctx.arc(d.x - d.r * 0.25, d.y - d.r * 0.3, d.r * 0.28, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(d.x - d.r * 0.25, d.y - d.r * 0.3, d.r * 0.28, 0, Math.PI * 2); ctx.fill();
         }
 
       } else if (activeThemeId === "ferrofluid-obsidian") {
@@ -691,21 +685,17 @@
         ctx.lineWidth = 1.3;
         for (let r = 0; r < S.rows; r++) {
           for (let c = 0; c < S.cols; c++) {
-            const x = c * S.spacing;
-            const y = r * S.spacing;
+            const x = c * S.spacing, y = r * S.spacing;
             let bx = 0, by = 0;
             for (const p of poles) {
               const dx = p.x - x, dy = p.y - y;
-              const d2 = dx * dx + dy * dy + 1600;
-              const f = (p.strength * 9000) / d2;
-              bx += dx * f;
-              by += dy * f;
+              const f = (p.strength * 9000) / (dx * dx + dy * dy + 1600);
+              bx += dx * f; by += dy * f;
             }
             const mag = Math.min(1, Math.hypot(bx, by) * 0.06);
             const ang = Math.atan2(by, bx);
             const len = 5 + mag * 14;
-            const alpha = 0.12 + mag * 0.62;
-            ctx.strokeStyle = `rgba(228, 228, 231, ${alpha})`;
+            ctx.strokeStyle = `rgba(228, 228, 231, ${0.12 + mag * 0.62})`;
             ctx.beginPath();
             ctx.moveTo(x - Math.cos(ang) * len * 0.4, y - Math.sin(ang) * len * 0.4);
             ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
@@ -719,22 +709,16 @@
         hg.addColorStop(0, "rgba(12, 5, 3, 0)");
         hg.addColorStop(0.7, "rgba(234, 88, 12, 0.16)");
         hg.addColorStop(1, "rgba(251, 146, 60, 0.32)");
-        ctx.fillStyle = hg;
-        ctx.fillRect(0, H * 0.55, W, H * 0.45);
+        ctx.fillStyle = hg; ctx.fillRect(0, H * 0.55, W, H * 0.45);
 
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
         for (const l of S.loops) {
           const lift = l.height * (0.7 + 0.3 * Math.sin(simTime * l.speed + l.phase));
           const x2 = l.x1 + l.span;
           const cx = l.x1 + l.span * 0.5 + Math.sin(simTime * 0.7 + l.phase) * 35;
           const cy = H - lift;
-          ctx.strokeStyle = "rgba(251, 146, 60, 0.24)";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(l.x1, H + 10);
-          ctx.quadraticCurveTo(cx, cy, x2, H + 10);
-          ctx.stroke();
+          ctx.strokeStyle = "rgba(251, 146, 60, 0.24)"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(l.x1, H + 10); ctx.quadraticCurveTo(cx, cy, x2, H + 10); ctx.stroke();
         }
         for (const sp of S.sparks) {
           const l = S.loops[sp.loopIdx % S.loops.length];
@@ -747,18 +731,14 @@
           const px = inv * inv * l.x1 + 2 * inv * sp.t * cx + sp.t * sp.t * x2;
           const py = inv * inv * (H + 10) + 2 * inv * sp.t * cy + sp.t * sp.t * (H + 10);
           ctx.fillStyle = "rgba(254, 240, 138, 0.75)";
-          ctx.beginPath();
-          ctx.arc(px, py, sp.size, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(px, py, sp.size, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
 
       } else if (activeThemeId === "cryo-prism") {
         ctx.clearRect(0, 0, W, H);
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        const cx = W * 0.5, cy = H * 0.4;
-        const beamAng = simTime * 0.14;
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        const cx = W * 0.5, cy = H * 0.4, beamAng = simTime * 0.14;
         const channels = [
           { off: -0.025, col: "rgba(244, 63, 94, 0.12)" },
           { off: 0, col: "rgba(224, 242, 254, 0.18)" },
@@ -767,121 +747,74 @@
         for (let b = 0; b < 5; b++) {
           const base = beamAng + (b / 5) * Math.PI * 2;
           for (const ch of channels) {
-            ctx.strokeStyle = ch.col;
-            ctx.lineWidth = 26;
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
+            ctx.strokeStyle = ch.col; ctx.lineWidth = 26;
+            ctx.beginPath(); ctx.moveTo(cx, cy);
             ctx.lineTo(cx + Math.cos(base + ch.off) * Math.max(W, H), cy + Math.sin(base + ch.off) * Math.max(W, H));
             ctx.stroke();
           }
         }
         for (const sh of S.shards) {
-          sh.rot += sh.vrot;
-          sh.y += sh.vy;
+          sh.rot += sh.vrot; sh.y += sh.vy;
           if (sh.y < -60) { sh.y = H + 60; sh.x = Math.random() * W; }
-          ctx.save();
-          ctx.translate(sh.x, sh.y);
-          ctx.rotate(sh.rot);
-          ctx.strokeStyle = "rgba(224, 242, 254, 0.25)";
-          ctx.lineWidth = 1;
+          ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot);
+          ctx.strokeStyle = "rgba(224, 242, 254, 0.25)"; ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(0, -sh.r);
-          ctx.lineTo(sh.r * 0.65, 0);
-          ctx.lineTo(0, sh.r);
-          ctx.lineTo(-sh.r * 0.65, 0);
-          ctx.closePath();
-          ctx.stroke();
-          ctx.restore();
+          ctx.moveTo(0, -sh.r); ctx.lineTo(sh.r * 0.65, 0); ctx.lineTo(0, sh.r); ctx.lineTo(-sh.r * 0.65, 0);
+          ctx.closePath(); ctx.stroke(); ctx.restore();
         }
         ctx.restore();
 
       } else if (activeThemeId === "kintsugi-gold") {
         ctx.clearRect(0, 0, W, H);
-        ctx.strokeStyle = "rgba(234, 179, 8, 0.2)";
-        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = "rgba(234, 179, 8, 0.2)"; ctx.lineWidth = 1.1;
         ctx.beginPath();
-        for (const e of S.edges) {
-          ctx.moveTo(e.x1, e.y1);
-          ctx.lineTo(e.x2, e.y2);
-        }
+        for (const e of S.edges) { ctx.moveTo(e.x1, e.y1); ctx.lineTo(e.x2, e.y2); }
         ctx.stroke();
-
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
         for (const p of S.pulses) {
           const e = S.edges[p.edgeIdx];
           if (!e) continue;
           p.t += p.v;
-          if (p.t >= 1) {
-            p.t = 0;
-            p.edgeIdx = Math.floor(Math.random() * S.edges.length);
-          }
-          const x = e.x1 + (e.x2 - e.x1) * p.t;
-          const y = e.y1 + (e.y2 - e.y1) * p.t;
+          if (p.t >= 1) { p.t = 0; p.edgeIdx = Math.floor(Math.random() * S.edges.length); }
+          const x = e.x1 + (e.x2 - e.x1) * p.t, y = e.y1 + (e.y2 - e.y1) * p.t;
           const g = ctx.createRadialGradient(x, y, 0.5, x, y, 11);
           g.addColorStop(0, "rgba(254, 249, 195, 0.92)");
           g.addColorStop(0.4, "rgba(234, 179, 8, 0.45)");
           g.addColorStop(1, "rgba(234, 179, 8, 0)");
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(x, y, 11, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
 
       } else if (activeThemeId === "lhc-collider") {
-        ctx.fillStyle = "rgba(4, 8, 17, 0.14)";
-        ctx.fillRect(0, 0, W, H);
-
-        ctx.strokeStyle = "rgba(34, 211, 238, 0.08)";
-        ctx.lineWidth = 1;
+        ctx.fillStyle = "rgba(4, 8, 17, 0.14)"; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "rgba(34, 211, 238, 0.08)"; ctx.lineWidth = 1;
         const cx = W * 0.5, cy = H * 0.46;
         for (let r = 80; r < Math.max(W, H) * 0.55; r += 90) {
-          ctx.beginPath();
-          ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
         }
-
         S.nextCollision -= dt;
         if (S.nextCollision <= 0) {
           S.nextCollision = 2.6;
           const burst = W < 640 ? 18 : 30;
           for (let i = 0; i < burst; i++) {
-            const ang = Math.random() * Math.PI * 2;
-            const spd = 2.2 + Math.random() * 4.5;
+            const ang = Math.random() * Math.PI * 2, spd = 2.2 + Math.random() * 4.5;
             S.tracks.push({
-              x: cx,
-              y: cy,
-              vx: Math.cos(ang) * spd,
-              vy: Math.sin(ang) * spd,
+              x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
               charge: (Math.random() > 0.5 ? 1 : -1) * (0.014 + Math.random() * 0.025),
-              life: 1,
-              col: i % 3 === 0 ? "244, 114, 182" : "34, 211, 238"
+              life: 1, col: i % 3 === 0 ? "244, 114, 182" : "34, 211, 238"
             });
           }
         }
-
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
         for (let i = S.tracks.length - 1; i >= 0; i--) {
           const t = S.tracks[i];
           const ox = t.x, oy = t.y;
           const cosC = Math.cos(t.charge), sinC = Math.sin(t.charge);
-          const nvx = t.vx * cosC - t.vy * sinC;
-          const nvy = t.vx * sinC + t.vy * cosC;
-          t.vx = nvx * 0.992;
-          t.vy = nvy * 0.992;
-          t.x += t.vx;
-          t.y += t.vy;
-          t.life -= dt * 0.42;
-
-          ctx.strokeStyle = `rgba(${t.col}, ${Math.max(0, t.life) * 0.78})`;
-          ctx.lineWidth = 1.3;
-          ctx.beginPath();
-          ctx.moveTo(ox, oy);
-          ctx.lineTo(t.x, t.y);
-          ctx.stroke();
-
+          const nvx = t.vx * cosC - t.vy * sinC, nvy = t.vx * sinC + t.vy * cosC;
+          t.vx = nvx * 0.992; t.vy = nvy * 0.992;
+          t.x += t.vx; t.y += t.vy; t.life -= dt * 0.42;
+          ctx.strokeStyle = `rgba(${t.col}, ${Math.max(0, t.life) * 0.78})`; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(t.x, t.y); ctx.stroke();
           if (t.life <= 0) S.tracks.splice(i, 1);
         }
         ctx.restore();
@@ -894,47 +827,33 @@
           sg.addColorStop(0, "rgba(45, 212, 191, 0.13)");
           sg.addColorStop(1, "rgba(1, 10, 15, 0)");
           ctx.fillStyle = sg;
-          ctx.beginPath();
-          ctx.moveTo(sx - 45, 0);
-          ctx.lineTo(sx + 45, 0);
-          ctx.lineTo(sx + 170, H);
-          ctx.lineTo(sx - 10, H);
-          ctx.closePath();
-          ctx.fill();
+          ctx.beginPath(); ctx.moveTo(sx - 45, 0); ctx.lineTo(sx + 45, 0); ctx.lineTo(sx + 170, H); ctx.lineTo(sx - 10, H);
+          ctx.closePath(); ctx.fill();
         }
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
         for (const rb of S.ribbons) {
           ctx.beginPath();
           for (let x = 0; x <= W; x += 20) {
             const y = rb.baseY + Math.sin(x * rb.freq + simTime * rb.speed + rb.phase) * rb.amp;
             if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
-          ctx.strokeStyle = `rgba(${rb.hue}, 0.28)`;
-          ctx.lineWidth = 2;
-          ctx.stroke();
+          ctx.strokeStyle = `rgba(${rb.hue}, 0.28)`; ctx.lineWidth = 2; ctx.stroke();
         }
         for (const m of S.motes) {
-          m.y += m.vy;
-          m.x += Math.sin(simTime + m.phase) * 0.3;
+          m.y += m.vy; m.x += Math.sin(simTime + m.phase) * 0.3;
           if (m.y < -10) { m.y = H + 10; m.x = Math.random() * W; }
           const glow = 0.4 + 0.6 * Math.sin(simTime * 2.5 + m.phase);
           ctx.fillStyle = `rgba(153, 246, 228, ${glow * 0.55})`;
-          ctx.beginPath();
-          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
 
       } else if (activeThemeId === "cymatics-monolith") {
-        ctx.fillStyle = "rgba(10, 11, 13, 0.28)";
-        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "rgba(10, 11, 13, 0.28)"; ctx.fillRect(0, 0, W, H);
         const modeIdx = Math.floor(simTime / 5.5) % S.modes.length;
         const [n, m] = S.modes[modeIdx];
         const size = Math.min(W, H) * 0.9;
-        const ox = (W - size) * 0.5;
-        const oy = (H - size) * 0.5;
-
+        const ox = (W - size) * 0.5, oy = (H - size) * 0.5;
         ctx.fillStyle = "rgba(228, 228, 231, 0.72)";
         for (const g of S.grains) {
           const val = Math.cos(n * Math.PI * g.x) * Math.cos(m * Math.PI * g.y)
@@ -944,13 +863,11 @@
                        - Math.cos(m * Math.PI * (g.x + eps)) * Math.cos(n * Math.PI * g.y)) - val;
           const dyVal = (Math.cos(n * Math.PI * g.x) * Math.cos(m * Math.PI * (g.y + eps))
                        - Math.cos(m * Math.PI * g.x) * Math.cos(n * Math.PI * (g.y + eps))) - val;
-
           const jitter = Math.abs(val) * 0.0038;
           g.vx = g.vx * 0.84 - val * dxVal * 0.07 + (Math.random() - 0.5) * jitter;
           g.vy = g.vy * 0.84 - val * dyVal * 0.07 + (Math.random() - 0.5) * jitter;
           g.x = (g.x + g.vx + 1) % 1;
           g.y = (g.y + g.vy + 1) % 1;
-
           ctx.fillRect(ox + g.x * size, oy + g.y * size, 1.8, 1.8);
         }
       }
@@ -959,8 +876,9 @@
     }
 
     const cfg = window.APP_CONFIG || {};
-    const siteName = cfg.SITE_NAME || "ScanCV";
+    const siteName = cfg.SITE_NAME || "EASY RESUME MAKER";
     const ADMIN_EMAILS = ["aryandebnath87@gmail.com"];
+    const ADMIN_UIDS = ["36e4e174-0bf7-4b94-b55e-38a7801e2b9d"];
     document.querySelectorAll(".brand-name").forEach(el => el.textContent = siteName);
 
     let supabaseClient = null;
@@ -984,12 +902,14 @@
       t.textContent = msg;
       t.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3000);
     }
 
-    function openCertLightbox(imgSrc, title) {
-      document.getElementById("lightbox-img").src = imgSrc;
-      document.getElementById("lightbox-caption").textContent = title || "Certificate Proof";
+    function openCertLightboxByIndex(idx) {
+      const item = renderedCerts[idx];
+      if (!item || !item.imageDataUrl) return;
+      document.getElementById("lightbox-img").src = item.imageDataUrl;
+      document.getElementById("lightbox-caption").textContent = item.title || "Certificate Proof";
       document.getElementById("cert-lightbox").classList.remove("hidden");
     }
 
@@ -1010,7 +930,7 @@
           <h1 class="text-2xl sm:text-3xl font-head font-extrabold">${esc(title)}</h1>
           <p class="text-sm text-muted leading-relaxed">${esc(message)}</p>
           <div class="pt-2 flex flex-wrap justify-center gap-3">
-            <a href="/builder.html" class="cta-primary px-5 py-2.5 text-xs font-extrabold">Open CV Builder &amp; Upgrade &rarr;</a>
+            <a href="/builder" class="cta-primary px-5 py-2.5 text-xs font-extrabold">Open CV Builder &amp; Upgrade &rarr;</a>
             <a href="/" class="cta-ghost px-5 py-2.5 text-xs font-bold">Back to Home</a>
           </div>
         </div>
@@ -1026,6 +946,7 @@
       const certs = Array.isArray(profile.certificates)
         ? profile.certificates.filter(c => c && (c.title || c.issuer || c.proofUrl || c.imageDataUrl))
         : [];
+      renderedCerts = certs;
 
       document.title = fullName + " — " + siteName + " Digital Blog";
 
@@ -1057,7 +978,7 @@
                   ${c.issuer ? `<div class="text-xs text-muted">${esc(c.issuer)}</div>` : ""}
                 </div>
                 ${c.imageDataUrl ? `
-                  <button type="button" onclick="openCertLightbox('${c.imageDataUrl}', '${esc(c.title || "Certificate Proof").replace(/'/g, "\\'")}')" class="block w-full overflow-hidden rounded-lg border cursor-zoom-in group" style="border-color: var(--border-hairline);">
+                  <button type="button" onclick="openCertLightboxByIndex(${idx})" class="block w-full overflow-hidden rounded-lg border cursor-zoom-in group" style="border-color: var(--border-hairline);">
                     <img src="${c.imageDataUrl}" alt="${esc(c.title || "Certificate")}" class="w-full h-36 object-cover group-hover:scale-105 transition duration-300" />
                   </button>
                 ` : ""}
@@ -1136,7 +1057,7 @@
             <p class="text-[11px] font-mono-tech text-muted">
               ${isRandomShiftMode ? "Random Quantum Shift Active — Click anywhere on the background to experience another physics reality." : ("Powered by " + esc(siteName) + " Hyper-Realistic Identity Engine")}
             </p>
-            <a href="/builder.html" class="inline-block text-xs font-bold hover:underline" style="color: var(--accent);">
+            <a href="/builder" class="inline-block text-xs font-bold hover:underline" style="color: var(--accent);">
               Build Your Own QR Digital Blog &rarr;
             </a>
           </footer>
@@ -1166,10 +1087,10 @@
         const { data: sess } = await supabaseClient.auth.getSession();
         const u = sess && sess.session ? sess.session.user : null;
         const email = (u && u.email ? u.email : "").trim().toLowerCase();
-        if (u && (ADMIN_EMAILS.includes(email) || (cfg.ADMIN_USER_ID && u.id === cfg.ADMIN_USER_ID))) {
+        if (u && (ADMIN_EMAILS.includes(email) || ADMIN_UIDS.includes(u.id))) {
           isAdminPreview = true;
-          const switcher = document.getElementById("admin-theme-switcher");
-          if (switcher) switcher.classList.remove("hidden");
+          const wrap = document.getElementById("admin-controls-wrap");
+          if (wrap) wrap.classList.remove("hidden");
         }
       } catch (e) {}
 
@@ -1184,6 +1105,7 @@
         return;
       }
 
+      currentRow = row;
       const isPaidActive = Boolean(row.is_qr_active) && Boolean(row.expires_at) && (new Date(row.expires_at).getTime() > Date.now());
       const chosenTheme = (row.profile_data && row.profile_data.blogTheme) || "neptune-dream";
 
