@@ -31,7 +31,6 @@
       --font-body: 'Inter', sans-serif;
     }
 
-    /* 1. GALACTIC STAR-MAP REVEAL */
     html[data-theme="galactic-starmap"] {
       --bg-app: #050816;
       --bg-header: rgba(8, 13, 34, 0.86);
@@ -50,7 +49,6 @@
       --font-display: 'Orbitron', 'Inter', sans-serif;
     }
 
-    /* 2. PIXEL COMIC */
     html[data-theme="pixel-comic"] {
       --bg-app: #fff3b0;
       --bg-header: #ffffff;
@@ -69,7 +67,6 @@
       --font-display: 'Silkscreen', monospace;
     }
 
-    /* 3. CYBER-VEDIC ASTRA */
     html[data-theme="cyber-vedic"] {
       --bg-app: #12091c;
       --bg-header: rgba(24, 11, 38, 0.88);
@@ -88,7 +85,6 @@
       --font-display: 'Cinzel', Georgia, serif;
     }
 
-    /* 4. BIOLUMINESCENT ABYSS */
     html[data-theme="bio-abyss"] {
       --bg-app: #021318;
       --bg-header: rgba(3, 25, 32, 0.88);
@@ -107,7 +103,6 @@
       --font-display: 'Orbitron', 'Inter', sans-serif;
     }
 
-    /* 5. CHRONO-BLUEPRINT 2027 */
     html[data-theme="chrono-blueprint"] {
       --bg-app: #082046;
       --bg-header: rgba(9, 36, 78, 0.92);
@@ -126,7 +121,6 @@
       --font-display: 'JetBrains Mono', monospace;
     }
 
-    /* 6. Y3K LIQUID CHROME */
     html[data-theme="y3k-chrome"] {
       --bg-app: #11131a;
       --bg-header: rgba(22, 25, 36, 0.88);
@@ -145,7 +139,6 @@
       --font-display: 'Orbitron', 'Inter', sans-serif;
     }
 
-    /* 7. SOLARIS PAPER-ORIGAMI */
     html[data-theme="solaris-origami"] {
       --bg-app: #f7efe2;
       --bg-header: rgba(255, 251, 244, 0.94);
@@ -164,7 +157,6 @@
       --font-display: 'Merriweather', Georgia, serif;
     }
 
-    /* 8. QUANTUM GLITCH MATRIX */
     html[data-theme="quantum-matrix"] {
       --bg-app: #030905;
       --bg-header: rgba(5, 16, 9, 0.92);
@@ -252,11 +244,8 @@
       border: var(--border-width) solid var(--border-ui);
       border-radius: calc(var(--radius-ui) * 0.75);
     }
-    .ui-ghost-btn:hover {
-      filter: brightness(1.12);
-    }
+    .ui-ghost-btn:hover { filter: brightness(1.12); }
 
-    /* Pixel Comic Halftone & Hard Shadow */
     html[data-theme="pixel-comic"] body {
       background-image: radial-gradient(rgba(17, 17, 17, 0.14) 1.5px, transparent 1.5px);
       background-size: 14px 14px;
@@ -271,7 +260,6 @@
       box-shadow: 1px 1px 0px #111111;
     }
 
-    /* Hypergraphics Folding-Down Reality Selector */
     .reality-fold-wrap { perspective: 1100px; }
     .reality-fold-panel {
       transform-origin: top center;
@@ -298,16 +286,9 @@
       color: var(--text-main);
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
-    .reality-tile:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent-ui);
-    }
-    .reality-tile.active-reality {
-      border-color: var(--accent-ui);
-      box-shadow: 0 0 0 2px var(--accent-ui);
-    }
+    .reality-tile:hover { transform: translateY(-2px); border-color: var(--accent-ui); }
+    .reality-tile.active-reality { border-color: var(--accent-ui); box-shadow: 0 0 0 2px var(--accent-ui); }
 
-    /* Mobile iOS Anti-Zoom */
     @media (max-width: 640px) {
       #quick-login-bar input,
       #editor-pane input[type="text"],
@@ -318,7 +299,6 @@
       }
     }
 
-    /* Protect A4 Sheet from UI Theme Overrides */
     #cv-sheet {
       width: 210mm;
       min-height: 297mm;
@@ -340,10 +320,7 @@
       flex-shrink: 0;
     }
 
-    @page {
-      size: A4 portrait;
-      margin: 0;
-    }
+    @page { size: A4 portrait; margin: 0; }
     @media print {
       html, body {
         margin: 0 !important;
@@ -384,14 +361,12 @@
 </head>
 <body class="min-h-screen flex flex-col relative overflow-x-hidden">
 
-  <!-- Animated Hypergraphics Reality Canvas (Hidden on Print) -->
   <canvas id="reality-canvas" class="no-print fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
   <!-- Top Toolbar -->
   <header class="no-print ui-header sticky top-0 z-30">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
 
-      <!-- Left: Brand + Reality Folder + Desktop Layout Controls -->
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <a href="/" class="flex items-center gap-2 font-extrabold text-sm sm:text-base shrink-0">
           <span class="w-7 h-7 rounded-lg ui-accent-btn flex items-center justify-center text-[11px] font-extrabold">QR</span>
@@ -406,7 +381,6 @@
             <span id="reality-chevron" class="text-[10px] transition-transform duration-300">&#9662;</span>
           </button>
 
-          <!-- Folding Dropdown Panel -->
           <div id="reality-folder-panel" class="reality-fold-panel fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-[58px] sm:top-[calc(100%+10px)] sm:w-[440px] max-h-[75vh] overflow-y-auto p-3.5 z-50">
             <div class="flex items-center justify-between mb-2.5 pb-2 border-b" style="border-color: var(--border-ui);">
               <div>
@@ -439,7 +413,6 @@
         </div>
       </div>
 
-      <!-- Right: Desktop Actions + Mobile Compact Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <span id="save-status" class="hidden xl:inline text-xs font-semibold ui-muted mr-1"></span>
 
@@ -459,7 +432,6 @@
           Export PDF
         </button>
 
-        <!-- Mobile Quick Menu Button -->
         <button id="mob-menu-btn" type="button" onclick="toggleMobileMenu()" aria-label="Menu" class="md:hidden ui-ghost-btn w-9 h-9 flex items-center justify-center text-base font-extrabold">
           &#9776;
         </button>
@@ -479,9 +451,9 @@
       </a>
     </div>
 
-    <!-- Immediate Quick Login / Sign Up Bar (Visible Whenever Logged Out) -->
+    <!-- Crash-Proof Quick Login / Sign Up Bar (No Native Form GET Reload) -->
     <div id="quick-login-bar" class="no-print border-t px-3 sm:px-5 py-2.5" style="border-color: var(--border-ui); background: var(--bg-panel);">
-      <form onsubmit="submitInlineAuth(event)" class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+      <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-2">
         <div class="flex items-center justify-between gap-2">
           <div class="text-xs font-bold">
             <span style="color: var(--accent-ui);">Account Login:</span>
@@ -490,19 +462,19 @@
           <button type="button" onclick="dismissQuickLoginBar()" class="lg:hidden text-[11px] font-bold ui-muted hover:underline shrink-0">Hide</button>
         </div>
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <input id="bar-email" type="email" required placeholder="Email address" class="text-xs px-3 py-2 sm:w-52 focus:outline-none" />
-          <input id="bar-password" type="password" required minlength="6" placeholder="Password (min 6)" class="text-xs px-3 py-2 sm:w-40 focus:outline-none" />
+          <input id="bar-email" type="email" autocomplete="email" onkeydown="handleBarEnter(event)" placeholder="Email address" class="text-xs px-3 py-2 sm:w-52 focus:outline-none" />
+          <input id="bar-password" type="password" autocomplete="current-password" onkeydown="handleBarEnter(event)" placeholder="Password (min 6)" class="text-xs px-3 py-2 sm:w-40 focus:outline-none" />
           <div class="flex items-center gap-1.5">
-            <button type="submit" data-mode="login" onclick="setInlineMode('login')" class="flex-1 sm:flex-none ui-accent-btn text-xs font-extrabold px-3.5 py-2 cursor-pointer">
+            <button id="bar-login-btn" type="button" onclick="runInlineAuth('login')" class="flex-1 sm:flex-none ui-accent-btn text-xs font-extrabold px-3.5 py-2 cursor-pointer">
               Login
             </button>
-            <button type="submit" data-mode="signup" onclick="setInlineMode('signup')" class="flex-1 sm:flex-none ui-ghost-btn text-xs font-bold px-3.5 py-2 cursor-pointer">
+            <button id="bar-signup-btn" type="button" onclick="runInlineAuth('signup')" class="flex-1 sm:flex-none ui-ghost-btn text-xs font-bold px-3.5 py-2 cursor-pointer">
               Sign Up
             </button>
             <button type="button" onclick="dismissQuickLoginBar()" class="hidden lg:inline-block text-[11px] font-bold ui-muted hover:underline px-1.5">Hide</button>
           </div>
         </div>
-      </form>
+      </div>
       <p id="bar-error" class="hidden max-w-[1600px] mx-auto mt-1.5 text-xs font-semibold text-rose-400"></p>
     </div>
 
@@ -523,7 +495,6 @@
     <!-- LEFT: Editor Panel -->
     <aside id="editor-pane" class="no-print ui-panel w-full lg:w-[460px] xl:w-[500px] border-r lg:h-[calc(100vh-58px)] lg:overflow-y-auto shrink-0">
 
-      <!-- Mobile Layout Switcher -->
       <div class="lg:hidden p-3 border-b flex gap-2" style="border-color: var(--border-ui);">
         <select onchange="setTemplate(this.value)" id="template-select-mob" class="flex-1 text-xs font-semibold px-2.5 py-2">
           <option value="fresher">Indian Fresher (Photo Box)</option>
@@ -538,7 +509,6 @@
         </select>
       </div>
 
-      <!-- Editor Tabs -->
       <div class="sticky top-0 z-10 flex ui-header">
         <button id="tab-cv-btn" type="button" onclick="switchEditorTab('cv')" class="flex-1 py-3 text-xs font-extrabold border-b-2" style="border-color: var(--accent-ui); color: var(--accent-ui);">
           Tab 1: CV Details
@@ -556,7 +526,6 @@
           <button type="button" onclick="clearForm()" class="text-xs font-extrabold underline shrink-0 ml-2" style="color: var(--accent-ui);">Clear All</button>
         </div>
 
-        <!-- Basic Info -->
         <div class="space-y-3">
           <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">1. Contact Details</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -586,7 +555,6 @@
             </div>
           </div>
 
-          <!-- Passport Photo Box Options -->
           <div class="ui-card p-3 space-y-2">
             <label class="block text-xs font-bold">Passport Photo Box (35mm &times; 45mm)</label>
             <div class="flex flex-wrap gap-2">
@@ -604,7 +572,6 @@
           </div>
         </div>
 
-        <!-- Professional Summary + AI Polish -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">2. Professional Summary</h3>
@@ -615,7 +582,6 @@
           <textarea id="in-summary" oninput="syncFromInputs()" rows="3" placeholder="Write 2-3 casual lines about yourself, then click Polish with AI..." class="w-full text-sm px-3 py-2 focus:outline-none"></textarea>
         </div>
 
-        <!-- Skills & Languages -->
         <div class="space-y-3">
           <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">3. Skills &amp; Languages</h3>
           <div>
@@ -628,7 +594,6 @@
           </div>
         </div>
 
-        <!-- Education Dynamic List -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">4. Education</h3>
@@ -637,7 +602,6 @@
           <div id="edu-list" class="space-y-3"></div>
         </div>
 
-        <!-- Projects Dynamic List -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">5. Projects / Practical Work</h3>
@@ -646,7 +610,6 @@
           <div id="proj-list" class="space-y-3"></div>
         </div>
 
-        <!-- Internships / Experience Dynamic List -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">6. Internships / Work Experience</h3>
@@ -655,13 +618,11 @@
           <div id="exp-list" class="space-y-3"></div>
         </div>
 
-        <!-- Certifications -->
         <div class="space-y-2">
           <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">7. Certifications &amp; Achievements</h3>
           <textarea id="in-certs" oninput="syncFromInputs()" rows="3" placeholder="Google Digital Marketing Certificate — Coursera (2025)" class="w-full text-sm px-3 py-2 focus:outline-none"></textarea>
         </div>
 
-        <!-- Indian Declaration Toggle -->
         <label class="ui-card flex items-center gap-2.5 p-3 cursor-pointer">
           <input id="in-declaration" type="checkbox" onchange="syncFromInputs()" class="w-4 h-4 accent-indigo-500" />
           <span class="text-xs font-semibold">Include Indian Formal Declaration &amp; Signature line at bottom</span>
@@ -688,13 +649,11 @@
           </div>
         </div>
 
-        <!-- QR Toggle -->
         <label class="ui-card flex items-center justify-between p-3 cursor-pointer">
           <span class="text-xs font-bold">Show Scannable QR Code in Preview</span>
           <input id="in-showQr" type="checkbox" checked onchange="syncFromInputs()" class="w-4 h-4 accent-indigo-500" />
         </label>
 
-        <!-- Username Slug -->
         <div>
           <label class="block text-xs font-bold mb-1">Choose Your Custom QR Blog Link</label>
           <div class="flex items-center overflow-hidden rounded-lg border" style="border-color: var(--border-ui); background: var(--bg-input);">
@@ -726,7 +685,7 @@
           </select>
         </div>
 
-        <!-- ADMIN ONLY: Remote Public Blog Theme Controller (Change Any User's Public Blog Theme) -->
+        <!-- ADMIN ONLY: Remote Public Blog Theme Controller -->
         <div id="admin-theme-panel" class="hidden ui-card p-4 space-y-3 border-amber-400/60">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -786,7 +745,6 @@
           </div>
         </div>
 
-        <!-- Story + AI -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <label class="text-xs font-bold">Short Digital Blog Intro (Story &amp; Journey)</label>
@@ -797,7 +755,6 @@
           <textarea id="in-story" oninput="syncFromInputs()" rows="4" placeholder="Share your short digital blog introduction—who you are, what sparked your interest, and how you work..." class="w-full text-sm px-3 py-2 focus:outline-none"></textarea>
         </div>
 
-        <!-- Why Hire Me + AI -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <label class="text-xs font-bold">Why Companies Should Hire Me</label>
@@ -808,13 +765,11 @@
           <textarea id="in-whyHireMe" oninput="syncFromInputs()" rows="3" placeholder="What attitude, reliability, or fast learning makes you worth hiring even as a fresher?" class="w-full text-sm px-3 py-2 focus:outline-none"></textarea>
         </div>
 
-        <!-- Expectations -->
         <div class="space-y-1.5">
           <label class="block text-xs font-bold">Role Expectations &amp; Career Goals</label>
           <textarea id="in-expectations" oninput="syncFromInputs()" rows="2" placeholder="e.g. Looking for a full-time entry-level role in Kolkata or Remote where I can learn fast and contribute to team targets." class="w-full text-sm px-3 py-2 focus:outline-none"></textarea>
         </div>
 
-        <!-- Certificates & Credibility Showcase -->
         <div class="space-y-3 pt-1">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -848,7 +803,7 @@
     </section>
   </div>
 
-  <!-- Digital Blog + QR Scanner Paywall Modal (1 Year · #Renewable) -->
+  <!-- Digital Blog + QR Scanner Paywall Modal -->
   <div id="blog-paywall-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white text-slate-900 rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative">
       <button type="button" onclick="window.closeModal('blog-paywall-modal')" aria-label="Close" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xl font-bold">&times;</button>
@@ -873,7 +828,7 @@
     </div>
   </div>
 
-  <!-- Auth Modal -->
+  <!-- Auth Modal (Crash-Proof Button Handler) -->
   <div id="auth-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white text-slate-900 rounded-2xl shadow-2xl max-w-sm w-full p-6 relative">
       <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
@@ -884,24 +839,24 @@
       <h2 id="auth-heading" class="text-lg font-extrabold text-slate-900">Save Your CV &amp; Blog Draft</h2>
       <p class="text-xs text-slate-500 mt-1">Free account to save your CV &amp; blog draft. Instant access—no email wait.</p>
 
-      <form onsubmit="submitAuth(event)" class="mt-4 space-y-3">
+      <div class="mt-4 space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
-          <input id="auth-email" type="email" required placeholder="you@gmail.com" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          <input id="auth-email" type="email" autocomplete="email" onkeydown="handleModalEnter(event)" placeholder="you@gmail.com" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Password (min 6 characters)</label>
-          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          <input id="auth-password" type="password" autocomplete="current-password" onkeydown="handleModalEnter(event)" placeholder="••••••••" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
         </div>
         <p id="auth-error" class="hidden text-xs text-red-600 font-medium bg-red-50 p-2.5 rounded-lg border border-red-200"></p>
-        <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
+        <button id="auth-submit-btn" type="button" onclick="runModalAuth()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
           Create Free Account &rarr;
         </button>
-      </form>
+      </div>
     </div>
   </div>
 
-  <!-- Single-Price E-Book Checkout Modal -->
+  <!-- E-Book Checkout Modal -->
   <div id="ebook-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white text-slate-900 rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative my-auto">
       <button type="button" onclick="window.closeModal('ebook-modal')" aria-label="Close" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xl font-bold shadow-sm">&times;</button>
@@ -940,7 +895,7 @@
 
   <script>
     /* ============================================================
-       HYPERGRAPHICS 8-REALITY WORKSPACE ENGINE (2027 EDITION)
+       HYPERGRAPHICS 8-REALITY WORKSPACE ENGINE
     ============================================================ */
     const REALITIES = [
       { id: "galactic-starmap", name: "Star-Map Reveal", short: "Star-Map", vibe: "Living constellation cosmos", icon: "🌌", swatch: "linear-gradient(135deg, #050816 0%, #38bdf8 55%, #c084fc 100%)" },
@@ -1028,7 +983,6 @@
       drawer.classList.toggle("hidden", !open);
     }
 
-    /* Live Canvas Renderer for 8 Workspace Realities */
     const rCanvas = document.getElementById("reality-canvas");
     const rCtx = rCanvas ? rCanvas.getContext("2d") : null;
     let rW = 0, rH = 0, rTick = 0, rNodes = [], rDrops = [];
@@ -1231,7 +1185,7 @@
     }
 
     /* ============================================================
-       CORE CV BUILDER, SUPABASE, ADMIN CONTROLS & CERTIFICATES
+       CORE CV BUILDER, SUPABASE AUTH, ADMIN & CERTIFICATES
     ============================================================ */
     const cfg = window.APP_CONFIG || {};
     const siteName = cfg.SITE_NAME || "ScanCV";
@@ -1241,17 +1195,10 @@
     const ADMIN_EMAILS = ["aryandebnath87@gmail.com"];
 
     const VALID_BLOG_THEMES = [
-      "neptune-dream",
-      "event-horizon",
-      "neotokyo-rainglass",
-      "ferrofluid-obsidian",
-      "solar-flare",
-      "cryo-prism",
-      "kintsugi-gold",
-      "lhc-collider",
-      "abyssal-trench",
-      "cymatics-monolith",
-      "random"
+      "neptune-dream", "event-horizon", "neotokyo-rainglass",
+      "ferrofluid-obsidian", "solar-flare", "cryo-prism",
+      "kintsugi-gold", "lhc-collider", "abyssal-trench",
+      "cymatics-monolith", "random"
     ];
 
     const ebookCfg = Object.assign({
@@ -1310,7 +1257,6 @@
     let currentUser = null;
     let isSavedInCloud = false;
     let authMode = "signup";
-    let inlineAuthMode = "login";
     let quickBarDismissed = false;
     let pendingSaveAfterAuth = false;
     let adminLoadedBlogs = [];
@@ -1319,12 +1265,7 @@
       template: "fresher",
       accent: "#1e3a8a",
       username: "",
-      subscription: {
-        planYears: 1,
-        expiresAt: null,
-        paidActive: false,
-        remindersSent: []
-      },
+      subscription: { planYears: 1, expiresAt: null, paidActive: false, remindersSent: [] },
       cv: {
         fullName: "Ananya Sen",
         targetRole: "Junior Business & Operations Executive",
@@ -1368,13 +1309,7 @@
         whyHireMe: "I may be early in my career, but I show up on time, learn tools fast without needing hand-holding twice, and take full ownership of every task assigned to me.",
         expectations: "Looking for a full-time entry-level role in Operations, Admin, or Back-Office where I can grow alongside a supportive team.",
         certificates: [
-          {
-            title: "Google Workspace & Excel Productivity",
-            issuer: "Coursera",
-            year: "2025",
-            proofUrl: "",
-            imageDataUrl: ""
-          }
+          { title: "Google Workspace & Excel Productivity", issuer: "Coursera", year: "2025", proofUrl: "", imageDataUrl: "" }
         ]
       }
     };
@@ -1484,10 +1419,7 @@
         } else {
           ebookBtn.href = "#";
           ebookBtn.removeAttribute("target");
-          ebookBtn.onclick = function (e) {
-            e.preventDefault();
-            showToast("Paste your Topmate E-Book URL in config.js");
-          };
+          ebookBtn.onclick = function (e) { e.preventDefault(); showToast("Paste your Topmate E-Book URL in config.js"); };
           if (ebookHint) ebookHint.textContent = "Set TOPMATE_EBOOK_" + (isIndia ? "INR" : "USD") + "_URL in config.js.";
         }
       }
@@ -1505,10 +1437,7 @@
         } else {
           blogBtn.href = "#";
           blogBtn.removeAttribute("target");
-          blogBtn.onclick = function (e) {
-            e.preventDefault();
-            showToast("Paste your Topmate 1-Year Blog + QR URL in config.js");
-          };
+          blogBtn.onclick = function (e) { e.preventDefault(); showToast("Paste your Topmate 1-Year Blog + QR URL in config.js"); };
           if (blogHint) blogHint.textContent = "Set TOPMATE_BLOG_" + (isIndia ? "INR" : "USD") + "_URL in config.js.";
         }
       }
@@ -1527,9 +1456,7 @@
         b.style.display = active ? "none" : "";
       });
 
-      if (adminPanel) {
-        adminPanel.classList.toggle("hidden", !isAdmin);
-      }
+      if (adminPanel) adminPanel.classList.toggle("hidden", !isAdmin);
 
       if (active) {
         const expDate = isAdmin
@@ -1583,9 +1510,7 @@
         qrFooter.style.display = active ? "" : "none";
       }
       window.print();
-      if (qrFooter) {
-        qrFooter.style.display = "";
-      }
+      if (qrFooter) qrFooter.style.display = "";
       if (!isAdminUser() && !sessionStorage.getItem("ebook_postprint_shown")) {
         sessionStorage.setItem("ebook_postprint_shown", "1");
         setTimeout(() => window.openEbookCheckout(true), 600);
@@ -1757,7 +1682,7 @@
       adminLoadedBlogs = data || [];
       const picker = document.getElementById("admin-user-picker");
       if (!adminLoadedBlogs.length) {
-        setAdminStatus("No rows returned. Make sure the Admin RLS SELECT policy is added in Supabase.", true);
+        setAdminStatus("No rows returned. Run the Admin RLS SQL in Supabase first.", true);
         return;
       }
 
@@ -1799,86 +1724,75 @@
       btn.disabled = true;
       btn.textContent = "Publishing Theme...";
 
-      const { data: existing, error: readErr } = await supabaseClient
-        .from("resumes")
-        .select("user_id, username, profile_data")
-        .eq("username", slug)
-        .maybeSingle();
+      try {
+        const { data: existing, error: readErr } = await supabaseClient
+          .from("resumes")
+          .select("user_id, username, profile_data")
+          .eq("username", slug)
+          .maybeSingle();
 
-      if (readErr || !existing) {
+        if (readErr || !existing) {
+          setAdminStatus(readErr ? ("Read error: " + readErr.message) : ("No blog found for /u?id=" + slug), true);
+          return;
+        }
+
+        const updatedProfile = Object.assign({}, existing.profile_data || {}, { blogTheme: chosenTheme });
+
+        const { data: updatedRows, error: updErr } = await supabaseClient
+          .from("resumes")
+          .update({ profile_data: updatedProfile, updated_at: new Date().toISOString() })
+          .eq("username", slug)
+          .select("username");
+
+        if (updErr) {
+          setAdminStatus("Update error: " + updErr.message, true);
+          return;
+        }
+        if (!updatedRows || !updatedRows.length) {
+          setAdminStatus("Blocked by Supabase RLS. Run the Admin UPDATE policy SQL in Supabase first.", true);
+          return;
+        }
+
+        if (state.username === slug) {
+          state.profile.blogTheme = chosenTheme;
+          const btEl = document.getElementById("in-blogTheme");
+          if (btEl) btEl.value = chosenTheme;
+          saveLocalDraft();
+        }
+
+        setAdminStatus("Public theme for /u?id=" + slug + " is now set to " + chosenTheme + "!", false);
+        showToast("Updated public blog /u?id=" + slug + " → " + chosenTheme);
+      } catch (err) {
+        setAdminStatus("Network error: " + (err && err.message ? err.message : "Failed"), true);
+      } finally {
         btn.disabled = false;
         btn.textContent = "Apply Theme to Public Blog";
-        setAdminStatus(readErr ? ("Read error: " + readErr.message) : ("No blog found for /u?id=" + slug), true);
-        return;
       }
-
-      const updatedProfile = Object.assign({}, existing.profile_data || {}, {
-        blogTheme: chosenTheme
-      });
-
-      const { data: updatedRows, error: updErr } = await supabaseClient
-        .from("resumes")
-        .update({
-          profile_data: updatedProfile,
-          updated_at: new Date().toISOString()
-        })
-        .eq("username", slug)
-        .select("username");
-
-      btn.disabled = false;
-      btn.textContent = "Apply Theme to Public Blog";
-
-      if (updErr) {
-        setAdminStatus("Update error: " + updErr.message, true);
-        return;
-      }
-
-      if (!updatedRows || !updatedRows.length) {
-        setAdminStatus("Blocked by Supabase RLS. Run the Admin UPDATE policy SQL in Supabase first.", true);
-        return;
-      }
-
-      // If admin updated their own active blog slug, mirror it locally too
-      if (state.username === slug) {
-        state.profile.blogTheme = chosenTheme;
-        const btEl = document.getElementById("in-blogTheme");
-        if (btEl) btEl.value = chosenTheme;
-        saveLocalDraft();
-      }
-
-      setAdminStatus("Public theme for /u?id=" + slug + " is now set to " + chosenTheme + "!", false);
-      showToast("Updated public blog /u?id=" + slug + " → " + chosenTheme);
     }
 
     function adminOpenTargetBlog() {
       const slug = (document.getElementById("admin-target-slug").value || state.username || "").trim().toLowerCase();
-      if (!slug) {
-        showToast("Enter a username slug first.");
-        return;
-      }
+      if (!slug) { showToast("Enter a username slug first."); return; }
       window.open("/u?id=" + encodeURIComponent(slug), "_blank", "noopener,noreferrer");
     }
 
+    /* ============================================================
+       PHOTO, CERTIFICATES, DYNAMIC LISTS & AI POLISH
+    ============================================================ */
     function handlePhotoUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
-      if (file.size > 3 * 1024 * 1024) {
-        showToast("Please pick a photo under 3 MB.");
-        return;
-      }
+      if (file.size > 3 * 1024 * 1024) { showToast("Please pick a photo under 3 MB."); return; }
       const reader = new FileReader();
       reader.onload = function (evt) {
         const img = new Image();
         img.onload = function () {
           const canvas = document.createElement("canvas");
-          const targetW = 280;
-          const targetH = 360;
-          canvas.width = targetW;
-          canvas.height = targetH;
+          const targetW = 280, targetH = 360;
+          canvas.width = targetW; canvas.height = targetH;
           const ctx = canvas.getContext("2d");
           const scale = Math.max(targetW / img.width, targetH / img.height);
-          const w = img.width * scale;
-          const h = img.height * scale;
+          const w = img.width * scale, h = img.height * scale;
           ctx.drawImage(img, (targetW - w) / 2, (targetH - h) / 2, w, h);
           state.cv.photoDataUrl = canvas.toDataURL("image/jpeg", 0.78);
           saveLocalDraft();
@@ -1913,10 +1827,7 @@
     function handleCertificateImageUpload(idx, e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      if (file.size > 3 * 1024 * 1024) {
-        showToast("Certificate image must be under 3 MB.");
-        return;
-      }
+      if (file.size > 3 * 1024 * 1024) { showToast("Certificate image must be under 3 MB."); return; }
       const reader = new FileReader();
       reader.onload = function (evt) {
         const img = new Image();
@@ -1926,8 +1837,7 @@
           const canvas = document.createElement("canvas");
           canvas.width = Math.max(1, Math.round(img.width * scale));
           canvas.height = Math.max(1, Math.round(img.height * scale));
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           state.profile.certificates[idx].imageDataUrl = canvas.toDataURL("image/jpeg", 0.72);
           saveLocalDraft();
           renderCertificatesList();
@@ -2031,20 +1941,9 @@
       renderPreview();
     }
 
-    function addEdu() {
-      state.cv.education.push({ degree: "", institute: "", year: "", score: "" });
-      renderDynamicLists();
-    }
-
-    function addProject() {
-      state.cv.projects.push({ title: "", tools: "", desc: "" });
-      renderDynamicLists();
-    }
-
-    function addExp() {
-      state.cv.experience.push({ role: "", company: "", duration: "", desc: "" });
-      renderDynamicLists();
-    }
+    function addEdu() { state.cv.education.push({ degree: "", institute: "", year: "", score: "" }); renderDynamicLists(); }
+    function addProject() { state.cv.projects.push({ title: "", tools: "", desc: "" }); renderDynamicLists(); }
+    function addExp() { state.cv.experience.push({ role: "", company: "", duration: "", desc: "" }); renderDynamicLists(); }
 
     function clearForm() {
       if (!confirm("Clear all sample details and start with a blank CV?")) return;
@@ -2056,23 +1955,15 @@
         experience: [], certs: "", declaration: false, showQr: true
       };
       state.profile = {
-        blogTheme: "neptune-dream",
-        whatsapp: "",
-        availability: "Immediate Joiner",
-        story: "",
-        whyHireMe: "",
-        expectations: "",
-        certificates: []
+        blogTheme: "neptune-dream", whatsapp: "", availability: "Immediate Joiner",
+        story: "", whyHireMe: "", expectations: "", certificates: []
       };
       saveLocalDraft();
       populateInputs();
     }
 
     async function callAiApi(type, text, btn) {
-      if (!text || text.trim().length < 5) {
-        showToast("Type a rough draft first so AI has something to polish!");
-        return null;
-      }
+      if (!text || text.trim().length < 5) { showToast("Type a rough draft first so AI has something to polish!"); return null; }
       const origText = btn.textContent;
       btn.disabled = true;
       btn.textContent = "Polishing...";
@@ -2083,10 +1974,7 @@
           body: JSON.stringify({ type, text, role: state.cv.targetRole || "Entry-Level Role" })
         });
         const data = await res.json();
-        if (!res.ok || !data.rewritten) {
-          showToast(data.error || "AI couldn't polish right now. Try again.");
-          return null;
-        }
+        if (!res.ok || !data.rewritten) { showToast(data.error || "AI couldn't polish right now."); return null; }
         showToast("Polished with AI!");
         return data.rewritten;
       } catch (err) {
@@ -2101,19 +1989,13 @@
     async function polishField(type, inputId, btn) {
       const el = document.getElementById(inputId);
       const result = await callAiApi(type, el.value, btn);
-      if (result) {
-        el.value = result;
-        syncFromInputs();
-      }
+      if (result) { el.value = result; syncFromInputs(); }
     }
 
     async function polishProject(idx, btn) {
       const el = document.getElementById("proj-desc-" + idx);
       const result = await callAiApi("project", el.value, btn);
-      if (result) {
-        el.value = result;
-        updateItem("projects", idx, "desc", result);
-      }
+      if (result) { el.value = result; updateItem("projects", idx, "desc", result); }
     }
 
     function buildPhotoBoxHtml() {
@@ -2122,9 +2004,7 @@
       if (mode === "upload" && state.cv.photoDataUrl) {
         return `<div class="passport-photo-box border border-slate-300 overflow-hidden bg-white"><img src="${state.cv.photoDataUrl}" class="w-full h-full object-cover" /></div>`;
       }
-      if (mode === "empty") {
-        return `<div class="passport-photo-box border border-slate-400 bg-white"></div>`;
-      }
+      if (mode === "empty") return `<div class="passport-photo-box border border-slate-400 bg-white"></div>`;
       return `
         <div class="passport-photo-box border border-dashed border-slate-400 bg-slate-50 flex flex-col items-center justify-center text-center p-2 text-slate-400">
           <span class="text-[10px] font-bold uppercase tracking-wide">Attach Photo</span>
@@ -2184,24 +2064,15 @@
         `;
       }
 
-      const secHeading = (title) => `
-        <h2 class="text-[11px] font-extrabold uppercase tracking-wider pb-1 mb-1.5 border-b" style="color:${accent}; border-color:${accent}33;">${title}</h2>
-      `;
+      const secHeading = (title) => `<h2 class="text-[11px] font-extrabold uppercase tracking-wider pb-1 mb-1.5 border-b" style="color:${accent}; border-color:${accent}33;">${title}</h2>`;
 
       let bodyHtml = `<div class="px-[16mm] py-[4mm] space-y-3 flex-1 text-[11px] leading-snug text-slate-800">`;
-
-      if (cv.summary) {
-        bodyHtml += `<div>${secHeading("Professional Summary")}<p>${esc(cv.summary)}</p></div>`;
-      }
+      if (cv.summary) bodyHtml += `<div>${secHeading("Professional Summary")}<p>${esc(cv.summary)}</p></div>`;
 
       if (skillsArr.length || cv.languages) {
         bodyHtml += `<div>${secHeading("Core Skills & Languages")}`;
-        if (skillsArr.length) {
-          bodyHtml += `<div class="flex flex-wrap gap-1.5">${skillsArr.map(s => `<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-medium text-slate-800">${esc(s)}</span>`).join("")}</div>`;
-        }
-        if (cv.languages) {
-          bodyHtml += `<div class="mt-1.5 text-[10.5px]"><strong class="text-slate-900">Languages:</strong> ${esc(cv.languages)}</div>`;
-        }
+        if (skillsArr.length) bodyHtml += `<div class="flex flex-wrap gap-1.5">${skillsArr.map(s => `<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-medium text-slate-800">${esc(s)}</span>`).join("")}</div>`;
+        if (cv.languages) bodyHtml += `<div class="mt-1.5 text-[10.5px]"><strong class="text-slate-900">Languages:</strong> ${esc(cv.languages)}</div>`;
         bodyHtml += `</div>`;
       }
 
@@ -2260,7 +2131,6 @@
           </div>
         `;
       }
-
       bodyHtml += `</div>`;
 
       let qrFooterHtml = "";
@@ -2290,10 +2160,8 @@
         if (qrEl && window.QRCode) {
           new QRCode(qrEl, {
             text: getLiveQrUrl(),
-            width: 58,
-            height: 58,
-            colorDark: "#0f172a",
-            colorLight: "#ffffff",
+            width: 58, height: 58,
+            colorDark: "#0f172a", colorLight: "#ffffff",
             correctLevel: QRCode.CorrectLevel.M
           });
         }
@@ -2313,33 +2181,46 @@
     }
     window.addEventListener("resize", scalePreviewToFit);
 
-    /* Quick Inline Login Bar Handlers */
-    function setInlineMode(mode) {
-      inlineAuthMode = mode;
-    }
-
+    /* ============================================================
+       CRASH-PROOF INLINE & MODAL AUTHENTICATION
+    ============================================================ */
     function dismissQuickLoginBar() {
       quickBarDismissed = true;
       const bar = document.getElementById("quick-login-bar");
       if (bar) bar.classList.add("hidden");
     }
 
-    async function submitInlineAuth(e) {
-      e.preventDefault();
-      const errEl = document.getElementById("bar-error");
-      errEl.classList.add("hidden");
-
-      if (!supabaseClient) {
-        errEl.textContent = "Supabase not loaded. Check SUPABASE_URL and SUPABASE_ANON_KEY in config.js.";
-        errEl.classList.remove("hidden");
-        return;
+    function handleBarEnter(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runInlineAuth("login");
       }
+    }
 
-      const mode = (e.submitter && e.submitter.dataset && e.submitter.dataset.mode) || inlineAuthMode || "login";
-      const email = document.getElementById("bar-email").value.trim();
-      const password = document.getElementById("bar-password").value;
-      const btns = e.target.querySelectorAll('button[type="submit"]');
-      btns.forEach(b => b.disabled = true);
+    function handleModalEnter(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runModalAuth();
+      }
+    }
+
+    async function performAuth(mode, email, password, errEl) {
+      errEl.classList.add("hidden");
+      if (!email || !email.includes("@")) {
+        errEl.textContent = "Please enter a valid email address.";
+        errEl.classList.remove("hidden");
+        return false;
+      }
+      if (!password || password.length < 6) {
+        errEl.textContent = "Password must be at least 6 characters.";
+        errEl.classList.remove("hidden");
+        return false;
+      }
+      if (!supabaseClient) {
+        errEl.textContent = "Supabase not loaded. Verify SUPABASE_URL and SUPABASE_ANON_KEY in /config.js.";
+        errEl.classList.remove("hidden");
+        return false;
+      }
 
       try {
         const res = mode === "signup"
@@ -2349,25 +2230,48 @@
         if (res.error) {
           errEl.textContent = res.error.message;
           errEl.classList.remove("hidden");
-          return;
+          return false;
         }
 
         if (!res.data || !res.data.session) {
-          errEl.textContent = "No active session returned. Turn OFF 'Confirm email' in Supabase Auth → Providers → Email.";
+          errEl.textContent = "No active session returned. Turn OFF 'Confirm email' in Supabase Auth → Email, then restart the project in Project Settings → General.";
           errEl.classList.remove("hidden");
-          return;
+          return false;
         }
 
         currentUser = res.data.session.user;
-        document.getElementById("bar-password").value = "";
         updateAuthUi();
         showToast(isAdminUser() ? "Admin Pass Active!" : (mode === "signup" ? "Account created!" : "Logged in!"));
         await loadFromCloud();
+        return true;
       } catch (err) {
-        errEl.textContent = "Connection error: " + (err && err.message ? err.message : "Check Supabase URL/keys in config.js");
+        errEl.textContent = "Connection error: " + (err && err.message ? err.message : "Check Supabase project status & config.js");
         errEl.classList.remove("hidden");
+        return false;
+      }
+    }
+
+    async function runInlineAuth(mode) {
+      const email = (document.getElementById("bar-email").value || "").trim();
+      const password = document.getElementById("bar-password").value || "";
+      const errEl = document.getElementById("bar-error");
+      const loginBtn = document.getElementById("bar-login-btn");
+      const signupBtn = document.getElementById("bar-signup-btn");
+
+      loginBtn.disabled = true;
+      signupBtn.disabled = true;
+      const prevText = mode === "login" ? loginBtn.textContent : signupBtn.textContent;
+      if (mode === "login") loginBtn.textContent = "Logging in...";
+      else signupBtn.textContent = "Signing up...";
+
+      try {
+        const ok = await performAuth(mode, email, password, errEl);
+        if (ok) document.getElementById("bar-password").value = "";
       } finally {
-        btns.forEach(b => b.disabled = false);
+        loginBtn.disabled = false;
+        signupBtn.disabled = false;
+        if (mode === "login") loginBtn.textContent = prevText;
+        else signupBtn.textContent = prevText;
       }
     }
 
@@ -2409,78 +2313,25 @@
       document.getElementById("auth-error").classList.add("hidden");
     }
 
-    async function submitAuth(e) {
-      e.preventDefault();
+    async function runModalAuth() {
+      const email = (document.getElementById("auth-email").value || "").trim();
+      const password = document.getElementById("auth-password").value || "";
       const errBox = document.getElementById("auth-error");
       const btn = document.getElementById("auth-submit-btn");
-      errBox.classList.add("hidden");
-
-      if (!supabaseClient) {
-        errBox.textContent = "Supabase not loaded. Check SUPABASE_URL and SUPABASE_ANON_KEY in config.js.";
-        errBox.classList.remove("hidden");
-        return;
-      }
-
-      const email = document.getElementById("auth-email").value.trim();
-      const password = document.getElementById("auth-password").value;
 
       btn.disabled = true;
       btn.textContent = "Please wait...";
 
       try {
-        const res = authMode === "signup"
-          ? await supabaseClient.auth.signUp({ email, password })
-          : await supabaseClient.auth.signInWithPassword({ email, password });
-
-        if (res.error) {
-          errBox.textContent = res.error.message;
-          errBox.classList.remove("hidden");
-          return;
+        const ok = await performAuth(authMode, email, password, errBox);
+        if (ok) {
+          const shouldSave = pendingSaveAfterAuth;
+          closeAuthModal();
+          if (shouldSave) await saveToCloud();
         }
-
-        if (!res.data || !res.data.session) {
-          errBox.textContent = "Account created, but Confirm Email is still ON in Supabase Auth settings.";
-          errBox.classList.remove("hidden");
-          return;
-        }
-
-        currentUser = res.data.session.user;
-        updateAuthUi();
-        const shouldSave = pendingSaveAfterAuth;
-        closeAuthModal();
-        showToast(isAdminUser() ? "Admin Pass Active!" : (authMode === "signup" ? "Account created!" : "Logged in!"));
-
-        await loadFromCloud();
-        if (shouldSave) {
-          await saveToCloud();
-        }
-      } catch (err) {
-        errBox.textContent = "Connection error: " + (err && err.message ? err.message : "Check config.js");
-        errBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
         setAuthMode(authMode);
-      }
-    }
-
-      btn.disabled = false;
-      setAuthMode(authMode);
-
-      if (res.error) {
-        errBox.textContent = res.error.message;
-        errBox.classList.remove("hidden");
-        return;
-      }
-
-      currentUser = res.data.user;
-      updateAuthUi();
-      const shouldSave = pendingSaveAfterAuth;
-      closeAuthModal();
-      showToast(isAdminUser() ? "Admin Pass Active!" : (authMode === "signup" ? "Account created!" : "Logged in!"));
-
-      await loadFromCloud();
-      if (shouldSave) {
-        await saveToCloud();
       }
     }
 
@@ -2491,9 +2342,7 @@
       const label = currentUser ? (currentUser.email.split("@")[0] + (isAdminUser() ? " ★" : "") + " (Logout)") : "Login / Sign Up";
       if (btn) btn.textContent = label;
       if (mobBtn) mobBtn.textContent = label;
-      if (quickBar) {
-        quickBar.classList.toggle("hidden", Boolean(currentUser) || quickBarDismissed);
-      }
+      if (quickBar) quickBar.classList.toggle("hidden", Boolean(currentUser) || quickBarDismissed);
       syncRegionLabelsAndLinks();
       updateQrHint();
       renderPreview();
@@ -2562,10 +2411,7 @@
         document.getElementById("in-username").value = state.username;
       }
 
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "Saving...";
-      }
+      if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
 
       const activePass = isBlogSubscriptionActive();
       const effectiveExpiry = isAdminUser()
@@ -2616,14 +2462,20 @@
       }
     }
 
-    /* Boot App Safely */
+    /* Boot Safely */
     (async function init() {
       resizeRealityCanvas();
       applyReality(activeReality, false);
       requestAnimationFrame(drawRealityFrame);
       populateInputs();
 
-      if (supabaseClient) {
+      if (!supabaseClient) {
+        const errEl = document.getElementById("bar-error");
+        if (errEl) {
+          errEl.textContent = "Warning: Supabase keys missing in /config.js — login & cloud save disabled.";
+          errEl.classList.remove("hidden");
+        }
+      } else {
         try {
           const { data } = await supabaseClient.auth.getSession();
           if (data && data.session && data.session.user) {
@@ -2638,7 +2490,7 @@
 
       const params = new URLSearchParams(window.location.search);
       if (params.get("checkout_return") === "1" || params.get("activated") === "1") {
-        window.history.replaceState({}, "", "/builder.html");
+        window.history.replaceState({}, "", "/builder");
         switchEditorTab("qr");
         if (!isBlogSubscriptionActive()) {
           showToast("Returned from checkout — live blog, certificates & QR activate once verified on your account.");
