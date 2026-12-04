@@ -14,10 +14,10 @@
   <style>
     :root {
       --bg-app: #060919;
-      --bg-header: rgba(10, 15, 36, 0.84);
-      --bg-panel: rgba(12, 18, 42, 0.86);
+      --bg-header: rgba(10, 15, 36, 0.86);
+      --bg-panel: rgba(12, 18, 42, 0.88);
       --bg-card: rgba(22, 31, 66, 0.72);
-      --bg-input: rgba(8, 12, 28, 0.85);
+      --bg-input: rgba(8, 12, 28, 0.9);
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
       --border-ui: rgba(99, 179, 237, 0.28);
@@ -34,10 +34,10 @@
     /* 1. GALACTIC STAR-MAP REVEAL */
     html[data-theme="galactic-starmap"] {
       --bg-app: #050816;
-      --bg-header: rgba(8, 13, 34, 0.84);
-      --bg-panel: rgba(10, 16, 40, 0.84);
+      --bg-header: rgba(8, 13, 34, 0.86);
+      --bg-panel: rgba(10, 16, 40, 0.86);
       --bg-card: rgba(20, 30, 68, 0.68);
-      --bg-input: rgba(6, 10, 26, 0.88);
+      --bg-input: rgba(6, 10, 26, 0.9);
       --text-main: #eef6ff;
       --text-muted: #94a9cc;
       --border-ui: rgba(56, 189, 248, 0.34);
@@ -73,9 +73,9 @@
     html[data-theme="cyber-vedic"] {
       --bg-app: #12091c;
       --bg-header: rgba(24, 11, 38, 0.88);
-      --bg-panel: rgba(28, 13, 44, 0.86);
+      --bg-panel: rgba(28, 13, 44, 0.88);
       --bg-card: rgba(52, 24, 72, 0.65);
-      --bg-input: rgba(18, 8, 28, 0.9);
+      --bg-input: rgba(18, 8, 28, 0.92);
       --text-main: #fef3c7;
       --text-muted: #d6b889;
       --border-ui: rgba(245, 158, 11, 0.45);
@@ -91,10 +91,10 @@
     /* 4. BIOLUMINESCENT ABYSS */
     html[data-theme="bio-abyss"] {
       --bg-app: #021318;
-      --bg-header: rgba(3, 25, 32, 0.86);
-      --bg-panel: rgba(4, 30, 38, 0.84);
+      --bg-header: rgba(3, 25, 32, 0.88);
+      --bg-panel: rgba(4, 30, 38, 0.86);
       --bg-card: rgba(7, 52, 62, 0.65);
-      --bg-input: rgba(2, 20, 26, 0.9);
+      --bg-input: rgba(2, 20, 26, 0.92);
       --text-main: #e6fffb;
       --text-muted: #7dd3cf;
       --border-ui: rgba(20, 241, 217, 0.34);
@@ -113,7 +113,7 @@
       --bg-header: rgba(9, 36, 78, 0.92);
       --bg-panel: rgba(10, 42, 92, 0.88);
       --bg-card: rgba(15, 58, 122, 0.72);
-      --bg-input: rgba(6, 26, 58, 0.9);
+      --bg-input: rgba(6, 26, 58, 0.92);
       --text-main: #e0f2fe;
       --text-muted: #93c5fd;
       --border-ui: rgba(125, 211, 252, 0.45);
@@ -129,10 +129,10 @@
     /* 6. Y3K LIQUID CHROME */
     html[data-theme="y3k-chrome"] {
       --bg-app: #11131a;
-      --bg-header: rgba(22, 25, 36, 0.86);
-      --bg-panel: rgba(24, 28, 40, 0.84);
+      --bg-header: rgba(22, 25, 36, 0.88);
+      --bg-panel: rgba(24, 28, 40, 0.86);
       --bg-card: rgba(44, 50, 70, 0.62);
-      --bg-input: rgba(15, 18, 27, 0.9);
+      --bg-input: rgba(15, 18, 27, 0.92);
       --text-main: #f8fafc;
       --text-muted: #cbd5e1;
       --border-ui: rgba(226, 232, 240, 0.32);
@@ -148,7 +148,7 @@
     /* 7. SOLARIS PAPER-ORIGAMI */
     html[data-theme="solaris-origami"] {
       --bg-app: #f7efe2;
-      --bg-header: rgba(255, 251, 244, 0.92);
+      --bg-header: rgba(255, 251, 244, 0.94);
       --bg-panel: rgba(255, 252, 247, 0.94);
       --bg-card: #f3e5d0;
       --bg-input: #ffffff;
@@ -167,7 +167,7 @@
     /* 8. QUANTUM GLITCH MATRIX */
     html[data-theme="quantum-matrix"] {
       --bg-app: #030905;
-      --bg-header: rgba(5, 16, 9, 0.9);
+      --bg-header: rgba(5, 16, 9, 0.92);
       --bg-panel: rgba(7, 20, 11, 0.88);
       --bg-card: rgba(12, 36, 20, 0.72);
       --bg-input: rgba(3, 10, 5, 0.95);
@@ -183,7 +183,6 @@
       --font-display: 'JetBrains Mono', monospace;
     }
 
-    /* Global Themed Chrome */
     body {
       font-family: var(--font-body);
       background: var(--bg-app);
@@ -217,6 +216,7 @@
     }
 
     .ui-input,
+    #quick-login-bar input,
     #editor-pane input[type="text"],
     #editor-pane input[type="email"],
     #editor-pane textarea,
@@ -227,6 +227,7 @@
       border: var(--border-width) solid var(--border-ui) !important;
       border-radius: calc(var(--radius-ui) * 0.7) !important;
     }
+    #quick-login-bar input::placeholder,
     #editor-pane input::placeholder,
     #editor-pane textarea::placeholder {
       color: var(--text-muted);
@@ -255,7 +256,7 @@
       filter: brightness(1.12);
     }
 
-    /* Pixel Comic Halftone & Hard Shadow Boost */
+    /* Pixel Comic Halftone & Hard Shadow */
     html[data-theme="pixel-comic"] body {
       background-image: radial-gradient(rgba(17, 17, 17, 0.14) 1.5px, transparent 1.5px);
       background-size: 14px 14px;
@@ -271,9 +272,7 @@
     }
 
     /* Hypergraphics Folding-Down Reality Selector */
-    .reality-fold-wrap {
-      perspective: 1100px;
-    }
+    .reality-fold-wrap { perspective: 1100px; }
     .reality-fold-panel {
       transform-origin: top center;
       transform: rotateX(-85deg) scaleY(0.86);
@@ -308,8 +307,9 @@
       box-shadow: 0 0 0 2px var(--accent-ui);
     }
 
-    /* Mobile iOS Anti-Zoom & Ergonomics */
+    /* Mobile iOS Anti-Zoom */
     @media (max-width: 640px) {
+      #quick-login-bar input,
       #editor-pane input[type="text"],
       #editor-pane input[type="email"],
       #editor-pane textarea,
@@ -331,21 +331,15 @@
       flex-direction: column;
       z-index: 10;
     }
-    #cv-sheet * {
-      font-family: inherit;
-    }
-    #cv-sheet .font-serif-cv {
-      font-family: 'Merriweather', Georgia, serif !important;
-    }
+    #cv-sheet * { font-family: inherit; }
+    #cv-sheet .font-serif-cv { font-family: 'Merriweather', Georgia, serif !important; }
 
-    /* Exact Indian Passport Photo Box (35mm x 45mm) */
     .passport-photo-box {
       width: 35mm;
       height: 45mm;
       flex-shrink: 0;
     }
 
-    /* Print Styles */
     @page {
       size: A4 portrait;
       margin: 0;
@@ -407,8 +401,8 @@
         <!-- Hypergraphics Folding-Down Reality Selector -->
         <div class="relative reality-fold-wrap">
           <button id="reality-folder-btn" type="button" onclick="toggleRealityFolder(event)" class="ui-ghost-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold transition cursor-pointer">
-            <span id="reality-active-icon" class="text-sm leading-none">&#10024;</span>
-            <span id="reality-active-label" class="theme-display hidden xs:inline sm:inline truncate max-w-[115px]">Star-Map</span>
+            <span id="reality-active-icon" class="text-sm leading-none">&#127756;</span>
+            <span id="reality-active-label" class="theme-display hidden sm:inline truncate max-w-[115px]">Star-Map</span>
             <span id="reality-chevron" class="text-[10px] transition-transform duration-300">&#9662;</span>
           </button>
 
@@ -445,23 +439,23 @@
         </div>
       </div>
 
-      <!-- Right: Desktop Full Actions + Mobile Compact Actions -->
+      <!-- Right: Desktop Actions + Mobile Compact Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <span id="save-status" class="hidden xl:inline text-xs font-semibold ui-muted mr-1"></span>
 
-        <button type="button" onclick="window.openBlogPaywallModal()" class="hidden md:inline-flex text-xs font-bold ui-ghost-btn px-3 py-2 transition">
+        <button type="button" data-paywall-btn="1" onclick="window.openBlogPaywallModal()" class="hidden md:inline-flex text-xs font-bold ui-ghost-btn px-3 py-2 transition">
           Upgrade Blog + QR (<span class="local-blog-price">&#8377;4.99</span>/Yr)
         </button>
         <button type="button" onclick="window.openEbookCheckout()" class="hidden md:inline-flex text-xs font-bold ui-ghost-btn px-3 py-2 transition">
           E-Book (<span class="local-ebook-price">&#8377;59</span>)
         </button>
-        <button id="auth-btn" onclick="openAuthModal()" class="hidden md:inline-flex text-xs font-semibold ui-ghost-btn px-3 py-2 transition">
+        <button id="auth-btn" type="button" onclick="openAuthModal()" class="hidden md:inline-flex text-xs font-semibold ui-ghost-btn px-3 py-2 transition">
           Login / Sign Up
         </button>
-        <button id="save-btn" onclick="handleSaveClick()" class="hidden sm:inline-flex text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg transition">
+        <button id="save-btn" type="button" onclick="handleSaveClick()" class="hidden sm:inline-flex text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg transition">
           Save Draft
         </button>
-        <button onclick="handlePrintClick()" class="ui-accent-btn text-xs font-extrabold px-3 sm:px-3.5 py-2 transition">
+        <button type="button" onclick="handlePrintClick()" class="ui-accent-btn text-xs font-extrabold px-3 sm:px-3.5 py-2 transition">
           Export PDF
         </button>
 
@@ -477,7 +471,7 @@
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="handleSaveClick(); toggleMobileMenu(false);" class="py-2.5 text-xs font-bold rounded-lg bg-emerald-600 text-white">Save Draft</button>
         <button id="auth-btn-mob" type="button" onclick="openAuthModal(); toggleMobileMenu(false);" class="py-2.5 text-xs font-bold ui-ghost-btn">Login / Sign Up</button>
-        <button type="button" onclick="window.openBlogPaywallModal(); toggleMobileMenu(false);" class="py-2.5 text-xs font-bold ui-ghost-btn">Blog + QR (<span class="local-blog-price">&#8377;4.99</span>/Yr)</button>
+        <button type="button" data-paywall-btn="1" onclick="window.openBlogPaywallModal(); toggleMobileMenu(false);" class="py-2.5 text-xs font-bold ui-ghost-btn">Blog + QR (<span class="local-blog-price">&#8377;4.99</span>/Yr)</button>
         <button type="button" onclick="window.openEbookCheckout(); toggleMobileMenu(false);" class="py-2.5 text-xs font-bold ui-ghost-btn">E-Book (<span class="local-ebook-price">&#8377;59</span>)</button>
       </div>
       <a href="/forum.html" target="_blank" rel="noopener noreferrer" class="block w-full py-2 text-center text-xs font-bold ui-ghost-btn">
@@ -485,12 +479,39 @@
       </a>
     </div>
 
+    <!-- Immediate Quick Login / Sign Up Bar (Visible Whenever Logged Out) -->
+    <div id="quick-login-bar" class="no-print border-t px-3 sm:px-5 py-2.5" style="border-color: var(--border-ui); background: var(--bg-panel);">
+      <form onsubmit="submitInlineAuth(event)" class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold">
+            <span style="color: var(--accent-ui);">Account Login:</span>
+            <span class="ui-muted font-medium">Sign in or create a free account to save your CV &amp; unlock Digital Blog / QR.</span>
+          </div>
+          <button type="button" onclick="dismissQuickLoginBar()" class="lg:hidden text-[11px] font-bold ui-muted hover:underline shrink-0">Hide</button>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <input id="bar-email" type="email" required placeholder="Email address" class="text-xs px-3 py-2 sm:w-52 focus:outline-none" />
+          <input id="bar-password" type="password" required minlength="6" placeholder="Password (min 6)" class="text-xs px-3 py-2 sm:w-40 focus:outline-none" />
+          <div class="flex items-center gap-1.5">
+            <button type="submit" data-mode="login" onclick="setInlineMode('login')" class="flex-1 sm:flex-none ui-accent-btn text-xs font-extrabold px-3.5 py-2 cursor-pointer">
+              Login
+            </button>
+            <button type="submit" data-mode="signup" onclick="setInlineMode('signup')" class="flex-1 sm:flex-none ui-ghost-btn text-xs font-bold px-3.5 py-2 cursor-pointer">
+              Sign Up
+            </button>
+            <button type="button" onclick="dismissQuickLoginBar()" class="hidden lg:inline-block text-[11px] font-bold ui-muted hover:underline px-1.5">Hide</button>
+          </div>
+        </div>
+      </form>
+      <p id="bar-error" class="hidden max-w-[1600px] mx-auto mt-1.5 text-xs font-semibold text-rose-400"></p>
+    </div>
+
     <!-- Mobile Edit / Preview Switcher -->
     <div class="lg:hidden flex border-t" style="border-color: var(--border-ui);">
-      <button id="mob-tab-edit" onclick="switchMobilePane('edit')" class="flex-1 py-2.5 text-xs font-extrabold border-b-2" style="border-color: var(--accent-ui); color: var(--accent-ui);">
+      <button id="mob-tab-edit" type="button" onclick="switchMobilePane('edit')" class="flex-1 py-2.5 text-xs font-extrabold border-b-2" style="border-color: var(--accent-ui); color: var(--accent-ui);">
         1. Edit Details
       </button>
-      <button id="mob-tab-preview" onclick="switchMobilePane('preview')" class="flex-1 py-2.5 text-xs font-bold border-b-2 border-transparent ui-muted">
+      <button id="mob-tab-preview" type="button" onclick="switchMobilePane('preview')" class="flex-1 py-2.5 text-xs font-bold border-b-2 border-transparent ui-muted">
         2. Live A4 CV Preview
       </button>
     </div>
@@ -519,10 +540,10 @@
 
       <!-- Editor Tabs -->
       <div class="sticky top-0 z-10 flex ui-header">
-        <button id="tab-cv-btn" onclick="switchEditorTab('cv')" class="flex-1 py-3 text-xs font-extrabold border-b-2" style="border-color: var(--accent-ui); color: var(--accent-ui);">
+        <button id="tab-cv-btn" type="button" onclick="switchEditorTab('cv')" class="flex-1 py-3 text-xs font-extrabold border-b-2" style="border-color: var(--accent-ui); color: var(--accent-ui);">
           Tab 1: CV Details
         </button>
-        <button id="tab-qr-btn" onclick="switchEditorTab('qr')" class="flex-1 py-3 text-xs font-bold border-b-2 border-transparent ui-muted">
+        <button id="tab-qr-btn" type="button" onclick="switchEditorTab('qr')" class="flex-1 py-3 text-xs font-bold border-b-2 border-transparent ui-muted">
           Tab 2: Digital Blog &amp; QR
         </button>
       </div>
@@ -532,7 +553,7 @@
 
         <div class="ui-card flex items-center justify-between px-3.5 py-2.5">
           <span class="text-xs font-medium">Sample fresher data loaded so you can see how it looks.</span>
-          <button onclick="clearForm()" class="text-xs font-extrabold underline shrink-0 ml-2" style="color: var(--accent-ui);">Clear All</button>
+          <button type="button" onclick="clearForm()" class="text-xs font-extrabold underline shrink-0 ml-2" style="color: var(--accent-ui);">Clear All</button>
         </div>
 
         <!-- Basic Info -->
@@ -646,7 +667,7 @@
           <span class="text-xs font-semibold">Include Indian Formal Declaration &amp; Signature line at bottom</span>
         </label>
 
-        <button onclick="switchEditorTab('qr')" class="w-full py-3 ui-accent-btn text-xs font-extrabold transition">
+        <button type="button" onclick="switchEditorTab('qr')" class="w-full py-3 ui-accent-btn text-xs font-extrabold transition">
           Next: Digital Blog + QR (<span class="local-blog-price">&#8377;4.99</span> / 1 Yr) &rarr;
         </button>
       </div>
@@ -661,9 +682,9 @@
           <p class="text-xs ui-muted leading-relaxed">
             Build your personal digital blog identity with your story, proof links, and certificates. Live scanner &amp; blog updates stay frozen until upgraded—and the scanner footer is hidden on exported PDFs until active.
           </p>
-          <div class="flex items-center justify-between pt-1">
+          <div class="flex items-center justify-between pt-1 gap-2">
             <span id="sub-expiry-label" class="text-[11px] font-semibold">1-Year Pass: <span class="local-blog-price">&#8377;4.99</span> (#renewable)</span>
-            <button type="button" onclick="window.openBlogPaywallModal()" class="text-xs font-extrabold underline" style="color: var(--accent-ui);">Upgrade / Renew</button>
+            <button type="button" data-paywall-btn="1" onclick="window.openBlogPaywallModal()" class="text-xs font-extrabold underline shrink-0" style="color: var(--accent-ui);">Upgrade / Renew</button>
           </div>
         </div>
 
@@ -735,10 +756,10 @@
         </div>
 
         <div class="flex flex-col gap-2 pt-2">
-          <button onclick="handleSaveClick()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
+          <button id="tab-save-btn" type="button" onclick="handleSaveClick()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
             Save Blog &amp; QR Draft
           </button>
-          <button type="button" onclick="window.openBlogPaywallModal()" class="w-full py-2.5 ui-accent-btn text-xs font-extrabold transition">
+          <button type="button" data-paywall-btn="1" onclick="window.openBlogPaywallModal()" class="w-full py-2.5 ui-accent-btn text-xs font-extrabold transition">
             Upgrade to Publish Live Blog &amp; Scanner (<span class="local-blog-price">&#8377;4.99</span>/Yr) &rarr;
           </button>
           <a id="open-live-qr-btn" href="#" target="_blank" class="hidden w-full py-2.5 ui-ghost-btn text-xs font-bold text-center transition">
@@ -784,10 +805,10 @@
   <!-- Auth Modal -->
   <div id="auth-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white text-slate-900 rounded-2xl shadow-2xl max-w-sm w-full p-6 relative">
-      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
       <div class="flex gap-2 mb-5 bg-slate-100 p-1 rounded-xl">
-        <button id="mode-signup-btn" onclick="setAuthMode('signup')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-indigo-600 shadow-sm">Create Free Account</button>
-        <button id="mode-login-btn" onclick="setAuthMode('login')" class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600">Login</button>
+        <button id="mode-signup-btn" type="button" onclick="setAuthMode('signup')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-indigo-600 shadow-sm">Create Free Account</button>
+        <button id="mode-login-btn" type="button" onclick="setAuthMode('login')" class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600">Login</button>
       </div>
       <h2 id="auth-heading" class="text-lg font-extrabold text-slate-900">Save Your CV &amp; Blog Draft</h2>
       <p class="text-xs text-slate-500 mt-1">Free account to save your CV &amp; blog draft. Instant access—no email wait.</p>
@@ -851,70 +872,14 @@
        HYPERGRAPHICS 8-REALITY ENGINE (2027 EDITION)
     ============================================================ */
     const REALITIES = [
-      {
-        id: "galactic-starmap",
-        name: "Star-Map Reveal",
-        short: "Star-Map",
-        vibe: "Living constellation cosmos",
-        icon: "🌌",
-        swatch: "linear-gradient(135deg, #050816 0%, #38bdf8 55%, #c084fc 100%)"
-      },
-      {
-        id: "pixel-comic",
-        name: "Pixel Comic",
-        short: "Comic",
-        vibe: "Halftone ink & arcade pop",
-        icon: "💥",
-        swatch: "linear-gradient(135deg, #fff3b0 0%, #ff2e63 55%, #00d2ff 100%)"
-      },
-      {
-        id: "cyber-vedic",
-        name: "Cyber-Vedic Astra",
-        short: "Astra",
-        vibe: "Sacred geometry & gold aura",
-        icon: "🔱",
-        swatch: "linear-gradient(135deg, #12091c 0%, #f59e0b 60%, #fb7185 100%)"
-      },
-      {
-        id: "bio-abyss",
-        name: "Bioluminescent Abyss",
-        short: "Abyss",
-        vibe: "Glowing deep-ocean spores",
-        icon: "🪼",
-        swatch: "linear-gradient(135deg, #021318 0%, #14f1d9 55%, #ff3cac 100%)"
-      },
-      {
-        id: "chrono-blueprint",
-        name: "Chrono-Blueprint 2027",
-        short: "Blueprint",
-        vibe: "Holographic CAD laser grid",
-        icon: "📐",
-        swatch: "linear-gradient(135deg, #082046 0%, #38bdf8 65%, #fde047 100%)"
-      },
-      {
-        id: "y3k-chrome",
-        name: "Y3K Liquid Chrome",
-        short: "Y3K Chrome",
-        vibe: "Iridescent prism silver",
-        icon: "🪩",
-        swatch: "linear-gradient(135deg, #11131a 0%, #e2e8f0 50%, #818cf8 100%)"
-      },
-      {
-        id: "solaris-origami",
-        name: "Solaris Origami",
-        short: "Origami",
-        vibe: "Warm folded paper & sun",
-        icon: "🦢",
-        swatch: "linear-gradient(135deg, #f7efe2 0%, #d95d39 60%, #eab308 100%)"
-      },
-      {
-        id: "quantum-matrix",
-        name: "Quantum Matrix",
-        short: "Quantum",
-        vibe: "Cascading cyber terminal",
-        icon: "⚡",
-        swatch: "linear-gradient(135deg, #030905 0%, #22c55e 60%, #f43f5e 100%)"
-      }
+      { id: "galactic-starmap", name: "Star-Map Reveal", short: "Star-Map", vibe: "Living constellation cosmos", icon: "🌌", swatch: "linear-gradient(135deg, #050816 0%, #38bdf8 55%, #c084fc 100%)" },
+      { id: "pixel-comic", name: "Pixel Comic", short: "Comic", vibe: "Halftone ink & arcade pop", icon: "💥", swatch: "linear-gradient(135deg, #fff3b0 0%, #ff2e63 55%, #00d2ff 100%)" },
+      { id: "cyber-vedic", name: "Cyber-Vedic Astra", short: "Astra", vibe: "Sacred geometry & gold aura", icon: "🔱", swatch: "linear-gradient(135deg, #12091c 0%, #f59e0b 60%, #fb7185 100%)" },
+      { id: "bio-abyss", name: "Bioluminescent Abyss", short: "Abyss", vibe: "Glowing deep-ocean spores", icon: "🪼", swatch: "linear-gradient(135deg, #021318 0%, #14f1d9 55%, #ff3cac 100%)" },
+      { id: "chrono-blueprint", name: "Chrono-Blueprint 2027", short: "Blueprint", vibe: "Holographic CAD laser grid", icon: "📐", swatch: "linear-gradient(135deg, #082046 0%, #38bdf8 65%, #fde047 100%)" },
+      { id: "y3k-chrome", name: "Y3K Liquid Chrome", short: "Y3K Chrome", vibe: "Iridescent prism silver", icon: "🪩", swatch: "linear-gradient(135deg, #11131a 0%, #e2e8f0 50%, #818cf8 100%)" },
+      { id: "solaris-origami", name: "Solaris Origami", short: "Origami", vibe: "Warm folded paper & sun", icon: "🦢", swatch: "linear-gradient(135deg, #f7efe2 0%, #d95d39 60%, #eab308 100%)" },
+      { id: "quantum-matrix", name: "Quantum Matrix", short: "Quantum", vibe: "Cascading cyber terminal", icon: "⚡", swatch: "linear-gradient(135deg, #030905 0%, #22c55e 60%, #f43f5e 100%)" }
     ];
 
     let activeReality = (function () {
@@ -926,8 +891,8 @@
     })();
 
     let pointer = { x: -999, y: -999 };
-    window.addEventListener("mousemove", e => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
-    window.addEventListener("touchmove", e => {
+    window.addEventListener("mousemove", function (e) { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+    window.addEventListener("touchmove", function (e) {
       if (e.touches && e.touches[0]) {
         pointer.x = e.touches[0].clientX;
         pointer.y = e.touches[0].clientY;
@@ -1029,7 +994,6 @@
       rCtx.clearRect(0, 0, rW, rH);
 
       if (activeReality === "galactic-starmap") {
-        // Deep Nebula Glow + Interactive Star Map Constellations
         const g1 = rCtx.createRadialGradient(rW * 0.25, rH * 0.2, 20, rW * 0.25, rH * 0.2, rW * 0.55);
         g1.addColorStop(0, "rgba(56, 189, 248, 0.14)");
         g1.addColorStop(1, "rgba(5, 8, 22, 0)");
@@ -1054,8 +1018,7 @@
 
           for (let j = i + 1; j < rNodes.length; j++) {
             const m = rNodes[j];
-            const dx = n.x - m.x, dy = n.y - m.y;
-            const d = Math.hypot(dx, dy);
+            const d = Math.hypot(n.x - m.x, n.y - m.y);
             if (d < 135) {
               rCtx.strokeStyle = `rgba(56, 189, 248, ${(1 - d / 135) * 0.26})`;
               rCtx.lineWidth = 0.8;
@@ -1076,7 +1039,6 @@
           }
         }
       } else if (activeReality === "pixel-comic") {
-        // Floating Retro Pixel Blocks & Comic Action Bursts
         const colors = ["#ff2e63", "#00d2ff", "#111111"];
         for (let i = 0; i < Math.min(24, rNodes.length); i++) {
           const n = rNodes[i];
@@ -1088,7 +1050,6 @@
         }
         rCtx.globalAlpha = 1;
       } else if (activeReality === "cyber-vedic") {
-        // Rotating Sacred Geometry Chakra Rings + Golden Embers
         const cx = rW * 0.72, cy = rH * 0.5;
         const maxR = Math.min(rW, rH) * 0.42;
         rCtx.save();
@@ -1123,7 +1084,6 @@
           rCtx.fill();
         }
       } else if (activeReality === "bio-abyss") {
-        // Drifting Bioluminescent Spores
         for (const n of rNodes) {
           n.y = (n.y - 0.25 + rH) % rH;
           n.x = (n.x + Math.sin(rTick + n.phase) * 0.35 + rW) % rW;
@@ -1139,7 +1099,6 @@
           rCtx.fill();
         }
       } else if (activeReality === "chrono-blueprint") {
-        // CAD Engineering Grid + Sweeping Laser Scan Line
         const step = 36;
         rCtx.strokeStyle = "rgba(125, 211, 252, 0.12)";
         rCtx.lineWidth = 1;
@@ -1156,7 +1115,6 @@
         rCtx.fillStyle = grad;
         rCtx.fillRect(0, scanY - 35, rW, 70);
       } else if (activeReality === "y3k-chrome") {
-        // Liquid Chrome Iridescent Ribbon Waves
         for (let w = 0; w < 4; w++) {
           rCtx.beginPath();
           for (let x = 0; x <= rW; x += 24) {
@@ -1168,7 +1126,6 @@
           rCtx.stroke();
         }
       } else if (activeReality === "solaris-origami") {
-        // Gentle Floating Origami Triangles
         for (let i = 0; i < Math.min(20, rNodes.length); i++) {
           const n = rNodes[i];
           n.y = (n.y - 0.18 + rH) % rH;
@@ -1187,7 +1144,6 @@
           rCtx.restore();
         }
       } else if (activeReality === "quantum-matrix") {
-        // Cascading Quantum Glyphs
         rCtx.font = "13px 'JetBrains Mono', monospace";
         const glyphs = "01ΩλΔ∑27";
         for (let i = 0; i < rDrops.length; i++) {
@@ -1203,17 +1159,15 @@
       requestAnimationFrame(drawRealityFrame);
     }
 
-    resizeRealityCanvas();
-    applyReality(activeReality, false);
-    requestAnimationFrame(drawRealityFrame);
-
     /* ============================================================
-       CORE CV BUILDER, SUPABASE, PAYWALL & CERTIFICATES ENGINE
+       CORE CV BUILDER, SUPABASE, ADMIN BYPASS & CERTIFICATES
     ============================================================ */
     const cfg = window.APP_CONFIG || {};
     const siteName = cfg.SITE_NAME || "ScanCV";
     document.title = siteName + " — Free AI CV Builder";
     document.querySelectorAll(".brand-name").forEach(el => el.textContent = siteName);
+
+    const ADMIN_EMAILS = ["aryandebnath87@gmail.com"];
 
     const ebookCfg = Object.assign({
       TITLE: "Hired in 90 Seconds",
@@ -1245,7 +1199,6 @@
 
     let isIndia = detectIndiaByLocale();
 
-    // Automatic Cloudflare edge country check (no manual region toggle)
     fetch("/cdn-cgi/trace", { cache: "no-store" })
       .then(r => r.text())
       .then(txt => {
@@ -1260,11 +1213,20 @@
       })
       .catch(() => {});
 
-    const supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    let supabaseClient = null;
+    try {
+      if (window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
+        supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+      }
+    } catch (err) {
+      console.error("Supabase init error:", err);
+    }
 
     let currentUser = null;
     let isSavedInCloud = false;
     let authMode = "signup";
+    let inlineAuthMode = "login";
+    let quickBarDismissed = false;
     let pendingSaveAfterAuth = false;
 
     const DEFAULT_STATE = {
@@ -1354,12 +1316,7 @@
             template: parsed.template || "fresher",
             accent: parsed.accent || "#1e3a8a",
             username: parsed.username || "",
-            subscription: Object.assign({}, DEFAULT_STATE.subscription, {
-              planYears: 1,
-              expiresAt: null,
-              paidActive: false,
-              remindersSent: []
-            }),
+            subscription: { planYears: 1, expiresAt: null, paidActive: false, remindersSent: [] },
             cv: Object.assign({}, DEFAULT_STATE.cv, parsed.cv || {}),
             profile: mergedProfile
           };
@@ -1392,27 +1349,23 @@
 
     function showToast(msg) {
       const t = document.getElementById("toast");
+      if (!t) return;
       t.textContent = msg;
       t.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3400);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3600);
     }
-
-    // Paid status is strictly verified against the server-backed expires_at timestamp
-    function isBlogSubscriptionActive() const ADMIN_EMAILS = ["aryandebnath87@gmail.com"];
 
     function isAdminUser() {
       const email = (currentUser && currentUser.email ? currentUser.email : "").trim().toLowerCase();
       return Boolean(email) && ADMIN_EMAILS.includes(email);
     }
 
-    // Paid status is strictly verified against the server-backed expires_at timestamp (or admin account)
     function isBlogSubscriptionActive() {
       if (isAdminUser()) return true;
       const exp = state.subscription && state.subscription.expiresAt;
       if (!exp) return false;
       return new Date(exp).getTime() > Date.now();
-    }
     }
 
     function syncPrintEntitlementClass() {
@@ -1469,20 +1422,29 @@
       }
 
       const active = isBlogSubscriptionActive();
+      const isAdmin = isAdminUser();
       const pill = document.getElementById("sub-status-pill");
       const expLabel = document.getElementById("sub-expiry-label");
       const saveBtn = document.getElementById("save-btn");
+      const tabSaveBtn = document.getElementById("tab-save-btn");
 
       syncPrintEntitlementClass();
 
+      document.querySelectorAll('[data-paywall-btn="1"]').forEach(b => {
+        b.style.display = active ? "none" : "";
+      });
+
       if (active) {
-        const expDate = new Date(state.subscription.expiresAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+        const expDate = isAdmin
+          ? "Unlimited (Admin)"
+          : new Date(state.subscription.expiresAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
         if (pill) {
-          pill.textContent = "Active until " + expDate;
+          pill.textContent = isAdmin ? "Admin Pass Active" : ("Active until " + expDate);
           pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300";
         }
-        if (expLabel) expLabel.textContent = "1-Yr pass active until " + expDate + " (#renewable)";
+        if (expLabel) expLabel.textContent = isAdmin ? "Admin bypass active — full blog, QR & PDF unlocked" : ("1-Yr pass active until " + expDate + " (#renewable)");
         if (saveBtn) saveBtn.textContent = "Publish / Save Live";
+        if (tabSaveBtn) tabSaveBtn.textContent = "Publish / Save Live Blog & QR";
       } else {
         if (pill) {
           pill.textContent = "Frozen (Upgrade " + blogPriceStr + "/Yr)";
@@ -1490,6 +1452,7 @@
         }
         if (expLabel) expLabel.textContent = "1-Year Pass: " + blogPriceStr + " (#renewable) — Live blog/QR frozen until upgraded";
         if (saveBtn) saveBtn.textContent = "Save Draft";
+        if (tabSaveBtn) tabSaveBtn.textContent = "Save Blog & QR Draft";
       }
     }
 
@@ -1526,7 +1489,7 @@
       if (qrFooter) {
         qrFooter.style.display = "";
       }
-      if (!sessionStorage.getItem("ebook_postprint_shown")) {
+      if (!isAdminUser() && !sessionStorage.getItem("ebook_postprint_shown")) {
         sessionStorage.setItem("ebook_postprint_shown", "1");
         setTimeout(() => window.openEbookCheckout(true), 600);
       }
@@ -1654,6 +1617,7 @@
       const url = getLiveQrUrl();
       const hint = document.getElementById("live-qr-link-hint");
       const openBtn = document.getElementById("open-live-qr-btn");
+      if (!hint || !openBtn) return;
       if (isSavedInCloud && isBlogSubscriptionActive() && state.username) {
         hint.innerHTML = 'Live blog &amp; QR link: <span class="text-emerald-400 font-semibold">' + esc(url) + '</span>';
         openBtn.href = "/u?id=" + state.username;
@@ -1672,9 +1636,9 @@
         return;
       }
       const reader = new FileReader();
-      reader.onload = function(evt) {
+      reader.onload = function (evt) {
         const img = new Image();
-        img.onload = function() {
+        img.onload = function () {
           const canvas = document.createElement("canvas");
           const targetW = 280;
           const targetH = 360;
@@ -1723,9 +1687,9 @@
         return;
       }
       const reader = new FileReader();
-      reader.onload = function(evt) {
+      reader.onload = function (evt) {
         const img = new Image();
-        img.onload = function() {
+        img.onload = function () {
           const maxW = 900;
           const scale = img.width > maxW ? (maxW / img.width) : 1;
           const canvas = document.createElement("canvas");
@@ -2110,19 +2074,61 @@
     }
     window.addEventListener("resize", scalePreviewToFit);
 
+    /* Quick Inline Login Bar Handlers */
+    function setInlineMode(mode) {
+      inlineAuthMode = mode;
+    }
+
+    function dismissQuickLoginBar() {
+      quickBarDismissed = true;
+      const bar = document.getElementById("quick-login-bar");
+      if (bar) bar.classList.add("hidden");
+    }
+
+    async function submitInlineAuth(e) {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showToast("Supabase is not configured in config.js");
+        return;
+      }
+      const email = document.getElementById("bar-email").value.trim();
+      const password = document.getElementById("bar-password").value;
+      const errEl = document.getElementById("bar-error");
+      errEl.classList.add("hidden");
+
+      const res = inlineAuthMode === "signup"
+        ? await supabaseClient.auth.signUp({ email, password })
+        : await supabaseClient.auth.signInWithPassword({ email, password });
+
+      if (res.error) {
+        errEl.textContent = res.error.message;
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      currentUser = res.data.user;
+      document.getElementById("bar-password").value = "";
+      updateAuthUi();
+      showToast(isAdminUser() ? "Admin Pass Active!" : (inlineAuthMode === "signup" ? "Account created!" : "Logged in!"));
+      await loadFromCloud();
+    }
+
     function openAuthModal() {
       if (currentUser) {
         if (confirm("Signed in as " + currentUser.email + ". Do you want to log out?")) {
-          supabaseClient.auth.signOut().then(() => {
-            currentUser = null;
-            isSavedInCloud = false;
-            state.subscription = { planYears: 1, expiresAt: null, paidActive: false, remindersSent: [] };
-            saveLocalDraft();
-            updateAuthUi();
-            syncRegionLabelsAndLinks();
-            renderPreview();
-            showToast("Logged out.");
-          });
+          if (supabaseClient) {
+            supabaseClient.auth.signOut().then(() => {
+              currentUser = null;
+              isSavedInCloud = false;
+              quickBarDismissed = false;
+              state.subscription = { planYears: 1, expiresAt: null, paidActive: false, remindersSent: [] };
+              saveLocalDraft();
+              updateAuthUi();
+              syncRegionLabelsAndLinks();
+              renderPreview();
+              showToast("Logged out.");
+            });
+          }
         }
         return;
       }
@@ -2147,6 +2153,10 @@
 
     async function submitAuth(e) {
       e.preventDefault();
+      if (!supabaseClient) {
+        showToast("Supabase is not configured in config.js");
+        return;
+      }
       const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
       const errBox = document.getElementById("auth-error");
@@ -2176,7 +2186,7 @@
       updateAuthUi();
       const shouldSave = pendingSaveAfterAuth;
       closeAuthModal();
-      showToast(authMode === "signup" ? "Account created!" : "Logged in!");
+      showToast(isAdminUser() ? "Admin Pass Active!" : (authMode === "signup" ? "Account created!" : "Logged in!"));
 
       await loadFromCloud();
       if (shouldSave) {
@@ -2187,19 +2197,32 @@
     function updateAuthUi() {
       const btn = document.getElementById("auth-btn");
       const mobBtn = document.getElementById("auth-btn-mob");
-      const label = currentUser ? (currentUser.email.split("@")[0] + " (Logout)") : "Login / Sign Up";
+      const quickBar = document.getElementById("quick-login-bar");
+      const label = currentUser ? (currentUser.email.split("@")[0] + (isAdminUser() ? " ★" : "") + " (Logout)") : "Login / Sign Up";
       if (btn) btn.textContent = label;
       if (mobBtn) mobBtn.textContent = label;
+      if (quickBar) {
+        quickBar.classList.toggle("hidden", Boolean(currentUser) || quickBarDismissed);
+      }
+      syncRegionLabelsAndLinks();
       updateQrHint();
+      renderPreview();
     }
 
     async function loadFromCloud() {
-      if (!currentUser) return;
-      const { data } = await supabaseClient
+      if (!currentUser || !supabaseClient) return;
+      const { data, error } = await supabaseClient
         .from("resumes")
         .select("*")
         .eq("user_id", currentUser.id)
         .maybeSingle();
+
+      if (error) {
+        showToast("Cloud sync note: " + error.message);
+        syncRegionLabelsAndLinks();
+        renderPreview();
+        return;
+      }
 
       if (data) {
         state.username = data.username || "";
@@ -2218,7 +2241,8 @@
         isSavedInCloud = true;
         saveLocalDraft();
         populateInputs();
-        document.getElementById("save-status").textContent = activeInDb ? "Live ✓" : "Draft Synced ✓";
+        const statusEl = document.getElementById("save-status");
+        if (statusEl) statusEl.textContent = isBlogSubscriptionActive() ? "Live ✓" : "Draft Synced ✓";
       } else {
         state.subscription = { planYears: 1, expiresAt: null, paidActive: false, remindersSent: [] };
         syncRegionLabelsAndLinks();
@@ -2236,7 +2260,7 @@
     }
 
     async function saveToCloud() {
-      if (!currentUser) return;
+      if (!currentUser || !supabaseClient) return;
       const btn = document.getElementById("save-btn");
       const status = document.getElementById("save-status");
 
@@ -2253,6 +2277,10 @@
       }
 
       const activePass = isBlogSubscriptionActive();
+      const effectiveExpiry = isAdminUser()
+        ? "2099-12-31T23:59:59.000Z"
+        : (activePass ? state.subscription.expiresAt : null);
+
       const payload = {
         user_id: currentUser.id,
         candidate_email: currentUser.email,
@@ -2261,7 +2289,7 @@
         profile_data: state.profile,
         template: state.template,
         plan_years: 1,
-        expires_at: activePass ? state.subscription.expiresAt : null,
+        expires_at: effectiveExpiry,
         reminders_sent: activePass ? (Array.isArray(state.subscription.remindersSent) ? state.subscription.remindersSent : []) : [],
         is_qr_active: activePass,
         updated_at: new Date().toISOString()
@@ -2291,20 +2319,32 @@
       renderPreview();
 
       if (activePass) {
-        showToast("Saved! Your 1-Yr Digital Blog & QR is LIVE at /u?id=" + state.username);
+        showToast("Saved! Your Digital Blog & QR is LIVE at /u?id=" + state.username);
       } else {
         showToast("Draft saved! Live blog & scanner updates remain frozen until upgraded.");
       }
     }
 
+    /* Boot App Safely */
     (async function init() {
+      resizeRealityCanvas();
+      applyReality(activeReality, false);
+      requestAnimationFrame(drawRealityFrame);
       populateInputs();
-      const { data } = await supabaseClient.auth.getSession();
-      if (data && data.session && data.session.user) {
-        currentUser = data.session.user;
-        updateAuthUi();
-        await loadFromCloud();
+
+      if (supabaseClient) {
+        try {
+          const { data } = await supabaseClient.auth.getSession();
+          if (data && data.session && data.session.user) {
+            currentUser = data.session.user;
+            updateAuthUi();
+            await loadFromCloud();
+          }
+        } catch (err) {
+          console.error("Session load error:", err);
+        }
       }
+
       const params = new URLSearchParams(window.location.search);
       if (params.get("checkout_return") === "1" || params.get("activated") === "1") {
         window.history.replaceState({}, "", "/builder.html");
