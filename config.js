@@ -7,7 +7,7 @@ window.APP_CONFIG = {
     TITLE: "Hired in 90 Seconds",
     SUBTITLE: "101 Rules to Win the Room Before Your First Answer",
     COVER_URL: "/ebook-cover.png",
-    PRICE_INR: 59,
+    PRICE_INR: 19,
     PRICE_USD: "1.99",
     TOPMATE_EBOOK_INR_URL: "https://topmate.io/trx_nite/2431443", // Paste Topmate INR E-Book checkout URL here
     TOPMATE_EBOOK_USD_URL: "https://topmate.io/trx_nite/2431443"  // Paste Topmate USD E-Book checkout URL here
