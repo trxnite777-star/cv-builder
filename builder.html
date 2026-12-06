@@ -89,7 +89,7 @@
     .ui-header { background: var(--bg-header); border-bottom: var(--border-width) solid var(--border-ui); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
     .ui-panel { background: var(--bg-panel); border-color: var(--border-ui); color: var(--text-main); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
     .ui-card { background: var(--bg-card) !important; border: var(--border-width) solid var(--border-ui) !important; border-radius: var(--radius-ui) !important; box-shadow: var(--shadow-ui); color: var(--text-main) !important; }
-    #quick-login-bar input, #editor-pane input[type="text"], #editor-pane input[type="email"], #editor-pane textarea, #editor-pane select, header select {
+    #quick-login-bar input, #editor-pane input[type="text"], #editor-pane input[type="email"], #editor-pane input[type="url"], #editor-pane textarea, #editor-pane select, header select {
       background: var(--bg-input) !important; color: var(--text-main) !important;
       border: var(--border-width) solid var(--border-ui) !important; border-radius: calc(var(--radius-ui) * 0.7) !important;
     }
@@ -115,7 +115,6 @@
     .reality-tile:hover { transform: translateY(-2px); border-color: var(--accent-ui); }
     .reality-tile.active-reality { border-color: var(--accent-ui); box-shadow: 0 0 0 2px var(--accent-ui); }
 
-    /* Drag-and-Drop Studio Card States */
     .blog-block-card { transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease; }
     .blog-block-card.dragging { opacity: 0.45; transform: scale(0.98); }
     .blog-block-card.drag-over { box-shadow: 0 0 0 2px var(--accent-ui) !important; transform: translateY(-2px); }
@@ -123,7 +122,7 @@
     .drag-handle:active { cursor: grabbing; }
 
     @media (max-width: 640px) {
-      #quick-login-bar input, #editor-pane input[type="text"], #editor-pane input[type="email"], #editor-pane textarea, #editor-pane select { font-size: 16px !important; }
+      #quick-login-bar input, #editor-pane input[type="text"], #editor-pane input[type="email"], #editor-pane input[type="url"], #editor-pane textarea, #editor-pane select { font-size: 16px !important; }
     }
 
     #cv-sheet {
@@ -231,7 +230,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="text-xs font-bold">
             <span style="color: var(--accent-ui);">Account Login:</span>
-            <span class="ui-muted font-medium">Sign in or create a free account to save your CV &amp; Digital Blog Studio.</span>
+            <span class="ui-muted font-medium">Sign in or create a free account to save your CV, upload custom MP4/GIF backgrounds &amp; publish.</span>
           </div>
           <button type="button" onclick="dismissQuickLoginBar()" class="lg:hidden text-[11px] font-bold ui-muted hover:underline shrink-0">Hide</button>
         </div>
@@ -298,7 +297,6 @@
             <div><label for="in-link" class="block text-xs font-semibold mb-1">LinkedIn / Portfolio (Optional)</label><input id="in-link" oninput="syncFromInputs()" type="text" placeholder="linkedin.com/in/rohit" class="w-full text-sm px-3 py-2 focus:outline-none" /></div>
           </div>
 
-          <!-- Flexible Photo Box (Blank Card vs Digital PNG/JPG) -->
           <div class="ui-card p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <label for="in-photoMode" class="text-xs font-bold">Photo Section (35mm &times; 45mm)</label>
@@ -367,17 +365,16 @@
         </button>
       </div>
 
-      <!-- TAB 2: EASY DRAG-AND-DROP DIGITAL BLOG STUDIO & QR -->
+      <!-- TAB 2: EASY DRAG-AND-DROP DIGITAL BLOG STUDIO & CUSTOM BACKGROUNDS -->
       <div id="tab-qr" class="hidden p-4 sm:p-5 space-y-5">
 
-        <!-- Subscription Status + Live Demo Button -->
         <div class="ui-card p-4 space-y-2.5">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <h3 class="text-sm font-extrabold theme-display">Easy Digital Blog Studio</h3>
             <span id="sub-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300"><span class="local-blog-price">&#8377;20</span>/Yr Pass</span>
           </div>
           <p class="text-xs ui-muted leading-relaxed">
-            Design your personal QR blog with drag-and-drop sections, images, certificates, and live physics themes. Scan the temporary QR code on your CV preview anytime to experience our live example blog!
+            Design your personal QR blog with drag-and-drop sections, images, certificates, 10 physics worlds—or upload your own Image, GIF, MP4 Video, or .TXT file as a live background!
           </p>
           <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
             <span id="sub-expiry-label" class="text-[11px] font-semibold">1-Year Pass: <span class="local-blog-price">&#8377;20</span> (#renewable)</span>
@@ -393,7 +390,7 @@
           <input id="in-showQr" type="checkbox" checked onchange="syncFromInputs()" class="w-4 h-4 accent-indigo-500" />
         </label>
 
-        <!-- Blog Link & Contact Identity -->
+        <!-- 1. Blog Link & Identity -->
         <div class="ui-card p-3.5 space-y-3">
           <h4 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">1. Blog Link &amp; Identity</h4>
           <div>
@@ -416,28 +413,102 @@
           </div>
         </div>
 
-        <!-- Theme & Style Customizer -->
+        <!-- 2. Background Engine: 10 Physics Worlds OR Custom Image / GIF / MP4 Video / .TXT -->
         <div class="ui-card p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <label for="in-blogTheme" class="text-xs font-extrabold uppercase tracking-wider theme-display">2. Blog Physics Theme &amp; Accent</label>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ui-ghost-btn">10 Worlds + Random</span>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider theme-display">2. Blog Background &amp; Theme</h4>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ui-ghost-btn">Physics / Media / .TXT</span>
           </div>
-          <select id="in-blogTheme" onchange="syncFromInputs()" class="w-full text-xs font-semibold px-3 py-2.5 focus:outline-none">
-            <option value="neptune-dream">1. Neptune Dream (Divine Chrome-Plasma Abyss)</option>
-            <option value="event-horizon">2. Event Horizon Chrome (Relativistic Gravity)</option>
-            <option value="neotokyo-rainglass">3. Neo-Tokyo Rainglass (Monsoon Glass Physics)</option>
-            <option value="ferrofluid-obsidian">4. Ferrofluid Obsidian (Magnetic Dipole Field)</option>
-            <option value="solar-flare">5. Solar Flare Glass (Coronal Plasma Loops)</option>
-            <option value="cryo-prism">6. Cryo-Prism Diamond (Optical Ray Refraction)</option>
-            <option value="kintsugi-gold">7. Kintsugi Seismic Gold (Tectonic Molten Flow)</option>
-            <option value="lhc-collider">8. LHC Particle Collider (Lorentz Decay Tracks)</option>
-            <option value="abyssal-trench">9. Abyssal Trench Optics (Hydro-Biolume Currents)</option>
-            <option value="cymatics-monolith">10. Cymatics Monolith (Acoustic Sand Resonance)</option>
-            <option value="random">&infin; Random Quantum Shift (Morphs on Every Visit &amp; Click)</option>
-          </select>
 
-          <div class="flex items-center justify-between gap-2 pt-0.5">
-            <label for="in-blogAccent" class="text-xs font-semibold">Custom Accent Highlight (Optional)</label>
+          <div>
+            <label for="in-bgMode" class="block text-[11px] font-bold mb-1">Background Mode</label>
+            <select id="in-bgMode" onchange="handleBgModeChange(this.value)" class="w-full text-xs font-semibold px-3 py-2.5 focus:outline-none">
+              <option value="physics">10 Hyper-Realistic Physics Worlds (or Random)</option>
+              <option value="image">Custom Still Image (JPG / PNG / WebP)</option>
+              <option value="gif">Custom Animated GIF Playback</option>
+              <option value="video">Custom Looping Video Playback (MP4 / WebM)</option>
+              <option value="text">Custom .TXT File / Kinetic Text Wall</option>
+            </select>
+          </div>
+
+          <!-- Base Theme / Card Style (Always active for glass card fonts & borders) -->
+          <div>
+            <label id="blog-theme-label" for="in-blogTheme" class="block text-[11px] font-bold mb-1">Physics Reality Theme</label>
+            <select id="in-blogTheme" onchange="syncFromInputs()" class="w-full text-xs font-semibold px-3 py-2 focus:outline-none">
+              <option value="neptune-dream">1. Neptune Dream (Divine Chrome-Plasma Abyss)</option>
+              <option value="event-horizon">2. Event Horizon Chrome (Relativistic Gravity)</option>
+              <option value="neotokyo-rainglass">3. Neo-Tokyo Rainglass (Monsoon Glass Physics)</option>
+              <option value="ferrofluid-obsidian">4. Ferrofluid Obsidian (Magnetic Dipole Field)</option>
+              <option value="solar-flare">5. Solar Flare Glass (Coronal Plasma Loops)</option>
+              <option value="cryo-prism">6. Cryo-Prism Diamond (Optical Ray Refraction)</option>
+              <option value="kintsugi-gold">7. Kintsugi Seismic Gold (Tectonic Molten Flow)</option>
+              <option value="lhc-collider">8. LHC Particle Collider (Lorentz Decay Tracks)</option>
+              <option value="abyssal-trench">9. Abyssal Trench Optics (Hydro-Biolume Currents)</option>
+              <option value="cymatics-monolith">10. Cymatics Monolith (Acoustic Sand Resonance)</option>
+              <option value="random">&infin; Random Quantum Shift (Morphs on Every Visit &amp; Click)</option>
+            </select>
+          </div>
+
+          <!-- Custom Media Uploader (Image / GIF / MP4 Video) -->
+          <div id="custom-bg-media-panel" class="hidden space-y-2.5 pt-2 border-t" style="border-color: var(--border-ui);">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <label class="cursor-pointer ui-accent-btn text-[11px] font-extrabold px-3 py-2 inline-flex items-center gap-1.5">
+                <span id="bg-upload-btn-label">Upload Image / GIF / MP4</span>
+                <input id="in-bgFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" onchange="handleCustomBgFileUpload(event)" class="hidden" />
+              </label>
+              <button id="bg-clear-media-btn" type="button" onclick="clearCustomBgMedia()" class="hidden text-[11px] font-bold text-rose-400 hover:underline">Remove Media</button>
+            </div>
+            <p id="bg-upload-status" class="text-[10px] ui-muted">Max 15 MB (MP4/WebM/GIF/JPG/PNG). Sign in first to host MP4/GIF in cloud storage.</p>
+
+            <div>
+              <label for="in-bgUrl" class="block text-[10px] font-bold ui-muted mb-1">Or Paste Direct Image / GIF / MP4 Link</label>
+              <input id="in-bgUrl" oninput="syncCustomBgInputs()" type="url" placeholder="https://example.com/background.mp4" class="w-full text-xs px-2.5 py-1.5 focus:outline-none" />
+            </div>
+
+            <!-- Live Media Preview -->
+            <div id="bg-preview-wrap" class="hidden rounded-lg overflow-hidden border relative bg-black/50" style="border-color: var(--border-ui);">
+              <img id="bg-preview-img" src="" alt="Background preview" class="hidden w-full h-28 object-cover" />
+              <video id="bg-preview-vid" class="hidden w-full h-28 object-cover" autoplay loop muted playsinline></video>
+            </div>
+          </div>
+
+          <!-- Custom .TXT File / Text Wall Panel -->
+          <div id="custom-bg-text-panel" class="hidden space-y-2.5 pt-2 border-t" style="border-color: var(--border-ui);">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <label class="cursor-pointer ui-accent-btn text-[11px] font-extrabold px-3 py-1.5 inline-block">
+                Upload .TXT File
+                <input id="in-bgTxtFile" type="file" accept=".txt,text/plain" onchange="handleCustomBgTxtUpload(event)" class="hidden" />
+              </label>
+              <select id="in-bgTextMotion" onchange="syncCustomBgInputs()" class="text-[11px] font-semibold px-2.5 py-1.5 focus:outline-none">
+                <option value="kinetic">Kinetic Horizontal Marquee</option>
+                <option value="cascade">Vertical Cascade Columns</option>
+                <option value="still">Still Editorial Text Wall</option>
+              </select>
+            </div>
+            <textarea id="in-bgText" oninput="syncCustomBgInputs()" rows="3" placeholder="Upload a .txt file or type lines here (e.g. your manifesto, skills, lyrics, or code) to animate across your blog background..." class="w-full text-xs px-2.5 py-2 focus:outline-none"></textarea>
+          </div>
+
+          <!-- Readability Sliders (Dimmer & Blur for Custom Backgrounds) -->
+          <div id="custom-bg-sliders" class="hidden grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <div class="flex justify-between text-[10px] font-bold ui-muted mb-1">
+                <label for="in-bgDim">Darkness Tint</label>
+                <span id="bg-dim-val">45%</span>
+              </div>
+              <input id="in-bgDim" type="range" min="0" max="85" value="45" oninput="syncCustomBgInputs()" class="w-full accent-sky-400" />
+            </div>
+            <div id="bg-blur-wrap">
+              <div class="flex justify-between text-[10px] font-bold ui-muted mb-1">
+                <label for="in-bgBlur">Backdrop Blur</label>
+                <span id="bg-blur-val">0px</span>
+              </div>
+              <input id="in-bgBlur" type="range" min="0" max="14" value="0" oninput="syncCustomBgInputs()" class="w-full accent-sky-400" />
+            </div>
+          </div>
+
+          <!-- Custom Accent Color -->
+          <div class="flex items-center justify-between gap-2 pt-1 border-t" style="border-color: var(--border-ui);">
+            <label for="in-blogAccent" class="text-xs font-semibold">Custom Accent Highlight</label>
             <div class="flex items-center gap-2">
               <input id="in-blogAccent" type="color" value="#38bdf8" oninput="setBlogCustomAccent(this.value)" class="w-8 h-7 rounded cursor-pointer border-0 bg-transparent" />
               <button type="button" onclick="clearBlogCustomAccent()" class="text-[11px] font-bold ui-ghost-btn px-2 py-1">Theme Default</button>
@@ -446,32 +517,27 @@
           <p id="blog-accent-hint" class="text-[10px] ui-muted">Using physics theme's signature highlight color.</p>
         </div>
 
-        <!-- DRAG-AND-DROP BLOG BLOCKS BUILDER -->
+        <!-- 3. Drag & Drop Blog Sections -->
         <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div>
-              <h3 class="text-xs font-extrabold uppercase tracking-wider theme-display">3. Drag &amp; Drop Blog Sections</h3>
-              <p class="text-[11px] ui-muted mt-0.5">Drag the <strong>&#8942;&#8942;</strong> handle (or tap &#8593;/&#8595;) to reorder your blog sections freely.</p>
-            </div>
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider theme-display">3. Drag &amp; Drop Blog Sections</h3>
+            <p class="text-[11px] ui-muted mt-0.5">Drag the <strong>&#8942;&#8942;</strong> handle (or tap &#8593;/&#8595;) to reorder your blog sections freely.</p>
           </div>
-
-          <!-- Quick Add Block Toolbar -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
             <button type="button" onclick="addBlogBlock('text')" class="ui-ghost-btn py-2 px-2 text-[11px] font-bold cursor-pointer">+ Text / Story</button>
             <button type="button" onclick="addBlogBlock('image')" class="ui-ghost-btn py-2 px-2 text-[11px] font-bold cursor-pointer">+ Photo / Work</button>
             <button type="button" onclick="addBlogBlock('links')" class="ui-ghost-btn py-2 px-2 text-[11px] font-bold cursor-pointer">+ Links Box</button>
             <button type="button" onclick="addBlogBlock('certificates')" class="ui-ghost-btn py-2 px-2 text-[11px] font-bold cursor-pointer">+ Certs Vault</button>
           </div>
-
           <div id="blog-blocks-list" class="space-y-3"></div>
         </div>
 
-        <!-- Certificates Vault Data -->
+        <!-- 4. Certificates Vault -->
         <div class="space-y-3 pt-1">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="text-xs font-extrabold uppercase tracking-wider ui-muted theme-display">4. Certificates &amp; Proofs Vault</h3>
-              <p class="text-[11px] ui-muted mt-0.5">Upload certificate images or links. They display inside your Certificates Vault section above.</p>
+              <p class="text-[11px] ui-muted mt-0.5">Upload certificate images or links. They display inside your Certificates Vault section.</p>
             </div>
             <button type="button" onclick="addCertificate()" class="text-xs font-extrabold underline shrink-0" style="color: var(--accent-ui);">+ Add Certificate</button>
           </div>
@@ -536,7 +602,7 @@
       <div class="bg-indigo-950 text-white p-5">
         <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-400/20 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 rounded-full">1 Year Subscription &bull; #Renewable</span>
         <h3 class="text-lg font-extrabold mt-2">Personal Digital Blog &amp; Live QR Pass</h3>
-        <p class="text-xs text-indigo-200 mt-1">Unlocks your custom drag-and-drop blog, 10 physics worlds, photo showcases, certificates vault, and embeds your personal QR footer on exported PDFs for 1 year.</p>
+        <p class="text-xs text-indigo-200 mt-1">Unlocks your custom drag-and-drop blog, 10 physics worlds, custom Image/GIF/MP4/.TXT backgrounds, certificates vault, and embeds your personal QR footer on exported PDFs for 1 year.</p>
       </div>
       <div class="p-5 space-y-4">
         <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-4">
@@ -623,10 +689,7 @@
     ];
 
     let activeReality = (function () {
-      try {
-        const saved = localStorage.getItem("scancv_ui_theme");
-        if (REALITIES.some(r => r.id === saved)) return saved;
-      } catch (e) {}
+      try { const saved = localStorage.getItem("scancv_ui_theme"); if (REALITIES.some(r => r.id === saved)) return saved; } catch (e) {}
       return "galactic-starmap";
     })();
 
@@ -653,54 +716,38 @@
       activeReality = found.id;
       document.documentElement.setAttribute("data-theme", activeReality);
       try { localStorage.setItem("scancv_ui_theme", activeReality); } catch (e) {}
-      const iconEl = document.getElementById("reality-active-icon");
-      const labelEl = document.getElementById("reality-active-label");
+      const iconEl = document.getElementById("reality-active-icon"), labelEl = document.getElementById("reality-active-label");
       if (iconEl) iconEl.textContent = found.icon;
       if (labelEl) labelEl.textContent = found.short;
-      renderRealityGrid();
-      initRealityScene();
+      renderRealityGrid(); initRealityScene();
       if (announce) showToast("Reality shifted: " + found.name);
     }
-
     function selectReality(id) { applyReality(id, true); toggleRealityFolder(null, false); }
 
     function toggleRealityFolder(e, forceState) {
       if (e) e.stopPropagation();
-      const panel = document.getElementById("reality-folder-panel");
-      const chev = document.getElementById("reality-chevron");
+      const panel = document.getElementById("reality-folder-panel"), chev = document.getElementById("reality-chevron");
       if (!panel) return;
       const shouldOpen = typeof forceState === "boolean" ? forceState : !panel.classList.contains("open");
       panel.classList.toggle("open", shouldOpen);
       if (chev) chev.style.transform = shouldOpen ? "rotate(180deg)" : "rotate(0deg)";
     }
-
     document.addEventListener("click", function (e) {
-      const panel = document.getElementById("reality-folder-panel");
-      const btn = document.getElementById("reality-folder-btn");
+      const panel = document.getElementById("reality-folder-panel"), btn = document.getElementById("reality-folder-btn");
       if (panel && panel.classList.contains("open") && !panel.contains(e.target) && !btn.contains(e.target)) toggleRealityFolder(null, false);
     });
-
     function toggleMobileMenu(forceState) {
       const drawer = document.getElementById("mob-menu-drawer");
       if (!drawer) return;
       drawer.classList.toggle("hidden", !(typeof forceState === "boolean" ? forceState : drawer.classList.contains("hidden")));
     }
 
-    const rCanvas = document.getElementById("reality-canvas");
-    const rCtx = rCanvas ? rCanvas.getContext("2d") : null;
+    const rCanvas = document.getElementById("reality-canvas"), rCtx = rCanvas ? rCanvas.getContext("2d") : null;
     let rW = 0, rH = 0, rTick = 0, rNodes = [], rDrops = [];
-
-    function resizeRealityCanvas() {
-      if (!rCanvas) return;
-      rW = rCanvas.width = window.innerWidth;
-      rH = rCanvas.height = window.innerHeight;
-      initRealityScene();
-    }
+    function resizeRealityCanvas() { if (!rCanvas) return; rW = rCanvas.width = window.innerWidth; rH = rCanvas.height = window.innerHeight; initRealityScene(); }
     window.addEventListener("resize", resizeRealityCanvas);
-
     function initRealityScene() {
-      const count = rW < 640 ? 34 : 70;
-      rNodes = Array.from({ length: count }, (_, i) => ({
+      rNodes = Array.from({ length: rW < 640 ? 34 : 70 }, (_, i) => ({
         x: Math.random() * (rW || 1200), y: Math.random() * (rH || 800),
         vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
         r: 1.2 + Math.random() * 2.5, phase: Math.random() * Math.PI * 2, colorIdx: i % 3
@@ -710,15 +757,13 @@
 
     function drawRealityFrame() {
       if (!rCtx) return;
-      rTick += 0.016;
-      rCtx.clearRect(0, 0, rW, rH);
+      rTick += 0.016; rCtx.clearRect(0, 0, rW, rH);
       if (activeReality === "galactic-starmap") {
         const g1 = rCtx.createRadialGradient(rW * 0.25, rH * 0.2, 20, rW * 0.25, rH * 0.2, rW * 0.55);
         g1.addColorStop(0, "rgba(56, 189, 248, 0.14)"); g1.addColorStop(1, "rgba(5, 8, 22, 0)");
         rCtx.fillStyle = g1; rCtx.fillRect(0, 0, rW, rH);
         for (let i = 0; i < rNodes.length; i++) {
-          const n = rNodes[i];
-          n.x = (n.x + n.vx + rW) % rW; n.y = (n.y + n.vy + rH) % rH;
+          const n = rNodes[i]; n.x = (n.x + n.vx + rW) % rW; n.y = (n.y + n.vy + rH) % rH;
           rCtx.beginPath(); rCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
           rCtx.fillStyle = `rgba(224, 242, 254, ${0.45 + 0.55 * Math.sin(rTick * 2.4 + n.phase)})`; rCtx.fill();
           for (let j = i + 1; j < rNodes.length; j++) {
@@ -770,10 +815,7 @@
       } else if (activeReality === "y3k-chrome") {
         for (let w = 0; w < 4; w++) {
           rCtx.beginPath();
-          for (let x = 0; x <= rW; x += 24) {
-            const y = rH * (0.25 + w * 0.18) + Math.sin(x * 0.004 + rTick * (1.1 + w * 0.25) + w) * 42;
-            if (x === 0) rCtx.moveTo(x, y); else rCtx.lineTo(x, y);
-          }
+          for (let x = 0; x <= rW; x += 24) { const y = rH * (0.25 + w * 0.18) + Math.sin(x * 0.004 + rTick * (1.1 + w * 0.25) + w) * 42; if (x === 0) rCtx.moveTo(x, y); else rCtx.lineTo(x, y); }
           rCtx.strokeStyle = w % 2 === 0 ? "rgba(226, 232, 240, 0.2)" : "rgba(129, 140, 248, 0.24)"; rCtx.lineWidth = 2; rCtx.stroke();
         }
       } else if (activeReality === "solaris-origami") {
@@ -797,7 +839,7 @@
     }
 
     /* ============================================================
-       CORE APP CONFIG, STATE, MIGRATION & PRICING
+       CORE APP CONFIG, STATE & NORMALIZATION
     ============================================================ */
     const cfg = window.APP_CONFIG || {};
     const siteName = cfg.SITE_NAME || "EASY RESUME MAKER";
@@ -811,6 +853,7 @@
       "solar-flare", "cryo-prism", "kintsugi-gold", "lhc-collider",
       "abyssal-trench", "cymatics-monolith", "random"
     ];
+    const VALID_BG_MODES = ["physics", "image", "gif", "video", "text"];
 
     const ebookCfg = Object.assign({
       TITLE: "Hired in 90 Seconds", SUBTITLE: "101 Rules to Win the Room Before Your First Answer",
@@ -824,10 +867,7 @@
     }, cfg.QR_BLOG_SUBSCRIPTION || {});
 
     let isIndia = (function () {
-      try {
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-        if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") return true;
-      } catch (e) {}
+      try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") return true; } catch (e) {}
       return (navigator.languages || [navigator.language || ""]).some(l => /-(IN)\b/i.test(l) || /^hi\b/i.test(l));
     })();
 
@@ -858,6 +898,19 @@
       ];
     }
 
+    function defaultCustomBg() {
+      return { mode: "physics", url: "", text: "", textMotion: "kinetic", dim: 45, blur: 0 };
+    }
+
+    function normalizeCustomBg(raw) {
+      const merged = Object.assign(defaultCustomBg(), raw || {});
+      if (!VALID_BG_MODES.includes(merged.mode)) merged.mode = "physics";
+      if (!["kinetic", "cascade", "still"].includes(merged.textMotion)) merged.textMotion = "kinetic";
+      merged.dim = Math.max(0, Math.min(85, Number(merged.dim) || 0));
+      merged.blur = Math.max(0, Math.min(14, Number(merged.blur) || 0));
+      return merged;
+    }
+
     const DEFAULT_STATE = {
       template: "fresher", accent: "#1e3a8a", username: "",
       subscription: { planYears: 1, expiresAt: null, paidActive: false, remindersSent: [] },
@@ -879,7 +932,7 @@
       },
       profile: {
         blogTheme: "neptune-dream", tagline: "Building reliable daily operations with clean systems and measurable results.",
-        customAccent: "", whatsapp: "9876543210", availability: "Immediate Joiner",
+        customAccent: "", customBg: defaultCustomBg(), whatsapp: "9876543210", availability: "Immediate Joiner",
         blocks: makeDefaultBlocks(),
         certificates: [{ title: "Google Workspace & Excel Productivity", issuer: "Coursera", year: "2025", proofUrl: "", imageDataUrl: "" }]
       }
@@ -908,15 +961,11 @@
           return base;
         });
       }
-      // Migrate older profiles seamlessly into drag-and-drop blocks
       const migrated = [];
       if (rawProfile && rawProfile.story) migrated.push({ id: "mig-story", type: "text", kicker: "01 // DIGITAL BLOG INTRO", title: "My Story & Mindset", body: rawProfile.story });
       if (rawProfile && rawProfile.whyHireMe) migrated.push({ id: "mig-why", type: "text", kicker: "02 // WHY HIRE ME", title: "Why Hire Me", body: rawProfile.whyHireMe });
       if (rawProfile && rawProfile.expectations) migrated.push({ id: "mig-exp", type: "text", kicker: "03 // TRAJECTORY", title: "Goals & Expectations", body: rawProfile.expectations });
-      if (migrated.length) {
-        migrated.push({ id: "mig-certs", type: "certificates", kicker: "VERIFIED CREDIBILITY VAULT", title: "Certificates & Proofs" });
-        return migrated;
-      }
+      if (migrated.length) { migrated.push({ id: "mig-certs", type: "certificates", kicker: "VERIFIED CREDIBILITY VAULT", title: "Certificates & Proofs" }); return migrated; }
       return makeDefaultBlocks();
     }
 
@@ -927,6 +976,7 @@
           const parsed = JSON.parse(raw);
           const mergedProfile = Object.assign({}, DEFAULT_STATE.profile, parsed.profile || {});
           mergedProfile.blogTheme = normalizeBlogTheme(mergedProfile.blogTheme);
+          mergedProfile.customBg = normalizeCustomBg(parsed.profile && parsed.profile.customBg);
           mergedProfile.certificates = normalizeCertificates(parsed.profile && parsed.profile.certificates);
           mergedProfile.blocks = normalizeBlocks(parsed.profile);
           return {
@@ -952,42 +1002,220 @@
     }
 
     function esc(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      if (!t) return;
-      t.textContent = msg; t.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3800);
-    }
-
-    function isAdminUser() {
-      if (!currentUser) return false;
-      const email = (currentUser.email || "").trim().toLowerCase();
-      return ADMIN_EMAILS.includes(email) || ADMIN_UIDS.includes(currentUser.id);
-    }
-
-    function isBlogSubscriptionActive() {
-      if (isAdminUser()) return true;
-      const exp = state.subscription && state.subscription.expiresAt;
-      return Boolean(exp) && (new Date(exp).getTime() > Date.now());
-    }
-
+    function showToast(msg) { const t = document.getElementById("toast"); if (!t) return; t.textContent = msg; t.classList.remove("hidden"); clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3800); }
+    function isAdminUser() { if (!currentUser) return false; const email = (currentUser.email || "").trim().toLowerCase(); return ADMIN_EMAILS.includes(email) || ADMIN_UIDS.includes(currentUser.id); }
+    function isBlogSubscriptionActive() { if (isAdminUser()) return true; const exp = state.subscription && state.subscription.expiresAt; return Boolean(exp) && (new Date(exp).getTime() > Date.now()); }
     function syncPrintEntitlementClass() { document.body.classList.toggle("qr-paid-print", isBlogSubscriptionActive()); }
+    function getCandidateBlogUrl() { const slug = state.username || (state.cv.fullName || "candidate").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "candidate"; return window.location.origin + "/u?id=" + slug; }
+    function getDemoBlogUrl() { return window.location.origin + "/u?demo=1&theme=" + encodeURIComponent(state.profile.blogTheme || "neptune-dream"); }
+    function getQrTargetUrl() { return isBlogSubscriptionActive() ? getCandidateBlogUrl() : getDemoBlogUrl(); }
 
-    function getCandidateBlogUrl() {
-      const slug = state.username || (state.cv.fullName || "candidate").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "candidate";
-      return window.location.origin + "/u?id=" + slug;
+    /* ============================================================
+       CUSTOM BACKGROUND STUDIO (IMAGE, GIF, MP4 VIDEO & .TXT)
+    ============================================================ */
+    function updateCustomBgUi() {
+      const bg = normalizeCustomBg(state.profile.customBg);
+      state.profile.customBg = bg;
+
+      const modeEl = document.getElementById("in-bgMode");
+      const themeLabel = document.getElementById("blog-theme-label");
+      const mediaPanel = document.getElementById("custom-bg-media-panel");
+      const textPanel = document.getElementById("custom-bg-text-panel");
+      const sliders = document.getElementById("custom-bg-sliders");
+      const blurWrap = document.getElementById("bg-blur-wrap");
+      const uploadLabel = document.getElementById("bg-upload-btn-label");
+      const fileInput = document.getElementById("in-bgFile");
+      const urlInput = document.getElementById("in-bgUrl");
+      const clearBtn = document.getElementById("bg-clear-media-btn");
+      const prevWrap = document.getElementById("bg-preview-wrap");
+      const prevImg = document.getElementById("bg-preview-img");
+      const prevVid = document.getElementById("bg-preview-vid");
+      const txtEl = document.getElementById("in-bgText");
+      const motionEl = document.getElementById("in-bgTextMotion");
+      const dimEl = document.getElementById("in-bgDim");
+      const blurEl = document.getElementById("in-bgBlur");
+      const dimVal = document.getElementById("bg-dim-val");
+      const blurVal = document.getElementById("bg-blur-val");
+
+      if (modeEl) modeEl.value = bg.mode;
+      const isMedia = bg.mode === "image" || bg.mode === "gif" || bg.mode === "video";
+      const isText = bg.mode === "text";
+
+      if (themeLabel) themeLabel.textContent = bg.mode === "physics" ? "Physics Reality Theme" : "Card Typography & Glass Style";
+      if (mediaPanel) mediaPanel.classList.toggle("hidden", !isMedia);
+      if (textPanel) textPanel.classList.toggle("hidden", !isText);
+      if (sliders) sliders.classList.toggle("hidden", bg.mode === "physics");
+      if (blurWrap) blurWrap.classList.toggle("hidden", isText);
+
+      if (uploadLabel && fileInput) {
+        if (bg.mode === "image") { uploadLabel.textContent = "Upload Image (JPG / PNG / WebP)"; fileInput.accept = "image/jpeg,image/png,image/webp"; }
+        else if (bg.mode === "gif") { uploadLabel.textContent = "Upload Animated GIF"; fileInput.accept = "image/gif"; }
+        else if (bg.mode === "video") { uploadLabel.textContent = "Upload Video (MP4 / WebM)"; fileInput.accept = "video/mp4,video/webm"; }
+      }
+
+      if (urlInput && document.activeElement !== urlInput) urlInput.value = bg.url || "";
+      if (txtEl && document.activeElement !== txtEl) txtEl.value = bg.text || "";
+      if (motionEl) motionEl.value = bg.textMotion || "kinetic";
+      if (dimEl) dimEl.value = bg.dim;
+      if (blurEl) blurEl.value = bg.blur;
+      if (dimVal) dimVal.textContent = bg.dim + "%";
+      if (blurVal) blurVal.textContent = bg.blur + "px";
+
+      const hasMedia = isMedia && Boolean(bg.url);
+      if (clearBtn) clearBtn.classList.toggle("hidden", !hasMedia);
+      if (prevWrap && prevImg && prevVid) {
+        prevWrap.classList.toggle("hidden", !hasMedia);
+        if (hasMedia && bg.mode === "video") {
+          prevImg.classList.add("hidden"); prevImg.removeAttribute("src");
+          if (prevVid.src !== bg.url) prevVid.src = bg.url;
+          prevVid.classList.remove("hidden"); prevVid.play().catch(() => {});
+        } else if (hasMedia) {
+          try { prevVid.pause(); } catch (e) {}
+          prevVid.classList.add("hidden"); prevVid.removeAttribute("src");
+          prevImg.src = bg.url; prevImg.classList.remove("hidden");
+        } else {
+          prevImg.classList.add("hidden"); prevVid.classList.add("hidden");
+        }
+      }
     }
 
-    function getDemoBlogUrl() {
-      return window.location.origin + "/u?demo=1&theme=" + encodeURIComponent(state.profile.blogTheme || "neptune-dream");
+    function handleBgModeChange(nextMode) {
+      state.profile.customBg = normalizeCustomBg(Object.assign({}, state.profile.customBg, { mode: nextMode }));
+      saveLocalDraft();
+      updateCustomBgUi();
     }
 
-    function getQrTargetUrl() {
-      return isBlogSubscriptionActive() ? getCandidateBlogUrl() : getDemoBlogUrl();
+    function syncCustomBgInputs() {
+      const bg = normalizeCustomBg(state.profile.customBg);
+      const urlEl = document.getElementById("in-bgUrl");
+      const txtEl = document.getElementById("in-bgText");
+      const motEl = document.getElementById("in-bgTextMotion");
+      const dimEl = document.getElementById("in-bgDim");
+      const blurEl = document.getElementById("in-bgBlur");
+
+      if (urlEl) bg.url = urlEl.value.trim();
+      if (txtEl) bg.text = txtEl.value.slice(0, 15000);
+      if (motEl) bg.textMotion = motEl.value;
+      if (dimEl) bg.dim = Math.max(0, Math.min(85, Number(dimEl.value) || 0));
+      if (blurEl) bg.blur = Math.max(0, Math.min(14, Number(blurEl.value) || 0));
+
+      state.profile.customBg = bg;
+      saveLocalDraft();
+      updateCustomBgUi();
     }
 
+    async function handleCustomBgFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById("bg-upload-status");
+
+      if (file.size > 15 * 1024 * 1024) {
+        showToast("File is over 15 MB. Please compress or trim it under 15 MB.");
+        e.target.value = "";
+        return;
+      }
+
+      // Auto-detect exact background mode from file type
+      const mime = (file.type || "").toLowerCase();
+      const name = (file.name || "").toLowerCase();
+      let detectedMode = state.profile.customBg.mode;
+      if (mime.startsWith("video/") || /\.(mp4|webm)$/i.test(name)) detectedMode = "video";
+      else if (mime === "image/gif" || /\.gif$/i.test(name)) detectedMode = "gif";
+      else if (mime.startsWith("image/")) detectedMode = "image";
+
+      state.profile.customBg.mode = detectedMode;
+
+      // Require sign-in for cloud Storage uploads (MP4 / GIF / HD images)
+      if (!currentUser || !supabaseClient) {
+        if (detectedMode === "image" && file.size <= 3 * 1024 * 1024) {
+          // Allow instant local compressed image preview before login
+          const reader = new FileReader();
+          reader.onload = function (evt) {
+            const img = new Image();
+            img.onload = function () {
+              const maxW = 1280, scale = img.width > maxW ? (maxW / img.width) : 1;
+              const c = document.createElement("canvas");
+              c.width = Math.max(1, Math.round(img.width * scale));
+              c.height = Math.max(1, Math.round(img.height * scale));
+              c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+              state.profile.customBg.url = c.toDataURL("image/jpeg", 0.78);
+              saveLocalDraft(); updateCustomBgUi();
+              if (statusEl) statusEl.textContent = "Image loaded locally. Log in & click Publish to go live.";
+              showToast("Background image ready!");
+            };
+            img.src = evt.target.result;
+          };
+          reader.readAsDataURL(file);
+        } else {
+          showToast("Please log in first to upload MP4 videos or GIFs to cloud storage.");
+          openAuthModal();
+        }
+        e.target.value = "";
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = "Uploading " + file.name + " to cloud storage...";
+      const extMatch = name.match(/\.([a-z0-9]{2,5})$/i);
+      const ext = extMatch ? extMatch[1] : (detectedMode === "video" ? "mp4" : (detectedMode === "gif" ? "gif" : "jpg"));
+      const filePath = `${currentUser.id}/bg-${Date.now()}.${ext}`;
+
+      try {
+        const { error } = await supabaseClient.storage
+          .from("blog-backgrounds")
+          .upload(filePath, file, {
+            contentType: file.type || (detectedMode === "video" ? "video/mp4" : "image/jpeg"),
+            cacheControl: "3600",
+            upsert: true
+          });
+
+        if (error) {
+          if (statusEl) statusEl.textContent = "Upload failed: " + error.message + " (Did you run the Part 1A Storage SQL in Supabase?)";
+          showToast("Upload error: " + error.message);
+          return;
+        }
+
+        const { data: pub } = supabaseClient.storage.from("blog-backgrounds").getPublicUrl(filePath);
+        state.profile.customBg.url = pub && pub.publicUrl ? pub.publicUrl : "";
+        saveLocalDraft();
+        updateCustomBgUi();
+        if (statusEl) statusEl.textContent = "Uploaded! Click 'Publish / Save Live' below to apply to your live blog.";
+        showToast("Custom " + detectedMode.toUpperCase() + " background uploaded!");
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "Network error during upload.";
+        showToast("Upload failed. Check your connection.");
+      } finally {
+        e.target.value = "";
+      }
+    }
+
+    function handleCustomBgTxtUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 512 * 1024) { showToast(".txt file must be under 512 KB."); e.target.value = ""; return; }
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        const content = String(evt.target.result || "").slice(0, 15000);
+        state.profile.customBg.mode = "text";
+        state.profile.customBg.text = content;
+        saveLocalDraft();
+        updateCustomBgUi();
+        showToast("Loaded .txt background (" + file.name + ")!");
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function clearCustomBgMedia() {
+      state.profile.customBg.url = "";
+      const statusEl = document.getElementById("bg-upload-status");
+      if (statusEl) statusEl.textContent = "Media removed. Upload a new file or switch back to Physics Worlds.";
+      saveLocalDraft();
+      updateCustomBgUi();
+    }
+
+    /* ============================================================
+       REGION PRICING, UI LABELS & MODALS
+    ============================================================ */
     function syncRegionLabelsAndLinks() {
       const ebookPriceStr = isIndia ? ("\u20B9" + ebookCfg.PRICE_INR) : ("$" + ebookCfg.PRICE_USD);
       const blogPriceStr = isIndia ? ("\u20B9" + blogCfg.INDIA_PRICE_INR) : ("$" + blogCfg.INTL_PRICE_USD);
@@ -1004,7 +1232,7 @@
       const blogUrl = isIndia ? (blogCfg.TOPMATE_BLOG_INR_URL || "") : (blogCfg.TOPMATE_BLOG_USD_URL || "");
       const blogBtn = document.getElementById("blog-paywall-link"), blogHint = document.getElementById("blog-paywall-hint");
       if (blogBtn) {
-        if (blogUrl) { blogBtn.href = blogUrl; blogBtn.target = "_blank"; blogBtn.rel = "noopener noreferrer"; blogBtn.onclick = null; if (blogHint) blogHint.textContent = "Unlocks your custom live blog, themes, certificates & PDF QR footer for 1 year."; }
+        if (blogUrl) { blogBtn.href = blogUrl; blogBtn.target = "_blank"; blogBtn.rel = "noopener noreferrer"; blogBtn.onclick = null; if (blogHint) blogHint.textContent = "Unlocks your custom live blog, custom media backgrounds, certificates & PDF QR footer for 1 year."; }
         else { blogBtn.href = "#"; blogBtn.removeAttribute("target"); blogBtn.onclick = e => { e.preventDefault(); showToast("Set Topmate Blog URL in config.js"); }; }
       }
 
@@ -1021,7 +1249,7 @@
       if (active) {
         const expDate = isAdmin ? "Unlimited (Admin)" : new Date(state.subscription.expiresAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
         if (pill) { pill.textContent = isAdmin ? "Admin Pass Active" : ("Active until " + expDate); pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300"; }
-        if (expLabel) expLabel.textContent = isAdmin ? "Admin bypass active — full blog studio, QR & PDF unlocked" : ("1-Yr pass active until " + expDate + " (#renewable)");
+        if (expLabel) expLabel.textContent = isAdmin ? "Admin bypass active — full blog studio, media BGs, QR & PDF unlocked" : ("1-Yr pass active until " + expDate + " (#renewable)");
         if (saveBtn) saveBtn.textContent = "Publish / Save Live";
         if (tabSaveBtn) tabSaveBtn.textContent = "Publish / Save Live Blog & QR";
       } else {
@@ -1057,16 +1285,8 @@
       }
     }
 
-    function setTemplate(val) {
-      state.template = val;
-      ["template-select", "template-select-mob"].forEach(id => { const el = document.getElementById(id); if (el) el.value = val; });
-      saveLocalDraft(); renderPreview();
-    }
-    function setAccent(val) {
-      state.accent = val;
-      ["accent-select", "accent-select-mob"].forEach(id => { const el = document.getElementById(id); if (el) el.value = val; });
-      saveLocalDraft(); renderPreview();
-    }
+    function setTemplate(val) { state.template = val; ["template-select", "template-select-mob"].forEach(id => { const el = document.getElementById(id); if (el) el.value = val; }); saveLocalDraft(); renderPreview(); }
+    function setAccent(val) { state.accent = val; ["accent-select", "accent-select-mob"].forEach(id => { const el = document.getElementById(id); if (el) el.value = val; }); saveLocalDraft(); renderPreview(); }
     function switchEditorTab(tab) {
       const isCv = tab === "cv";
       document.getElementById("tab-cv").classList.toggle("hidden", !isCv);
@@ -1089,11 +1309,8 @@
     }
 
     function updatePhotoControlsUi() {
-      const wrap = document.getElementById("photo-upload-wrap");
-      const thumb = document.getElementById("photo-mini-thumb");
-      const remBtn = document.getElementById("photo-remove-btn");
-      const isUpload = state.cv.photoMode === "upload";
-      if (wrap) wrap.classList.toggle("hidden", !isUpload);
+      const wrap = document.getElementById("photo-upload-wrap"), thumb = document.getElementById("photo-mini-thumb"), remBtn = document.getElementById("photo-remove-btn");
+      if (wrap) wrap.classList.toggle("hidden", state.cv.photoMode !== "upload");
       const hasPhoto = Boolean(state.cv.photoDataUrl);
       if (thumb) { thumb.src = state.cv.photoDataUrl || ""; thumb.classList.toggle("hidden", !hasPhoto); }
       if (remBtn) remBtn.classList.toggle("hidden", !hasPhoto);
@@ -1105,13 +1322,11 @@
       if (hint) hint.textContent = "Custom blog highlight active: " + hex;
       saveLocalDraft();
     }
-
     function clearBlogCustomAccent() {
       state.profile.customAccent = "";
       const hint = document.getElementById("blog-accent-hint");
       if (hint) hint.textContent = "Using physics theme's signature highlight color.";
-      saveLocalDraft();
-      showToast("Blog accent reset to physics theme default.");
+      saveLocalDraft(); showToast("Blog accent reset to theme default.");
     }
 
     function populateInputs() {
@@ -1145,6 +1360,7 @@
       }
 
       updatePhotoControlsUi();
+      updateCustomBgUi();
       renderDynamicLists();
       renderBlogBlocks();
       renderCertificatesList();
@@ -1173,29 +1389,22 @@
       state.profile.whatsapp = document.getElementById("in-whatsapp").value;
       state.profile.availability = document.getElementById("in-availability").value;
 
-      updatePhotoControlsUi();
-      syncRegionLabelsAndLinks();
-      updateQrHint();
-      saveLocalDraft();
-      renderPreview();
+      updatePhotoControlsUi(); syncRegionLabelsAndLinks(); updateQrHint(); saveLocalDraft(); renderPreview();
     }
 
     function sanitizeUsernameInput() {
       const el = document.getElementById("in-username");
       const clean = el.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-");
-      el.value = clean;
-      state.username = clean.replace(/^-|-$/g, "");
+      el.value = clean; state.username = clean.replace(/^-|-$/g, "");
       saveLocalDraft(); updateQrHint(); renderPreview();
     }
 
     function updateQrHint() {
-      const hint = document.getElementById("live-qr-link-hint");
-      const openBtn = document.getElementById("open-live-qr-btn");
+      const hint = document.getElementById("live-qr-link-hint"), openBtn = document.getElementById("open-live-qr-btn");
       if (!hint || !openBtn) return;
       if (isSavedInCloud && isBlogSubscriptionActive() && state.username) {
         hint.innerHTML = 'Live blog &amp; QR link: <span class="text-emerald-400 font-semibold">' + esc(getCandidateBlogUrl()) + '</span>';
-        openBtn.href = "/u?id=" + state.username;
-        openBtn.classList.remove("hidden");
+        openBtn.href = "/u?id=" + state.username; openBtn.classList.remove("hidden");
       } else {
         hint.textContent = "Temporary preview QR opens our live Demo Showcase (/u?demo=1). Your personal link activates after upgrade.";
         openBtn.classList.add("hidden");
@@ -1203,75 +1412,31 @@
     }
 
     /* ============================================================
-       DRAG-AND-DROP EASY BLOG STUDIO BUILDER
+       DRAG-AND-DROP BLOG SECTIONS
     ============================================================ */
     function addBlogBlock(type) {
       if (!Array.isArray(state.profile.blocks)) state.profile.blocks = [];
-      const n = state.profile.blocks.length + 1;
-      const id = "blk-" + Date.now() + "-" + Math.floor(Math.random() * 999);
-      if (type === "text") {
-        state.profile.blocks.push({ id, type: "text", kicker: "0" + n + " // STORY", title: "New Section Heading", body: "" });
-      } else if (type === "image") {
-        state.profile.blocks.push({ id, type: "image", kicker: "0" + n + " // WORK SHOWCASE", title: "Featured Project / Photo", caption: "", imageDataUrl: "" });
-      } else if (type === "links") {
-        state.profile.blocks.push({ id, type: "links", kicker: "0" + n + " // LINKS", title: "Important Links", items: [{ label: "Portfolio / GitHub", url: "" }] });
-      } else if (type === "certificates") {
-        if (state.profile.blocks.some(b => b.type === "certificates")) {
-          showToast("Certificates Vault block is already in your blog — drag it to reposition!");
-          return;
-        }
+      const n = state.profile.blocks.length + 1, id = "blk-" + Date.now() + "-" + Math.floor(Math.random() * 999);
+      if (type === "text") state.profile.blocks.push({ id, type: "text", kicker: "0" + n + " // STORY", title: "New Section Heading", body: "" });
+      else if (type === "image") state.profile.blocks.push({ id, type: "image", kicker: "0" + n + " // WORK SHOWCASE", title: "Featured Project / Photo", caption: "", imageDataUrl: "" });
+      else if (type === "links") state.profile.blocks.push({ id, type: "links", kicker: "0" + n + " // LINKS", title: "Important Links", items: [{ label: "Portfolio / GitHub", url: "" }] });
+      else if (type === "certificates") {
+        if (state.profile.blocks.some(b => b.type === "certificates")) { showToast("Certificates Vault block is already in your blog — drag it to reposition!"); return; }
         state.profile.blocks.push({ id, type: "certificates", kicker: "0" + n + " // CREDIBILITY", title: "Certificates & Proofs" });
       }
-      saveLocalDraft();
-      renderBlogBlocks();
-      showToast("Added new " + type + " section!");
+      saveLocalDraft(); renderBlogBlocks(); showToast("Added new " + type + " section!");
     }
-
-    function updateBlogBlock(idx, key, val) {
-      if (!state.profile.blocks[idx]) return;
-      state.profile.blocks[idx][key] = val;
-      saveLocalDraft();
-    }
-
-    function removeBlogBlock(idx) {
-      state.profile.blocks.splice(idx, 1);
-      saveLocalDraft();
-      renderBlogBlocks();
-    }
-
+    function updateBlogBlock(idx, key, val) { if (state.profile.blocks[idx]) { state.profile.blocks[idx][key] = val; saveLocalDraft(); } }
+    function removeBlogBlock(idx) { state.profile.blocks.splice(idx, 1); saveLocalDraft(); renderBlogBlocks(); }
     function moveBlogBlock(idx, dir) {
-      const target = idx + dir;
-      const arr = state.profile.blocks;
+      const target = idx + dir, arr = state.profile.blocks;
       if (target < 0 || target >= arr.length) return;
-      const [moved] = arr.splice(idx, 1);
-      arr.splice(target, 0, moved);
-      saveLocalDraft();
-      renderBlogBlocks();
+      const [moved] = arr.splice(idx, 1); arr.splice(target, 0, moved);
+      saveLocalDraft(); renderBlogBlocks();
     }
-
-    function addBlockLinkItem(blockIdx) {
-      const blk = state.profile.blocks[blockIdx];
-      if (!blk) return;
-      if (!Array.isArray(blk.items)) blk.items = [];
-      blk.items.push({ label: "", url: "" });
-      saveLocalDraft();
-      renderBlogBlocks();
-    }
-
-    function updateBlockLinkItem(blockIdx, itemIdx, key, val) {
-      const blk = state.profile.blocks[blockIdx];
-      if (!blk || !blk.items || !blk.items[itemIdx]) return;
-      blk.items[itemIdx][key] = val;
-      saveLocalDraft();
-    }
-
-    function removeBlockLinkItem(blockIdx, itemIdx) {
-      const blk = state.profile.blocks[blockIdx];
-      if (!blk || !blk.items) return;
-      blk.items.splice(itemIdx, 1);
-      saveLocalDraft();
-      renderBlogBlocks();
-    }
+    function addBlockLinkItem(blockIdx) { const blk = state.profile.blocks[blockIdx]; if (!blk) return; if (!Array.isArray(blk.items)) blk.items = []; blk.items.push({ label: "", url: "" }); saveLocalDraft(); renderBlogBlocks(); }
+    function updateBlockLinkItem(blockIdx, itemIdx, key, val) { const blk = state.profile.blocks[blockIdx]; if (blk && blk.items && blk.items[itemIdx]) { blk.items[itemIdx][key] = val; saveLocalDraft(); } }
+    function removeBlockLinkItem(blockIdx, itemIdx) { const blk = state.profile.blocks[blockIdx]; if (blk && blk.items) { blk.items.splice(itemIdx, 1); saveLocalDraft(); renderBlogBlocks(); } }
 
     function handleBlockImageUpload(idx, e) {
       const file = e.target.files && e.target.files[0];
@@ -1282,73 +1447,32 @@
       reader.onload = function (evt) {
         const img = new Image();
         img.onload = function () {
-          const maxW = 900;
-          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const maxW = 900, scale = img.width > maxW ? (maxW / img.width) : 1;
           const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale));
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           state.profile.blocks[idx].imageDataUrl = isPng ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", 0.76);
-          saveLocalDraft();
-          renderBlogBlocks();
-          showToast("Blog image added!");
+          saveLocalDraft(); renderBlogBlocks(); showToast("Blog image added!");
         };
         img.src = evt.target.result;
       };
       reader.readAsDataURL(file);
     }
+    function clearBlockImage(idx) { if (state.profile.blocks[idx]) { state.profile.blocks[idx].imageDataUrl = ""; saveLocalDraft(); renderBlogBlocks(); } }
+    async function polishBlockBody(idx, btn) { const el = document.getElementById("blk-body-" + idx); if (!el) return; const r = await callAiApi("story", el.value, btn); if (r) { el.value = r; updateBlogBlock(idx, "body", r); } }
 
-    function clearBlockImage(idx) {
-      if (!state.profile.blocks[idx]) return;
-      state.profile.blocks[idx].imageDataUrl = "";
-      saveLocalDraft();
-      renderBlogBlocks();
-    }
-
-    async function polishBlockBody(idx, btn) {
-      const el = document.getElementById("blk-body-" + idx);
-      if (!el) return;
-      const result = await callAiApi("story", el.value, btn);
-      if (result) { el.value = result; updateBlogBlock(idx, "body", result); }
-    }
-
-    /* Clean Handle-Activated HTML5 Drag-and-Drop */
-    function armBlockDrag(idx) {
-      const card = document.querySelector(`.blog-block-card[data-idx="${idx}"]`);
-      if (card) card.setAttribute("draggable", "true");
-    }
-    function disarmBlockDrag(idx) {
-      const card = document.querySelector(`.blog-block-card[data-idx="${idx}"]`);
-      if (card) card.setAttribute("draggable", "false");
-    }
-    function onBlockDragStart(idx, e) {
-      draggedBlockIdx = idx;
-      e.dataTransfer.effectAllowed = "move";
-      e.dataTransfer.setData("text/plain", String(idx));
-      e.currentTarget.classList.add("dragging");
-    }
-    function onBlockDragOver(idx, e) {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "move";
-      if (draggedBlockIdx !== null && draggedBlockIdx !== idx) e.currentTarget.classList.add("drag-over");
-    }
+    function armBlockDrag(idx) { const c = document.querySelector(`.blog-block-card[data-idx="${idx}"]`); if (c) c.setAttribute("draggable", "true"); }
+    function disarmBlockDrag(idx) { const c = document.querySelector(`.blog-block-card[data-idx="${idx}"]`); if (c) c.setAttribute("draggable", "false"); }
+    function onBlockDragStart(idx, e) { draggedBlockIdx = idx; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(idx)); e.currentTarget.classList.add("dragging"); }
+    function onBlockDragOver(idx, e) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (draggedBlockIdx !== null && draggedBlockIdx !== idx) e.currentTarget.classList.add("drag-over"); }
     function onBlockDragLeave(e) { e.currentTarget.classList.remove("drag-over"); }
     function onBlockDrop(targetIdx, e) {
-      e.preventDefault();
-      e.currentTarget.classList.remove("drag-over");
+      e.preventDefault(); e.currentTarget.classList.remove("drag-over");
       if (draggedBlockIdx === null || draggedBlockIdx === targetIdx) return;
-      const [moved] = state.profile.blocks.splice(draggedBlockIdx, 1);
-      state.profile.blocks.splice(targetIdx, 0, moved);
-      draggedBlockIdx = null;
-      saveLocalDraft();
-      renderBlogBlocks();
+      const [moved] = state.profile.blocks.splice(draggedBlockIdx, 1); state.profile.blocks.splice(targetIdx, 0, moved);
+      draggedBlockIdx = null; saveLocalDraft(); renderBlogBlocks();
     }
-    function onBlockDragEnd(e) {
-      e.currentTarget.classList.remove("dragging");
-      e.currentTarget.setAttribute("draggable", "false");
-      document.querySelectorAll(".blog-block-card.drag-over").forEach(el => el.classList.remove("drag-over"));
-      draggedBlockIdx = null;
-    }
+    function onBlockDragEnd(e) { e.currentTarget.classList.remove("dragging"); e.currentTarget.setAttribute("draggable", "false"); document.querySelectorAll(".blog-block-card.drag-over").forEach(el => el.classList.remove("drag-over")); draggedBlockIdx = null; }
 
     function renderBlogBlocks() {
       const listEl = document.getElementById("blog-blocks-list");
@@ -1358,52 +1482,31 @@
         listEl.innerHTML = '<div class="ui-card p-4 text-xs ui-muted text-center">No blog sections yet. Click <strong>+ Text / Story</strong> or <strong>+ Photo / Work</strong> above to start designing your blog.</div>';
         return;
       }
-
       const typeBadges = { text: "Text Block", image: "Photo Block", links: "Links Block", certificates: "Certificates Vault" };
-
       listEl.innerHTML = blocks.map((blk, i) => {
         let innerHtml = "";
         if (blk.type === "text") {
           innerHtml = `
-            <input value="${esc(blk.title)}" oninput="updateBlogBlock(${i}, 'title', this.value)" placeholder="Section Heading (e.g. My Story)" class="w-full text-xs font-bold px-2.5 py-1.5" />
-            <div class="flex justify-end">
-              <button type="button" onclick="polishBlockBody(${i}, this)" class="text-[11px] font-bold ui-ghost-btn px-2 py-0.5">&#10024; Polish with AI</button>
-            </div>
-            <textarea id="blk-body-${i}" oninput="updateBlogBlock(${i}, 'body', this.value)" rows="3" placeholder="Write your story, achievements, or why recruiters should hire you..." class="w-full text-xs px-2.5 py-1.5">${esc(blk.body)}</textarea>
-          `;
+            <input value="${esc(blk.title)}" oninput="updateBlogBlock(${i}, 'title', this.value)" placeholder="Section Heading" class="w-full text-xs font-bold px-2.5 py-1.5" />
+            <div class="flex justify-end"><button type="button" onclick="polishBlockBody(${i}, this)" class="text-[11px] font-bold ui-ghost-btn px-2 py-0.5">&#10024; Polish with AI</button></div>
+            <textarea id="blk-body-${i}" oninput="updateBlogBlock(${i}, 'body', this.value)" rows="3" placeholder="Write your story or achievements..." class="w-full text-xs px-2.5 py-1.5">${esc(blk.body)}</textarea>`;
         } else if (blk.type === "image") {
           innerHtml = `
             <input value="${esc(blk.title)}" oninput="updateBlogBlock(${i}, 'title', this.value)" placeholder="Photo / Project Title" class="w-full text-xs font-bold px-2.5 py-1.5" />
             <div class="flex items-center justify-between gap-2">
-              <label class="cursor-pointer ui-accent-btn text-[11px] font-bold px-3 py-1.5">
-                ${blk.imageDataUrl ? "Replace Image" : "Upload PNG / JPG"}
-                <input type="file" accept="image/png,image/jpeg,image/webp" onchange="handleBlockImageUpload(${i}, event)" class="hidden" />
-              </label>
+              <label class="cursor-pointer ui-accent-btn text-[11px] font-bold px-3 py-1.5">${blk.imageDataUrl ? "Replace Image" : "Upload PNG / JPG"}<input type="file" accept="image/png,image/jpeg,image/webp" onchange="handleBlockImageUpload(${i}, event)" class="hidden" /></label>
               ${blk.imageDataUrl ? `<button type="button" onclick="clearBlockImage(${i})" class="text-[11px] font-bold text-rose-400 hover:underline">Remove Image</button>` : `<span class="text-[10px] ui-muted">PNG/JPG &le; 4MB</span>`}
             </div>
             ${blk.imageDataUrl ? `<img src="${blk.imageDataUrl}" alt="Blog visual" class="w-full h-32 object-cover rounded-lg border border-slate-400/30 bg-white/10" />` : ""}
-            <textarea oninput="updateBlogBlock(${i}, 'caption', this.value)" rows="2" placeholder="Describe this photo, project result, or design..." class="w-full text-xs px-2.5 py-1.5">${esc(blk.caption)}</textarea>
-          `;
+            <textarea oninput="updateBlogBlock(${i}, 'caption', this.value)" rows="2" placeholder="Describe this photo or project..." class="w-full text-xs px-2.5 py-1.5">${esc(blk.caption)}</textarea>`;
         } else if (blk.type === "links") {
           const items = Array.isArray(blk.items) ? blk.items : [];
           innerHtml = `
-            <input value="${esc(blk.title)}" oninput="updateBlogBlock(${i}, 'title', this.value)" placeholder="Links Heading (e.g. Explore My Work)" class="w-full text-xs font-bold px-2.5 py-1.5" />
-            <div class="space-y-1.5">
-              ${items.map((it, j) => `
-                <div class="flex gap-1.5 items-center">
-                  <input value="${esc(it.label)}" oninput="updateBlockLinkItem(${i}, ${j}, 'label', this.value)" placeholder="Button Label" class="w-1/3 text-[11px] px-2 py-1.5" />
-                  <input value="${esc(it.url)}" oninput="updateBlockLinkItem(${i}, ${j}, 'url', this.value)" placeholder="https://..." class="flex-1 text-[11px] px-2 py-1.5" />
-                  <button type="button" onclick="removeBlockLinkItem(${i}, ${j})" class="text-xs font-bold text-rose-400 px-1">&times;</button>
-                </div>
-              `).join("")}
-            </div>
-            <button type="button" onclick="addBlockLinkItem(${i})" class="text-[11px] font-extrabold underline" style="color: var(--accent-ui);">+ Add Link Button</button>
-          `;
+            <input value="${esc(blk.title)}" oninput="updateBlogBlock(${i}, 'title', this.value)" placeholder="Links Heading" class="w-full text-xs font-bold px-2.5 py-1.5" />
+            <div class="space-y-1.5">${items.map((it, j) => `<div class="flex gap-1.5 items-center"><input value="${esc(it.label)}" oninput="updateBlockLinkItem(${i}, ${j}, 'label', this.value)" placeholder="Label" class="w-1/3 text-[11px] px-2 py-1.5" /><input value="${esc(it.url)}" oninput="updateBlockLinkItem(${i}, ${j}, 'url', this.value)" placeholder="https://..." class="flex-1 text-[11px] px-2 py-1.5" /><button type="button" onclick="removeBlockLinkItem(${i}, ${j})" class="text-xs font-bold text-rose-400 px-1">&times;</button></div>`).join("")}</div>
+            <button type="button" onclick="addBlockLinkItem(${i})" class="text-[11px] font-extrabold underline" style="color: var(--accent-ui);">+ Add Link Button</button>`;
         } else if (blk.type === "certificates") {
-          innerHtml = `
-            <input value="${esc(blk.title)}" oninput="updateBlogBlock(${i}, 'title', this.value)" placeholder="Certificates Vault Title" class="w-full text-xs font-bold px-2.5 py-1.5" />
-            <p class="text-[11px] ui-muted">Displays all certificates you add in Section 4 below right at this position on your blog.</p>
-          `;
+          innerHtml = `<input value="${esc(blk.title)}" oninput="updateBlogBlock(${i}, 'title', this.value)" placeholder="Certificates Vault Title" class="w-full text-xs font-bold px-2.5 py-1.5" /><p class="text-[11px] ui-muted">Displays all certificates added in Section 4 below right at this position.</p>`;
         }
 
         return `
@@ -1412,24 +1515,22 @@
             ondragleave="onBlockDragLeave(event)" ondrop="onBlockDrop(${i}, event)" ondragend="onBlockDragEnd(event)">
             <div class="flex items-center justify-between gap-2 pb-1.5 border-b" style="border-color: var(--border-ui);">
               <div class="flex items-center gap-2">
-                <span class="drag-handle px-1.5 py-0.5 rounded ui-ghost-btn text-xs font-extrabold" title="Drag to reorder"
-                  onmousedown="armBlockDrag(${i})" onmouseup="disarmBlockDrag(${i})">&#8942;&#8942;</span>
+                <span class="drag-handle px-1.5 py-0.5 rounded ui-ghost-btn text-xs font-extrabold" title="Drag to reorder" onmousedown="armBlockDrag(${i})" onmouseup="disarmBlockDrag(${i})">&#8942;&#8942;</span>
                 <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color: var(--accent-ui);">${typeBadges[blk.type] || "Section"}</span>
               </div>
               <div class="flex items-center gap-1">
-                <button type="button" onclick="moveBlogBlock(${i}, -1)" ${i === 0 ? "disabled" : ""} class="ui-ghost-btn px-1.5 py-0.5 text-[11px] font-bold disabled:opacity-30" title="Move Up">&uarr;</button>
-                <button type="button" onclick="moveBlogBlock(${i}, 1)" ${i === blocks.length - 1 ? "disabled" : ""} class="ui-ghost-btn px-1.5 py-0.5 text-[11px] font-bold disabled:opacity-30" title="Move Down">&darr;</button>
+                <button type="button" onclick="moveBlogBlock(${i}, -1)" ${i === 0 ? "disabled" : ""} class="ui-ghost-btn px-1.5 py-0.5 text-[11px] font-bold disabled:opacity-30">&uarr;</button>
+                <button type="button" onclick="moveBlogBlock(${i}, 1)" ${i === blocks.length - 1 ? "disabled" : ""} class="ui-ghost-btn px-1.5 py-0.5 text-[11px] font-bold disabled:opacity-30">&darr;</button>
                 <button type="button" onclick="removeBlogBlock(${i})" class="text-xs text-rose-400 font-bold pl-1.5 hover:underline">Remove</button>
               </div>
             </div>
             ${innerHtml}
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
     /* ============================================================
-       PHOTO (PNG TRANSPARENCY SUPPORT), CERTIFICATES, CV LISTS
+       PHOTO, CERTIFICATES, CV LISTS & AI
     ============================================================ */
     function handlePhotoUpload(e) {
       const file = e.target.files && e.target.files[0];
@@ -1449,32 +1550,18 @@
           const w = img.width * scale, h = img.height * scale;
           ctx.drawImage(img, (targetW - w) / 2, (targetH - h) / 2, w, h);
           state.cv.photoDataUrl = isPng ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", 0.8);
-          updatePhotoControlsUi();
-          saveLocalDraft();
-          renderPreview();
+          updatePhotoControlsUi(); saveLocalDraft(); renderPreview();
           showToast(isPng ? "Digital PNG photo attached!" : "Digital photo attached!");
         };
         img.src = evt.target.result;
       };
       reader.readAsDataURL(file);
     }
+    function removeDigitalPhoto() { state.cv.photoDataUrl = ""; updatePhotoControlsUi(); saveLocalDraft(); renderPreview(); showToast("Digital photo removed."); }
 
-    function removeDigitalPhoto() {
-      state.cv.photoDataUrl = "";
-      updatePhotoControlsUi();
-      saveLocalDraft();
-      renderPreview();
-      showToast("Digital photo removed.");
-    }
-
-    function addCertificate() {
-      if (!Array.isArray(state.profile.certificates)) state.profile.certificates = [];
-      state.profile.certificates.push({ title: "", issuer: "", year: "", proofUrl: "", imageDataUrl: "" });
-      saveLocalDraft(); renderCertificatesList();
-    }
+    function addCertificate() { if (!Array.isArray(state.profile.certificates)) state.profile.certificates = []; state.profile.certificates.push({ title: "", issuer: "", year: "", proofUrl: "", imageDataUrl: "" }); saveLocalDraft(); renderCertificatesList(); }
     function updateCertificate(idx, key, val) { if (state.profile.certificates[idx]) { state.profile.certificates[idx][key] = val; saveLocalDraft(); } }
     function removeCertificate(idx) { state.profile.certificates.splice(idx, 1); saveLocalDraft(); renderCertificatesList(); }
-
     function handleCertificateImageUpload(idx, e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -1486,12 +1573,10 @@
         img.onload = function () {
           const maxW = 900, scale = img.width > maxW ? (maxW / img.width) : 1;
           const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale));
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           state.profile.certificates[idx].imageDataUrl = isPng ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", 0.74);
-          saveLocalDraft(); renderCertificatesList();
-          showToast("Certificate proof attached!");
+          saveLocalDraft(); renderCertificatesList(); showToast("Certificate proof attached!");
         };
         img.src = evt.target.result;
       };
@@ -1503,32 +1588,19 @@
       const listEl = document.getElementById("cert-list");
       if (!listEl) return;
       const certs = Array.isArray(state.profile.certificates) ? state.profile.certificates : [];
-      if (!certs.length) {
-        listEl.innerHTML = '<div class="ui-card p-3 text-[11px] ui-muted text-center">No certificates added yet. Click "+ Add Certificate" to showcase verified proofs.</div>';
-        return;
-      }
+      if (!certs.length) { listEl.innerHTML = '<div class="ui-card p-3 text-[11px] ui-muted text-center">No certificates added yet. Click "+ Add Certificate" to showcase verified proofs.</div>'; return; }
       listEl.innerHTML = certs.map((ct, i) => `
         <div class="ui-card p-3 space-y-2 relative">
-          <div class="flex justify-between items-center">
-            <span class="text-[11px] font-bold ui-muted">Certificate #${i + 1}</span>
-            <button type="button" onclick="removeCertificate(${i})" class="text-xs text-rose-400 font-bold hover:underline">Remove</button>
-          </div>
+          <div class="flex justify-between items-center"><span class="text-[11px] font-bold ui-muted">Certificate #${i + 1}</span><button type="button" onclick="removeCertificate(${i})" class="text-xs text-rose-400 font-bold hover:underline">Remove</button></div>
           <input value="${esc(ct.title)}" oninput="updateCertificate(${i}, 'title', this.value)" placeholder="Certificate Title" class="w-full text-xs font-semibold px-2.5 py-1.5" />
-          <div class="grid grid-cols-3 gap-2">
-            <input value="${esc(ct.issuer)}" oninput="updateCertificate(${i}, 'issuer', this.value)" placeholder="Issuer / Platform" class="col-span-2 text-xs px-2.5 py-1.5" />
-            <input value="${esc(ct.year)}" oninput="updateCertificate(${i}, 'year', this.value)" placeholder="Year" class="text-xs px-2.5 py-1.5" />
-          </div>
+          <div class="grid grid-cols-3 gap-2"><input value="${esc(ct.issuer)}" oninput="updateCertificate(${i}, 'issuer', this.value)" placeholder="Issuer / Platform" class="col-span-2 text-xs px-2.5 py-1.5" /><input value="${esc(ct.year)}" oninput="updateCertificate(${i}, 'year', this.value)" placeholder="Year" class="text-xs px-2.5 py-1.5" /></div>
           <input value="${esc(ct.proofUrl)}" oninput="updateCertificate(${i}, 'proofUrl', this.value)" placeholder="Credential / Drive Link (optional https://...)" class="w-full text-xs px-2.5 py-1.5" />
           <div class="flex items-center justify-between gap-2 pt-0.5">
-            <label class="cursor-pointer ui-ghost-btn text-[11px] font-semibold px-2.5 py-1">
-              ${ct.imageDataUrl ? "Replace Proof Image" : "Attach Proof Image"}
-              <input type="file" accept="image/png,image/jpeg,image/webp" onchange="handleCertificateImageUpload(${i}, event)" class="hidden" />
-            </label>
+            <label class="cursor-pointer ui-ghost-btn text-[11px] font-semibold px-2.5 py-1">${ct.imageDataUrl ? "Replace Proof Image" : "Attach Proof Image"}<input type="file" accept="image/png,image/jpeg,image/webp" onchange="handleCertificateImageUpload(${i}, event)" class="hidden" /></label>
             ${ct.imageDataUrl ? `<button type="button" onclick="clearCertificateImage(${i})" class="text-[11px] font-semibold text-rose-400 hover:underline">Remove Image</button>` : `<span class="text-[10px] ui-muted">PNG/JPG (&le;3MB)</span>`}
           </div>
           ${ct.imageDataUrl ? `<img src="${ct.imageDataUrl}" alt="Certificate preview" class="w-full h-24 object-cover rounded-lg border border-slate-400/30 bg-white mt-1" />` : ""}
-        </div>
-      `).join("");
+        </div>`).join("");
     }
 
     function renderDynamicLists() {
@@ -1537,39 +1609,24 @@
           <button type="button" onclick="removeItem('education', ${i})" class="absolute top-2.5 right-2.5 text-xs text-rose-400 font-bold hover:underline">Remove</button>
           <input value="${esc(ed.degree)}" oninput="updateItem('education', ${i}, 'degree', this.value)" placeholder="Degree / Class XII" class="w-full text-xs font-semibold px-2.5 py-1.5" />
           <input value="${esc(ed.institute)}" oninput="updateItem('education', ${i}, 'institute', this.value)" placeholder="College / School Name" class="w-full text-xs px-2.5 py-1.5" />
-          <div class="grid grid-cols-2 gap-2">
-            <input value="${esc(ed.year)}" oninput="updateItem('education', ${i}, 'year', this.value)" placeholder="Year (e.g. 2025)" class="text-xs px-2.5 py-1.5" />
-            <input value="${esc(ed.score)}" oninput="updateItem('education', ${i}, 'score', this.value)" placeholder="CGPA / % (optional)" class="text-xs px-2.5 py-1.5" />
-          </div>
-        </div>
-      `).join("");
+          <div class="grid grid-cols-2 gap-2"><input value="${esc(ed.year)}" oninput="updateItem('education', ${i}, 'year', this.value)" placeholder="Year" class="text-xs px-2.5 py-1.5" /><input value="${esc(ed.score)}" oninput="updateItem('education', ${i}, 'score', this.value)" placeholder="CGPA / %" class="text-xs px-2.5 py-1.5" /></div>
+        </div>`).join("");
 
       document.getElementById("proj-list").innerHTML = (state.cv.projects || []).map((pr, i) => `
         <div class="ui-card p-3 space-y-2 relative">
-          <div class="flex justify-between items-center">
-            <span class="text-[11px] font-bold ui-muted">Project #${i + 1}</span>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="polishProject(${i}, this)" class="text-[11px] font-bold ui-ghost-btn px-2 py-0.5">&#10024; AI Polish</button>
-              <button type="button" onclick="removeItem('projects', ${i})" class="text-xs text-rose-400 font-bold">Remove</button>
-            </div>
-          </div>
+          <div class="flex justify-between items-center"><span class="text-[11px] font-bold ui-muted">Project #${i + 1}</span><div class="flex items-center gap-2"><button type="button" onclick="polishProject(${i}, this)" class="text-[11px] font-bold ui-ghost-btn px-2 py-0.5">&#10024; AI Polish</button><button type="button" onclick="removeItem('projects', ${i})" class="text-xs text-rose-400 font-bold">Remove</button></div></div>
           <input value="${esc(pr.title)}" oninput="updateItem('projects', ${i}, 'title', this.value)" placeholder="Project Title" class="w-full text-xs font-semibold px-2.5 py-1.5" />
           <input value="${esc(pr.tools)}" oninput="updateItem('projects', ${i}, 'tools', this.value)" placeholder="Tools / Skills Used" class="w-full text-xs px-2.5 py-1.5" />
           <textarea id="proj-desc-${i}" oninput="updateItem('projects', ${i}, 'desc', this.value)" rows="2" placeholder="What you built and the result..." class="w-full text-xs px-2.5 py-1.5">${esc(pr.desc)}</textarea>
-        </div>
-      `).join("");
+        </div>`).join("");
 
       document.getElementById("exp-list").innerHTML = (state.cv.experience || []).map((ex, i) => `
         <div class="ui-card p-3 space-y-2 relative">
           <button type="button" onclick="removeItem('experience', ${i})" class="absolute top-2.5 right-2.5 text-xs text-rose-400 font-bold hover:underline">Remove</button>
           <input value="${esc(ex.role)}" oninput="updateItem('experience', ${i}, 'role', this.value)" placeholder="Role / Position" class="w-full text-xs font-semibold px-2.5 py-1.5" />
-          <div class="grid grid-cols-2 gap-2">
-            <input value="${esc(ex.company)}" oninput="updateItem('experience', ${i}, 'company', this.value)" placeholder="Company Name" class="text-xs px-2.5 py-1.5" />
-            <input value="${esc(ex.duration)}" oninput="updateItem('experience', ${i}, 'duration', this.value)" placeholder="Jan 2025 – Mar 2025" class="text-xs px-2.5 py-1.5" />
-          </div>
+          <div class="grid grid-cols-2 gap-2"><input value="${esc(ex.company)}" oninput="updateItem('experience', ${i}, 'company', this.value)" placeholder="Company Name" class="text-xs px-2.5 py-1.5" /><input value="${esc(ex.duration)}" oninput="updateItem('experience', ${i}, 'duration', this.value)" placeholder="Jan 2025 – Mar 2025" class="text-xs px-2.5 py-1.5" /></div>
           <textarea oninput="updateItem('experience', ${i}, 'desc', this.value)" rows="2" placeholder="Key tasks or achievements..." class="w-full text-xs px-2.5 py-1.5">${esc(ex.desc)}</textarea>
-        </div>
-      `).join("");
+        </div>`).join("");
     }
 
     function updateItem(listName, idx, key, val) { state.cv[listName][idx][key] = val; saveLocalDraft(); renderPreview(); }
@@ -1584,11 +1641,11 @@
         fullName: "", targetRole: "", phone: "", email: "", location: "", link: "",
         photoMode: "empty", photoDataUrl: "", summary: "", skills: "", languages: "",
         education: [{ degree: "", institute: "", year: "", score: "" }],
-        projects: [{ title: "", tools: "", desc: "" }],
-        experience: [], certs: "", declaration: false, showQr: true
+        projects: [{ title: "", tools: "", desc: "" }], experience: [], certs: "", declaration: false, showQr: true
       };
       state.profile = {
-        blogTheme: "neptune-dream", tagline: "", customAccent: "", whatsapp: "", availability: "Immediate Joiner",
+        blogTheme: "neptune-dream", tagline: "", customAccent: "", customBg: defaultCustomBg(),
+        whatsapp: "", availability: "Immediate Joiner",
         blocks: [{ id: "blk-1", type: "text", kicker: "01 // INTRO", title: "My Story", body: "" }, { id: "blk-2", type: "certificates", kicker: "02 // CREDIBILITY", title: "Certificates & Proofs" }],
         certificates: []
       };
@@ -1610,20 +1667,16 @@
     async function polishProject(idx, btn) { const el = document.getElementById("proj-desc-" + idx); const r = await callAiApi("project", el.value, btn); if (r) { el.value = r; updateItem("projects", idx, "desc", r); } }
 
     /* ============================================================
-       A4 LIVE PREVIEW (BLANK PHOTO CARD, PNG PHOTO & DEMO QR)
+       A4 LIVE PREVIEW
     ============================================================ */
     function buildPhotoBoxHtml() {
       const mode = state.cv.photoMode;
       if (mode === "hide") return "";
       if (mode === "upload") {
-        if (state.cv.photoDataUrl) {
-          return `<div class="passport-photo-box border border-slate-300 overflow-hidden bg-white"><img src="${state.cv.photoDataUrl}" class="w-full h-full object-cover" /></div>`;
-        }
+        if (state.cv.photoDataUrl) return `<div class="passport-photo-box border border-slate-300 overflow-hidden bg-white"><img src="${state.cv.photoDataUrl}" class="w-full h-full object-cover" /></div>`;
         return `<div class="passport-photo-box border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-center p-2 text-slate-400"><span class="text-[10px] font-bold uppercase">Upload PNG</span><span class="text-[9px] mt-0.5">35mm &times; 45mm</span></div>`;
       }
-      if (mode === "empty") {
-        return `<div class="passport-photo-box border border-slate-400 bg-white"></div>`;
-      }
+      if (mode === "empty") return `<div class="passport-photo-box border border-slate-400 bg-white"></div>`;
       return `<div class="passport-photo-box border border-dashed border-slate-400 bg-slate-50 flex flex-col items-center justify-center text-center p-2 text-slate-400"><span class="text-[10px] font-bold uppercase tracking-wide">Attach Photo</span><span class="text-[9px] mt-0.5">35mm &times; 45mm</span></div>`;
     }
 
@@ -1639,43 +1692,13 @@
 
       let headerHtml = "";
       if (tpl === "modern") {
-        headerHtml = `
-          <div style="background:${accent};" class="text-white px-[16mm] py-[9mm] flex justify-between items-center gap-6">
-            <div class="flex-1">
-              <h1 class="text-2xl font-extrabold tracking-tight uppercase">${esc(cv.fullName || "YOUR FULL NAME")}</h1>
-              ${cv.targetRole ? `<div class="text-sm font-medium opacity-90 mt-0.5">${esc(cv.targetRole)}</div>` : ""}
-              <div class="text-[11px] opacity-85 mt-2 leading-relaxed">${contactBits}</div>
-            </div>
-            ${photoHtml}
-          </div>`;
+        headerHtml = `<div style="background:${accent};" class="text-white px-[16mm] py-[9mm] flex justify-between items-center gap-6"><div class="flex-1"><h1 class="text-2xl font-extrabold tracking-tight uppercase">${esc(cv.fullName || "YOUR FULL NAME")}</h1>${cv.targetRole ? `<div class="text-sm font-medium opacity-90 mt-0.5">${esc(cv.targetRole)}</div>` : ""}<div class="text-[11px] opacity-85 mt-2 leading-relaxed">${contactBits}</div></div>${photoHtml}</div>`;
       } else if (tpl === "classic") {
         headerHtml = photoHtml
-          ? `<div class="px-[16mm] pt-[11mm] pb-[4mm] border-b-2 flex justify-between items-center gap-6" style="border-color:${accent};">
-               <div class="flex-1">
-                 <h1 class="font-serif-cv text-2xl font-bold tracking-wide uppercase" style="color:${accent};">${esc(cv.fullName || "YOUR FULL NAME")}</h1>
-                 ${cv.targetRole ? `<div class="text-xs font-semibold uppercase tracking-widest text-slate-600 mt-1">${esc(cv.targetRole)}</div>` : ""}
-                 <div class="text-[11px] text-slate-600 mt-2">${contactBits}</div>
-               </div>
-               ${photoHtml}
-             </div>`
-          : `<div class="px-[16mm] pt-[12mm] pb-[4mm] text-center border-b-2" style="border-color:${accent};">
-               <h1 class="font-serif-cv text-2xl font-bold tracking-wide uppercase" style="color:${accent};">${esc(cv.fullName || "YOUR FULL NAME")}</h1>
-               ${cv.targetRole ? `<div class="text-xs font-semibold uppercase tracking-widest text-slate-600 mt-1">${esc(cv.targetRole)}</div>` : ""}
-               <div class="text-[11px] text-slate-600 mt-2">${contactBits}</div>
-             </div>`;
+          ? `<div class="px-[16mm] pt-[11mm] pb-[4mm] border-b-2 flex justify-between items-center gap-6" style="border-color:${accent};"><div class="flex-1"><h1 class="font-serif-cv text-2xl font-bold tracking-wide uppercase" style="color:${accent};">${esc(cv.fullName || "YOUR FULL NAME")}</h1>${cv.targetRole ? `<div class="text-xs font-semibold uppercase tracking-widest text-slate-600 mt-1">${esc(cv.targetRole)}</div>` : ""}<div class="text-[11px] text-slate-600 mt-2">${contactBits}</div></div>${photoHtml}</div>`
+          : `<div class="px-[16mm] pt-[12mm] pb-[4mm] text-center border-b-2" style="border-color:${accent};"><h1 class="font-serif-cv text-2xl font-bold tracking-wide uppercase" style="color:${accent};">${esc(cv.fullName || "YOUR FULL NAME")}</h1>${cv.targetRole ? `<div class="text-xs font-semibold uppercase tracking-widest text-slate-600 mt-1">${esc(cv.targetRole)}</div>` : ""}<div class="text-[11px] text-slate-600 mt-2">${contactBits}</div></div>`;
       } else {
-        headerHtml = `
-          <div class="px-[16mm] pt-[11mm] pb-[4mm] border-b-2 flex justify-between items-start gap-6" style="border-color:${accent};">
-            <div class="flex-1 pt-0.5">
-              <h1 class="text-2xl font-extrabold tracking-tight uppercase" style="color:${accent};">${esc(cv.fullName || "YOUR FULL NAME")}</h1>
-              ${cv.targetRole ? `<div class="text-sm font-semibold text-slate-700 mt-0.5">${esc(cv.targetRole)}</div>` : ""}
-              <div class="text-[11px] text-slate-600 mt-2.5 space-y-0.5 leading-relaxed">
-                ${cv.phone || cv.email ? `<div>${[cv.phone, cv.email].filter(Boolean).map(esc).join(" &nbsp;&bull;&nbsp; ")}</div>` : ""}
-                ${cv.location || cv.link ? `<div>${[cv.location, cv.link].filter(Boolean).map(esc).join(" &nbsp;&bull;&nbsp; ")}</div>` : ""}
-              </div>
-            </div>
-            ${photoHtml}
-          </div>`;
+        headerHtml = `<div class="px-[16mm] pt-[11mm] pb-[4mm] border-b-2 flex justify-between items-start gap-6" style="border-color:${accent};"><div class="flex-1 pt-0.5"><h1 class="text-2xl font-extrabold tracking-tight uppercase" style="color:${accent};">${esc(cv.fullName || "YOUR FULL NAME")}</h1>${cv.targetRole ? `<div class="text-sm font-semibold text-slate-700 mt-0.5">${esc(cv.targetRole)}</div>` : ""}<div class="text-[11px] text-slate-600 mt-2.5 space-y-0.5 leading-relaxed">${cv.phone || cv.email ? `<div>${[cv.phone, cv.email].filter(Boolean).map(esc).join(" &nbsp;&bull;&nbsp; ")}</div>` : ""}${cv.location || cv.link ? `<div>${[cv.location, cv.link].filter(Boolean).map(esc).join(" &nbsp;&bull;&nbsp; ")}</div>` : ""}</div></div>${photoHtml}</div>`;
       }
 
       const secHeading = title => `<h2 class="text-[11px] font-extrabold uppercase tracking-wider pb-1 mb-1.5 border-b" style="color:${accent}; border-color:${accent}33;">${title}</h2>`;
@@ -1688,26 +1711,17 @@
         bodyHtml += `</div>`;
       }
       if (eduArr.length) {
-        bodyHtml += `<div>${secHeading("Education")}<div class="space-y-1.5">` + eduArr.map(e => `
-          <div class="flex justify-between items-baseline gap-4">
-            <div><div class="font-bold text-slate-900">${esc(e.degree)}</div><div class="text-slate-600 text-[10.5px]">${esc(e.institute)}</div></div>
-            <div class="text-right shrink-0"><div class="font-semibold text-slate-800 text-[10.5px]">${esc(e.year)}</div>${e.score ? `<div class="text-[10px] font-semibold" style="color:${accent};">${esc(e.score)}</div>` : ""}</div>
-          </div>`).join("") + `</div></div>`;
+        bodyHtml += `<div>${secHeading("Education")}<div class="space-y-1.5">` + eduArr.map(e => `<div class="flex justify-between items-baseline gap-4"><div><div class="font-bold text-slate-900">${esc(e.degree)}</div><div class="text-slate-600 text-[10.5px]">${esc(e.institute)}</div></div><div class="text-right shrink-0"><div class="font-semibold text-slate-800 text-[10.5px]">${esc(e.year)}</div>${e.score ? `<div class="text-[10px] font-semibold" style="color:${accent};">${esc(e.score)}</div>` : ""}</div></div>`).join("") + `</div></div>`;
       }
       if (projArr.length) {
-        bodyHtml += `<div>${secHeading("Projects & Practical Work")}<div class="space-y-2">` + projArr.map(p => `
-          <div><div class="flex justify-between items-baseline gap-2"><span class="font-bold text-slate-900">${esc(p.title)}</span>${p.tools ? `<span class="text-[10px] font-semibold text-slate-500">${esc(p.tools)}</span>` : ""}</div>
-          ${p.desc ? `<p class="mt-0.5 text-slate-700 whitespace-pre-line">${esc(p.desc)}</p>` : ""}</div>`).join("") + `</div></div>`;
+        bodyHtml += `<div>${secHeading("Projects & Practical Work")}<div class="space-y-2">` + projArr.map(p => `<div><div class="flex justify-between items-baseline gap-2"><span class="font-bold text-slate-900">${esc(p.title)}</span>${p.tools ? `<span class="text-[10px] font-semibold text-slate-500">${esc(p.tools)}</span>` : ""}</div>${p.desc ? `<p class="mt-0.5 text-slate-700 whitespace-pre-line">${esc(p.desc)}</p>` : ""}</div>`).join("") + `</div></div>`;
       }
       if (expArr.length) {
-        bodyHtml += `<div>${secHeading("Internships & Work Experience")}<div class="space-y-2">` + expArr.map(e => `
-          <div><div class="flex justify-between items-baseline gap-2"><div><span class="font-bold text-slate-900">${esc(e.role)}</span>${e.company ? ` <span class="text-slate-600">— ${esc(e.company)}</span>` : ""}</div><span class="text-[10px] font-semibold text-slate-500 shrink-0">${esc(e.duration)}</span></div>
-          ${e.desc ? `<p class="mt-0.5 text-slate-700 whitespace-pre-line">${esc(e.desc)}</p>` : ""}</div>`).join("") + `</div></div>`;
+        bodyHtml += `<div>${secHeading("Internships & Work Experience")}<div class="space-y-2">` + expArr.map(e => `<div><div class="flex justify-between items-baseline gap-2"><div><span class="font-bold text-slate-900">${esc(e.role)}</span>${e.company ? ` <span class="text-slate-600">— ${esc(e.company)}</span>` : ""}</div><span class="text-[10px] font-semibold text-slate-500 shrink-0">${esc(e.duration)}</span></div>${e.desc ? `<p class="mt-0.5 text-slate-700 whitespace-pre-line">${esc(e.desc)}</p>` : ""}</div>`).join("") + `</div></div>`;
       }
       if (certArr.length) bodyHtml += `<div>${secHeading("Certifications & Achievements")}<ul class="list-disc pl-4 space-y-0.5 text-slate-700">${certArr.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>`;
       if (cv.declaration) {
-        bodyHtml += `<div class="pt-1">${secHeading("Declaration")}<p class="text-[10px] text-slate-600">I hereby declare that all the information furnished above is true and accurate to the best of my knowledge and belief.</p>
-          <div class="mt-3 flex justify-between items-end text-[10.5px] font-semibold text-slate-800"><span>Place: ${esc((cv.location || "").split(",")[0] || "____________")}</span><span>Signature: ${esc(cv.fullName || "__________________")}</span></div></div>`;
+        bodyHtml += `<div class="pt-1">${secHeading("Declaration")}<p class="text-[10px] text-slate-600">I hereby declare that all the information furnished above is true and accurate to the best of my knowledge and belief.</p><div class="mt-3 flex justify-between items-end text-[10.5px] font-semibold text-slate-800"><span>Place: ${esc((cv.location || "").split(",")[0] || "____________")}</span><span>Signature: ${esc(cv.fullName || "__________________")}</span></div></div>`;
       }
       bodyHtml += `</div>`;
 
@@ -1715,22 +1729,15 @@
       if (cv.showQr !== false) {
         const qrPaid = isBlogSubscriptionActive();
         const certCount = (state.profile.certificates || []).filter(c => c.title || c.issuer || c.proofUrl || c.imageDataUrl).length;
-        const qrUrl = getQrTargetUrl();
-        const displayUrl = qrUrl.replace(/^https?:\/\//, "");
+        const qrUrl = getQrTargetUrl(), displayUrl = qrUrl.replace(/^https?:\/\//, "");
         qrFooterHtml = `
           <div id="cv-qr-footer" class="mt-auto px-[16mm] py-[4mm] bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-4 ${qrPaid ? "" : "no-print"}">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${accent};">
-                  ${qrPaid ? "Scan to Read My Digital Blog &amp; Certificates" : "Scan Temporary QR to Preview Example Digital Blog"}
-                </div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${accent};">${qrPaid ? "Scan to Read My Digital Blog &amp; Certificates" : "Scan Temporary QR to Preview Example Digital Blog"}</div>
                 ${qrPaid ? "" : `<span class="text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded">Live Demo Scanner &bull; Hidden on PDF Export Until Upgraded</span>`}
               </div>
-              <div class="text-[10px] text-slate-600 mt-0.5">
-                ${qrPaid
-                  ? `Custom digital blog${certCount ? ` + ${certCount} certificate proof(s)` : ""} &amp; 1-tap contact card.`
-                  : "Point your phone camera here right now to experience a live example blog with all 10 physics worlds before upgrading."}
-              </div>
+              <div class="text-[10px] text-slate-600 mt-0.5">${qrPaid ? `Custom digital blog${certCount ? ` + ${certCount} certificate proof(s)` : ""} &amp; 1-tap contact card.` : "Point your phone camera here right now to experience a live example blog with all 10 physics worlds before upgrading."}</div>
               <div class="text-[9px] text-slate-400 mt-0.5 font-mono">${esc(displayUrl)} &bull; ${esc(siteName)}</div>
             </div>
             <div id="cv-qr-box" class="bg-white p-1 rounded border border-slate-300 shrink-0"></div>
@@ -1738,12 +1745,9 @@
       }
 
       document.getElementById("cv-sheet").innerHTML = headerHtml + bodyHtml + qrFooterHtml;
-
       if (cv.showQr !== false) {
         const qrEl = document.getElementById("cv-qr-box");
-        if (qrEl && window.QRCode) {
-          new QRCode(qrEl, { text: getQrTargetUrl(), width: 58, height: 58, colorDark: "#0f172a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
-        }
+        if (qrEl && window.QRCode) new QRCode(qrEl, { text: getQrTargetUrl(), width: 58, height: 58, colorDark: "#0f172a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
       }
       scalePreviewToFit();
     }
@@ -1760,13 +1764,7 @@
     /* ============================================================
        ADMIN REMOTE PUBLIC BLOG THEME CONTROLS
     ============================================================ */
-    function setAdminStatus(msg, isError) {
-      const el = document.getElementById("admin-theme-status");
-      if (!el) return;
-      el.textContent = msg;
-      el.className = "text-[11px] font-semibold " + (isError ? "text-rose-400" : "text-emerald-400");
-      el.classList.remove("hidden");
-    }
+    function setAdminStatus(msg, isError) { const el = document.getElementById("admin-theme-status"); if (!el) return; el.textContent = msg; el.className = "text-[11px] font-semibold " + (isError ? "text-rose-400" : "text-emerald-400"); el.classList.remove("hidden"); }
 
     async function adminLoadAllBlogs() {
       if (!isAdminUser() || !supabaseClient) return;
@@ -1778,8 +1776,7 @@
       if (!adminLoadedBlogs.length) { setAdminStatus("No rows returned. Check Admin RLS SQL.", true); return; }
       picker.innerHTML = '<option value="">-- Select a User Blog (' + adminLoadedBlogs.length + ') --</option>' +
         adminLoadedBlogs.map(r => `<option value="${esc(r.username)}">${esc(r.username)} [${r.is_qr_active ? "LIVE" : "DRAFT"}] — ${esc((r.profile_data && r.profile_data.blogTheme) || "neptune-dream")}</option>`).join("");
-      picker.classList.remove("hidden");
-      setAdminStatus("Loaded " + adminLoadedBlogs.length + " blog(s).", false);
+      picker.classList.remove("hidden"); setAdminStatus("Loaded " + adminLoadedBlogs.length + " blog(s).", false);
     }
 
     function adminSelectBlogFromPicker(slug) {
@@ -1799,25 +1796,24 @@
       try {
         const { data: existing, error: readErr } = await supabaseClient.from("resumes").select("username, profile_data").eq("username", slug).maybeSingle();
         if (readErr || !existing) { setAdminStatus(readErr ? readErr.message : ("Not found: " + slug), true); return; }
-        const updatedProfile = Object.assign({}, existing.profile_data || {}, { blogTheme: chosenTheme });
+        const updatedProfile = Object.assign({}, existing.profile_data || {}, {
+          blogTheme: chosenTheme,
+          customBg: Object.assign({}, (existing.profile_data && existing.profile_data.customBg) || defaultCustomBg(), { mode: "physics" })
+        });
         const { data: updatedRows, error: updErr } = await supabaseClient.from("resumes").update({ profile_data: updatedProfile, updated_at: new Date().toISOString() }).eq("username", slug).select("username");
         if (updErr) { setAdminStatus("Update error: " + updErr.message, true); return; }
         if (!updatedRows || !updatedRows.length) { setAdminStatus("Blocked by RLS — run Admin SQL in Supabase.", true); return; }
-        if (state.username === slug) { state.profile.blogTheme = chosenTheme; document.getElementById("in-blogTheme").value = chosenTheme; saveLocalDraft(); }
+        if (state.username === slug) { state.profile.blogTheme = chosenTheme; state.profile.customBg.mode = "physics"; document.getElementById("in-blogTheme").value = chosenTheme; updateCustomBgUi(); saveLocalDraft(); }
         setAdminStatus("Public theme for /u?id=" + slug + " set to " + chosenTheme + "!", false);
         showToast("Updated /u?id=" + slug + " → " + chosenTheme);
       } catch (err) { setAdminStatus("Network error.", true); }
       finally { btn.disabled = false; btn.textContent = "Apply Theme to Public Blog"; }
     }
 
-    function adminOpenTargetBlog() {
-      const slug = (document.getElementById("admin-target-slug").value || state.username || "").trim().toLowerCase();
-      if (!slug) { showToast("Enter a username slug first."); return; }
-      window.open("/u?id=" + encodeURIComponent(slug), "_blank", "noopener,noreferrer");
-    }
+    function adminOpenTargetBlog() { const slug = (document.getElementById("admin-target-slug").value || state.username || "").trim().toLowerCase(); if (!slug) { showToast("Enter a username slug first."); return; } window.open("/u?id=" + encodeURIComponent(slug), "_blank", "noopener,noreferrer"); }
 
     /* ============================================================
-       CRASH-PROOF AUTH & CLOUD SYNC (FIXED VISIBLE ERRORS)
+       AUTH & CLOUD SYNC
     ============================================================ */
     function dismissQuickLoginBar() { quickBarDismissed = true; document.getElementById("quick-login-bar").classList.add("hidden"); }
     function handleBarEnter(e) { if (e.key === "Enter") { e.preventDefault(); runInlineAuth("login"); } }
@@ -1847,19 +1843,12 @@
     }
 
     async function runInlineAuth(mode) {
-      const email = (document.getElementById("bar-email").value || "").trim();
-      const password = document.getElementById("bar-password").value || "";
-      const errEl = document.getElementById("bar-error");
+      const email = (document.getElementById("bar-email").value || "").trim(), password = document.getElementById("bar-password").value || "", errEl = document.getElementById("bar-error");
       const lBtn = document.getElementById("bar-login-btn"), sBtn = document.getElementById("bar-signup-btn");
       lBtn.disabled = true; sBtn.disabled = true;
       if (mode === "login") lBtn.textContent = "Logging in..."; else sBtn.textContent = "Signing up...";
-      try {
-        const ok = await performAuth(mode, email, password, errEl);
-        if (ok) document.getElementById("bar-password").value = "";
-      } finally {
-        lBtn.disabled = false; sBtn.disabled = false;
-        lBtn.textContent = "Login"; sBtn.textContent = "Sign Up";
-      }
+      try { const ok = await performAuth(mode, email, password, errEl); if (ok) document.getElementById("bar-password").value = ""; }
+      finally { lBtn.disabled = false; sBtn.disabled = false; lBtn.textContent = "Login"; sBtn.textContent = "Sign Up"; }
     }
 
     function openAuthModal() {
@@ -1888,20 +1877,14 @@
     }
 
     async function runModalAuth() {
-      const email = (document.getElementById("auth-email").value || "").trim();
-      const password = document.getElementById("auth-password").value || "";
+      const email = (document.getElementById("auth-email").value || "").trim(), password = document.getElementById("auth-password").value || "";
       const errBox = document.getElementById("auth-error"), btn = document.getElementById("auth-submit-btn");
       btn.disabled = true; btn.textContent = "Please wait...";
       try {
         const ok = await performAuth(authMode, email, password, errBox);
-        if (ok) {
-          const shouldSave = pendingSaveAfterAuth;
-          closeAuthModal();
-          if (shouldSave) await saveToCloud();
-        }
+        if (ok) { const shouldSave = pendingSaveAfterAuth; closeAuthModal(); if (shouldSave) await saveToCloud(); }
       } finally {
-        btn.disabled = false;
-        btn.textContent = authMode === "signup" ? "Create Free Account →" : "Login →";
+        btn.disabled = false; btn.textContent = authMode === "signup" ? "Create Free Account →" : "Login →";
       }
     }
 
@@ -1924,6 +1907,7 @@
         state.cv = Object.assign({}, DEFAULT_STATE.cv, data.cv_data || {});
         const cloudProfile = Object.assign({}, DEFAULT_STATE.profile, data.profile_data || {});
         cloudProfile.blogTheme = normalizeBlogTheme(cloudProfile.blogTheme);
+        cloudProfile.customBg = normalizeCustomBg(data.profile_data && data.profile_data.customBg);
         cloudProfile.certificates = normalizeCertificates(data.profile_data && data.profile_data.certificates);
         cloudProfile.blocks = normalizeBlocks(data.profile_data);
         state.profile = cloudProfile;
