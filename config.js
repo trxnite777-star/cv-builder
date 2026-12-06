@@ -9,8 +9,8 @@ window.APP_CONFIG = {
     COVER_URL: "/ebook-cover.png",
     PRICE_INR: 19,
     PRICE_USD: "1.99",
-    TOPMATE_EBOOK_INR_URL: "https://topmate.io/trx_nite/2431443", // Paste Topmate INR E-Book checkout URL here
-    TOPMATE_EBOOK_USD_URL: "https://topmate.io/trx_nite/2431443"  // Paste Topmate USD E-Book checkout URL here
+    TOPMATE_EBOOK_INR_URL: "https://topmate.io/trx_nite/2431443",
+    TOPMATE_EBOOK_USD_URL: "https://topmate.io/trx_nite/2431443"
   },
   QR_BLOG_SUBSCRIPTION: {
     RENEWABLE: true,
@@ -18,15 +18,15 @@ window.APP_CONFIG = {
     DAYS_PER_YEAR: 365,
     INDIA_PRICE_INR: 20,
     INTL_PRICE_USD: "0.99",
-    TOPMATE_BLOG_INR_URL: "https://topmate.io/trx_nite/2431755", // Paste Topmate 1-Year Digital Blog + QR (INR) URL here
-    TOPMATE_BLOG_USD_URL: "https://topmate.io/trx_nite/2431755", // Paste Topmate 1-Year Digital Blog + QR (USD) URL here
+    TOPMATE_BLOG_INR_URL: "https://topmate.io/trx_nite/2431755",
+    TOPMATE_BLOG_USD_URL: "https://topmate.io/trx_nite/2431755",
     REMINDER_WINDOW_DAYS: 26,
     REMINDERS_COUNT: 5,
     REMINDER_DAYS_BEFORE_EXPIRY: [26, 20, 14, 7, 2]
   },
   PROMO_VIDEO: {
     ENABLED: true,
-    VIDEO_URL: "", // Set MP4/WebM URL once your ad video is ready
+    VIDEO_URL: "",
     POSTER_URL: "/ebook-cover.png",
     TITLE: "See How EASY RESUME MAKER + Hired in 90 Seconds Lands Offers",
     CAPTION: "Short ad campaign preview slot — shows the CV builder, QR blog, and E-Book."
