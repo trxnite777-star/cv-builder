@@ -262,6 +262,22 @@
   <div class="grain-overlay"></div>
   <div id="morph-flash"></div>
 
+  <!-- Demo Showcase Banner (Shown when scanning temporary unpaid QR -> /u?demo=1) -->
+  <div id="demo-banner" class="hidden sticky top-0 z-50 bg-indigo-950/95 border-b border-sky-400/40 backdrop-blur-md text-white px-4 py-2.5 shadow-xl">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="text-xs leading-snug">
+        <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-400 text-slate-950 mr-1.5">Live Demo</span>
+        <strong>Example Digital Blog Preview</strong> — This is what recruiters experience when they scan your upgraded CV QR code. Try switching all 10 physics worlds below!
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="demo-upgrade-cta" href="/builder?renew=1" class="px-3.5 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold transition whitespace-nowrap">
+          Unlock Yours (<span id="demo-price-tag">&#8377;20</span>/Yr) &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Preview Banner -->
   <div id="admin-banner" class="hidden sticky top-0 z-50 bg-amber-400 text-slate-950 text-[11px] font-extrabold tracking-wide text-center py-2 px-4 shadow-md">
     ADMIN PREVIEW MODE &bull; This e-blog is currently unpaid/frozen for public visitors.
   </div>
@@ -279,9 +295,9 @@
         <span id="reality-badge-hint" class="hidden text-[10px] opacity-70">&bull; Click to Morph</span>
       </button>
 
-      <!-- Admin Live Theme Switcher + 1-Click Public Save -->
-      <div id="admin-controls-wrap" class="hidden flex items-center gap-1.5">
-        <select id="admin-theme-switcher" onchange="handleAdminThemePreview(this.value)" class="cta-ghost text-[11px] font-mono-tech px-2.5 py-1.5 cursor-pointer focus:outline-none">
+      <!-- Live Theme Switcher (Visible for Demo Visitors & Admin) -->
+      <div id="theme-controls-wrap" class="hidden flex items-center gap-1.5">
+        <select id="admin-theme-switcher" onchange="handleThemePreviewSwitch(this.value)" class="cta-ghost text-[11px] font-mono-tech px-2.5 py-1.5 cursor-pointer focus:outline-none">
           <option value="neptune-dream">1. Neptune Dream</option>
           <option value="event-horizon">2. Event Horizon Chrome</option>
           <option value="neotokyo-rainglass">3. Neo-Tokyo Rainglass</option>
@@ -294,7 +310,7 @@
           <option value="cymatics-monolith">10. Cymatics Monolith</option>
           <option value="random">&infin; Random Mode</option>
         </select>
-        <button id="admin-save-public-btn" type="button" onclick="adminSavePublicTheme()" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold cursor-pointer transition">
+        <button id="admin-save-public-btn" type="button" onclick="adminSavePublicTheme()" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold cursor-pointer transition">
           Save Public
         </button>
       </div>
@@ -308,13 +324,14 @@
     </div>
   </main>
 
-  <div id="cert-lightbox" onclick="closeCertLightbox()" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+  <!-- Zoomable Media Lightbox (Certificates + Custom Photo Blocks) -->
+  <div id="media-lightbox" onclick="closeMediaLightbox()" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="max-w-3xl w-full space-y-3">
       <div class="flex items-center justify-between text-white">
         <div id="lightbox-caption" class="text-sm font-bold"></div>
-        <button type="button" onclick="closeCertLightbox()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">Close &times;</button>
+        <button type="button" onclick="closeMediaLightbox()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">Close &times;</button>
       </div>
-      <img id="lightbox-img" src="" alt="Certificate Proof" class="w-full max-h-[80vh] object-contain rounded-xl border border-white/20 bg-black" />
+      <img id="lightbox-img" src="" alt="Preview" class="w-full max-h-[80vh] object-contain rounded-xl border border-white/20 bg-black" />
     </div>
   </div>
 
@@ -336,9 +353,10 @@
 
     let isRandomShiftMode = false;
     let isAdminPreview = false;
+    let isDemoMode = false;
     let activeThemeId = "neptune-dream";
     let currentRow = null;
-    let renderedCerts = [];
+    let lightboxMedia = [];
 
     const canvas = document.getElementById("physics-canvas");
     const ctx = canvas.getContext("2d", { alpha: true });
@@ -386,6 +404,14 @@
       setTimeout(() => fl.classList.remove("active"), 220);
     }
 
+    function applyCustomAccent(hex) {
+      if (hex && /^#[0-9a-fA-F]{6}$/.test(hex)) {
+        document.documentElement.style.setProperty("--accent", hex);
+      } else {
+        document.documentElement.style.removeProperty("--accent");
+      }
+    }
+
     function setBlogTheme(themeId, announce) {
       if (themeId === "random") {
         isRandomShiftMode = true;
@@ -401,7 +427,7 @@
       const nameEl = document.getElementById("reality-badge-name");
       const hintEl = document.getElementById("reality-badge-hint");
       if (nameEl) nameEl.textContent = meta.name.toUpperCase();
-      if (hintEl) hintEl.classList.toggle("hidden", !(isRandomShiftMode || isAdminPreview));
+      if (hintEl) hintEl.classList.toggle("hidden", !(isRandomShiftMode || isAdminPreview || isDemoMode));
 
       if (announce) {
         flashMorph();
@@ -409,12 +435,12 @@
       }
     }
 
-    function handleAdminThemePreview(val) {
+    function handleThemePreviewSwitch(val) {
       setBlogTheme(val, true);
     }
 
     async function adminSavePublicTheme() {
-      if (!isAdminPreview || !supabaseClient || !currentRow) return;
+      if (!isAdminPreview || !supabaseClient || !currentRow || isDemoMode) return;
       const switcher = document.getElementById("admin-theme-switcher");
       const btn = document.getElementById("admin-save-public-btn");
       const chosen = switcher ? switcher.value : activeThemeId;
@@ -432,7 +458,7 @@
         if (error) {
           showToast("Save error: " + error.message);
         } else if (!data || !data.length) {
-          showToast("Blocked by RLS — run Change 1 SQL in Supabase.");
+          showToast("Blocked by RLS — run Admin SQL in Supabase.");
         } else {
           currentRow.profile_data = updatedProfile;
           showToast("Public theme saved: " + chosen);
@@ -447,19 +473,21 @@
 
     function handleRealityBadgeClick(e) {
       if (e) e.stopPropagation();
-      if (isRandomShiftMode || isAdminPreview) {
+      if (isRandomShiftMode || isAdminPreview || isDemoMode) {
         const nextId = pickNonRepeatingRandomTheme();
         const prevRandom = isRandomShiftMode;
         setBlogTheme(nextId, true);
         isRandomShiftMode = prevRandom;
+        const sw = document.getElementById("admin-theme-switcher");
+        if (sw && !prevRandom) sw.value = nextId;
         const hintEl = document.getElementById("reality-badge-hint");
-        if (hintEl) hintEl.classList.toggle("hidden", !(isRandomShiftMode || isAdminPreview));
+        if (hintEl) hintEl.classList.toggle("hidden", !(isRandomShiftMode || isAdminPreview || isDemoMode));
       }
     }
 
     document.addEventListener("click", function (e) {
       if (!isRandomShiftMode) return;
-      if (e.target.closest("a, button, input, select, textarea, img, #cert-lightbox")) return;
+      if (e.target.closest("a, button, input, select, textarea, img, #media-lightbox")) return;
       const nextId = pickNonRepeatingRandomTheme();
       setBlogTheme(nextId, true);
       isRandomShiftMode = true;
@@ -618,10 +646,8 @@
         ctx.restore();
 
       } else if (activeThemeId === "event-horizon") {
-        ctx.fillStyle = "rgba(4, 4, 6, 0.24)";
-        ctx.fillRect(0, 0, W, H);
-        const cx = W * 0.5, cy = H * 0.46;
-        const ringR = Math.min(W, H) * 0.11;
+        ctx.fillStyle = "rgba(4, 4, 6, 0.24)"; ctx.fillRect(0, 0, W, H);
+        const cx = W * 0.5, cy = H * 0.46, ringR = Math.min(W, H) * 0.11;
         const g = ctx.createRadialGradient(cx, cy, ringR * 0.85, cx, cy, ringR * 2.6);
         g.addColorStop(0, "rgba(255, 248, 225, 0.36)");
         g.addColorStop(0.25, "rgba(251, 191, 36, 0.18)");
@@ -629,8 +655,7 @@
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.arc(cx, cy, ringR * 2.6, 0, Math.PI * 2); ctx.fill();
 
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
         for (const p of S.orbiters) {
           p.angle += p.speed * dt * 2.4;
           const ox = Math.cos(p.angle) * p.a, oy = Math.sin(p.angle) * p.b;
@@ -875,11 +900,24 @@
       requestAnimationFrame(stepAndRender);
     }
 
+    /* =====================================================================
+       CONFIG, DEMO DATA, CUSTOM BLOCK RENDERER & SUPABASE LOADER
+    ===================================================================== */
     const cfg = window.APP_CONFIG || {};
     const siteName = cfg.SITE_NAME || "EASY RESUME MAKER";
+    const blogCfg = Object.assign({ INDIA_PRICE_INR: 20, INTL_PRICE_USD: "0.99" }, cfg.QR_BLOG_SUBSCRIPTION || {});
     const ADMIN_EMAILS = ["aryandebnath87@gmail.com"];
     const ADMIN_UIDS = ["36e4e174-0bf7-4b94-b55e-38a7801e2b9d"];
     document.querySelectorAll(".brand-name").forEach(el => el.textContent = siteName);
+
+    function detectIndia() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") return true;
+      } catch (e) {}
+      const langs = navigator.languages || [navigator.language || ""];
+      return langs.some(l => /-(IN)\b/i.test(l) || /^hi\b/i.test(l));
+    }
 
     let supabaseClient = null;
     try {
@@ -905,22 +943,128 @@
       window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3000);
     }
 
-    function openCertLightboxByIndex(idx) {
-      const item = renderedCerts[idx];
-      if (!item || !item.imageDataUrl) return;
-      document.getElementById("lightbox-img").src = item.imageDataUrl;
-      document.getElementById("lightbox-caption").textContent = item.title || "Certificate Proof";
-      document.getElementById("cert-lightbox").classList.remove("hidden");
+    function registerMedia(src, caption) {
+      const idx = lightboxMedia.length;
+      lightboxMedia.push({ src, caption });
+      return idx;
     }
 
-    function closeCertLightbox() {
-      document.getElementById("cert-lightbox").classList.add("hidden");
+    function openMediaLightbox(idx) {
+      const item = lightboxMedia[idx];
+      if (!item || !item.src) return;
+      document.getElementById("lightbox-img").src = item.src;
+      document.getElementById("lightbox-caption").textContent = item.caption || "Preview";
+      document.getElementById("media-lightbox").classList.remove("hidden");
+    }
+
+    function closeMediaLightbox() {
+      document.getElementById("media-lightbox").classList.add("hidden");
     }
 
     function safeUrl(url) {
       const s = String(url || "").trim();
       if (!s) return "";
       return /^https?:\/\//i.test(s) ? s : ("https://" + s);
+    }
+
+    /* Crisp Built-in SVG Sample Artwork for Demo Blog (Zero 404 Risk) */
+    function makeDemoSvg(title, subtitle, accentHex) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460" viewBox="0 0 800 460">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#081326"/>
+            <stop offset="100%" stop-color="#132b4f"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="460" fill="url(#bg)"/>
+        <rect x="28" y="28" width="744" height="404" rx="18" fill="none" stroke="${accentHex}" stroke-opacity="0.45" stroke-width="2"/>
+        <circle cx="660" cy="120" r="90" fill="${accentHex}" fill-opacity="0.14"/>
+        <text x="64" y="130" fill="${accentHex}" font-family="sans-serif" font-size="16" font-weight="700" letter-spacing="4">VERIFIED DIGITAL PROOF</text>
+        <text x="64" y="210" fill="#ffffff" font-family="sans-serif" font-size="34" font-weight="800">${title}</text>
+        <text x="64" y="262" fill="#cbd5e1" font-family="sans-serif" font-size="20">${subtitle}</text>
+        <rect x="64" y="330" width="220" height="42" rx="10" fill="${accentHex}" fill-opacity="0.22" stroke="${accentHex}" stroke-opacity="0.6"/>
+        <text x="92" y="357" fill="#ffffff" font-family="monospace" font-size="15" font-weight="700">SAMPLE PREVIEW</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function buildDemoRow(requestedTheme) {
+      return {
+        username: "demo-showcase",
+        is_qr_active: true,
+        expires_at: "2099-12-31T23:59:59.000Z",
+        cv_data: {
+          fullName: "Aarav Chatterjee",
+          targetRole: "Junior Product & Operations Analyst (Demo Profile)",
+          phone: "+91 98765 00000",
+          email: "demo.candidate@example.com",
+          location: "Kolkata, West Bengal",
+          link: "linkedin.com",
+          skills: "MS Excel Automation, SQL Basics, Dashboard Design, Customer Operations, Canva, Presentation Storytelling"
+        },
+        profile_data: {
+          blogTheme: requestedTheme || "neptune-dream",
+          tagline: "Turning messy workflows into fast, measurable execution — built inside EASY RESUME MAKER.",
+          availability: "Immediate Joiner",
+          whatsapp: "",
+          certificates: [
+            {
+              title: "Google Data Analytics Professional Certificate",
+              issuer: "Coursera & Google",
+              year: "2026",
+              proofUrl: "https://coursera.org",
+              imageDataUrl: makeDemoSvg("Google Data Analytics", "Issued by Coursera • Verified Credential", "#38bdf8")
+            },
+            {
+              title: "Excel Financial Modeling & Automation",
+              issuer: "NPTEL / IIT Certification",
+              year: "2025",
+              proofUrl: "",
+              imageDataUrl: makeDemoSvg("Excel Automation Honors", "Top 5% Practical Score • 2025", "#f59e0b")
+            }
+          ],
+          blocks: [
+            {
+              id: "demo-story",
+              type: "text",
+              kicker: "01 // DIGITAL BLOG INTRO",
+              title: "Beyond My One-Page Resume",
+              body: "A paper resume only gives hiring managers 6 seconds of bullet points. When you scan my QR code, you see how I actually think, the dashboards and projects I have built, and verified proof of every certificate I earned.\n\nEverything on this page—from the animated physics environment to the drag-and-drop photo cards—takes less than 3 minutes to customize."
+            },
+            {
+              id: "demo-photo",
+              type: "image",
+              kicker: "02 // FEATURED WORK SHOWCASE",
+              title: "Retail Inventory & Daily Profit Dashboard",
+              caption: "You can upload project screenshots, event photos, design mockups, or portfolio snapshots directly in the Drag-and-Drop Blog Studio. Click the image to inspect full screen.",
+              imageDataUrl: makeDemoSvg("Operations Dashboard v2", "Cut daily inventory reconciliation time by 42%", "#2dd4bf")
+            },
+            {
+              id: "demo-why",
+              type: "text",
+              kicker: "03 // WHY HIRE ME",
+              title: "High Ownership From Day One",
+              body: "I learn internal tools rapidly without needing repeated hand-holding, document every process clearly, and focus on measurable outcomes instead of waiting to be told the next step."
+            },
+            {
+              id: "demo-certs",
+              type: "certificates",
+              kicker: "04 // VERIFIED CREDIBILITY VAULT",
+              title: "Certificates & Proofs"
+            },
+            {
+              id: "demo-links",
+              type: "links",
+              kicker: "05 // DIRECT PORTFOLIO LINKS",
+              title: "Explore My Work",
+              items: [
+                { label: "Build Your Own Blog Like This", url: "/builder" },
+                { label: "Sample Case Study Folder", url: "https://github.com" }
+              ]
+            }
+          ]
+        }
+      };
     }
 
     function renderLockedScreen(title, message) {
@@ -930,14 +1074,141 @@
           <h1 class="text-2xl sm:text-3xl font-head font-extrabold">${esc(title)}</h1>
           <p class="text-sm text-muted leading-relaxed">${esc(message)}</p>
           <div class="pt-2 flex flex-wrap justify-center gap-3">
+            <a href="/u?demo=1" class="cta-ghost px-5 py-2.5 text-xs font-bold">View Example Demo Blog &rarr;</a>
             <a href="/builder" class="cta-primary px-5 py-2.5 text-xs font-extrabold">Open CV Builder &amp; Upgrade &rarr;</a>
-            <a href="/" class="cta-ghost px-5 py-2.5 text-xs font-bold">Back to Home</a>
           </div>
         </div>
       `;
     }
 
+    function buildLegacyBlocks(profile) {
+      const list = [];
+      if (profile.story) {
+        list.push({ id: "leg-story", type: "text", kicker: "01 // DIGITAL BLOG INTRO", title: "My Story & Mindset", body: profile.story });
+      }
+      if (profile.whyHireMe) {
+        list.push({ id: "leg-why", type: "text", kicker: "02 // VALUE PROPOSITION", title: "Why Hire Me", body: profile.whyHireMe });
+      }
+      if (profile.expectations) {
+        list.push({ id: "leg-exp", type: "text", kicker: "03 // TRAJECTORY", title: "Goals & Expectations", body: profile.expectations });
+      }
+      list.push({ id: "leg-certs", type: "certificates", kicker: "VERIFIED CREDIBILITY VAULT", title: "Certificates & Proofs" });
+      return list;
+    }
+
+    function renderCertificatesSectionHtml(certs, kicker, title) {
+      if (!certs.length) return "";
+      return `
+        <section class="glass-card p-6 sm:p-8 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <div class="text-[11px] font-mono-tech uppercase tracking-widest" style="color: var(--accent);">${esc(kicker || "Verified Credibility Vault")}</div>
+              <h2 class="text-xl sm:text-2xl font-head font-extrabold mt-0.5">${esc(title || "Certificates & Proofs")}</h2>
+            </div>
+            <span class="text-[11px] font-mono-tech px-2.5 py-1 rounded-full cta-ghost">${certs.length} Credential${certs.length > 1 ? "s" : ""}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${certs.map((c, idx) => {
+              const mediaIdx = c.imageDataUrl ? registerMedia(c.imageDataUrl, c.title || "Certificate Proof") : -1;
+              return `
+                <div class="p-4 rounded-xl border space-y-2.5 flex flex-col justify-between" style="background: var(--surface-strong); border-color: var(--border-hairline);">
+                  <div class="space-y-1">
+                    <div class="flex items-start justify-between gap-2">
+                      <h3 class="text-sm font-bold leading-snug">${esc(c.title || ("Certificate #" + (idx + 1)))}</h3>
+                      ${c.year ? `<span class="text-[10px] font-mono-tech px-2 py-0.5 rounded-full border shrink-0" style="border-color: var(--border-hairline); color: var(--accent);">${esc(c.year)}</span>` : ""}
+                    </div>
+                    ${c.issuer ? `<div class="text-xs text-muted">${esc(c.issuer)}</div>` : ""}
+                  </div>
+                  ${mediaIdx >= 0 ? `
+                    <button type="button" onclick="openMediaLightbox(${mediaIdx})" class="block w-full overflow-hidden rounded-lg border cursor-zoom-in group" style="border-color: var(--border-hairline);">
+                      <img src="${c.imageDataUrl}" alt="${esc(c.title || "Certificate")}" class="w-full h-36 object-cover group-hover:scale-105 transition duration-300" />
+                    </button>
+                  ` : ""}
+                  ${c.proofUrl ? `
+                    <a href="${esc(safeUrl(c.proofUrl))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold hover:underline pt-1" style="color: var(--accent);">
+                      Inspect Credential Link &nearr;
+                    </a>
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderBlocksHtml(blocks, certs) {
+      let certsRendered = false;
+      const parts = blocks.map((blk, i) => {
+        if (!blk || !blk.type) return "";
+        const kicker = blk.kicker || ("0" + (i + 1) + " // SECTION");
+
+        if (blk.type === "text") {
+          if (!blk.title && !blk.body) return "";
+          return `
+            <section class="glass-card p-6 sm:p-7 space-y-2.5">
+              <div class="text-[11px] font-mono-tech uppercase tracking-widest" style="color: var(--accent);">${esc(kicker)}</div>
+              ${blk.title ? `<h2 class="text-xl sm:text-2xl font-head font-extrabold">${esc(blk.title)}</h2>` : ""}
+              ${blk.body ? `<p class="text-sm sm:text-[15px] leading-relaxed text-muted whitespace-pre-line">${esc(blk.body)}</p>` : ""}
+            </section>
+          `;
+        }
+
+        if (blk.type === "image") {
+          if (!blk.imageDataUrl && !blk.title && !blk.caption) return "";
+          const mediaIdx = blk.imageDataUrl ? registerMedia(blk.imageDataUrl, blk.title || blk.caption || "Showcase Image") : -1;
+          return `
+            <section class="glass-card p-6 sm:p-7 space-y-3.5">
+              <div>
+                <div class="text-[11px] font-mono-tech uppercase tracking-widest" style="color: var(--accent);">${esc(kicker)}</div>
+                ${blk.title ? `<h2 class="text-xl sm:text-2xl font-head font-extrabold mt-0.5">${esc(blk.title)}</h2>` : ""}
+              </div>
+              ${mediaIdx >= 0 ? `
+                <button type="button" onclick="openMediaLightbox(${mediaIdx})" class="block w-full overflow-hidden rounded-xl border cursor-zoom-in group" style="border-color: var(--border-hairline); background: var(--surface-strong);">
+                  <img src="${blk.imageDataUrl}" alt="${esc(blk.title || "Blog Showcase")}" class="w-full max-h-[420px] object-cover group-hover:scale-[1.02] transition duration-300" />
+                </button>
+              ` : ""}
+              ${blk.caption ? `<p class="text-sm leading-relaxed text-muted whitespace-pre-line">${esc(blk.caption)}</p>` : ""}
+            </section>
+          `;
+        }
+
+        if (blk.type === "certificates") {
+          certsRendered = true;
+          return renderCertificatesSectionHtml(certs, blk.kicker, blk.title);
+        }
+
+        if (blk.type === "links") {
+          const validItems = Array.isArray(blk.items) ? blk.items.filter(it => it && (it.label || it.url)) : [];
+          if (!validItems.length) return "";
+          return `
+            <section class="glass-card p-6 sm:p-7 space-y-3.5">
+              <div>
+                <div class="text-[11px] font-mono-tech uppercase tracking-widest" style="color: var(--accent);">${esc(kicker)}</div>
+                ${blk.title ? `<h2 class="text-xl sm:text-2xl font-head font-extrabold mt-0.5">${esc(blk.title)}</h2>` : ""}
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                ${validItems.map(it => {
+                  const href = it.url && it.url.startsWith("/") ? it.url : safeUrl(it.url || "#");
+                  const isExternal = href.startsWith("http");
+                  return `<a href="${esc(href)}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ""} class="cta-ghost px-4 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">${esc(it.label || it.url)} &nearr;</a>`;
+                }).join("")}
+              </div>
+            </section>
+          `;
+        }
+
+        return "";
+      });
+
+      if (!certsRendered && certs.length) {
+        parts.push(renderCertificatesSectionHtml(certs, "VERIFIED CREDIBILITY VAULT", "Certificates & Proofs"));
+      }
+      return parts.join("");
+    }
+
     function renderBlogProfile(row) {
+      lightboxMedia = [];
       const cv = row.cv_data || {};
       const profile = row.profile_data || {};
       const fullName = cv.fullName || row.username || "Candidate";
@@ -946,56 +1217,29 @@
       const certs = Array.isArray(profile.certificates)
         ? profile.certificates.filter(c => c && (c.title || c.issuer || c.proofUrl || c.imageDataUrl))
         : [];
-      renderedCerts = certs;
+      const blocks = Array.isArray(profile.blocks) && profile.blocks.length
+        ? profile.blocks
+        : buildLegacyBlocks(profile);
 
-      document.title = fullName + " — " + siteName + " Digital Blog";
+      applyCustomAccent(profile.customAccent || "");
+      document.title = (isDemoMode ? "Demo Showcase — " : (fullName + " — ")) + siteName;
 
       const rawWa = String(profile.whatsapp || cv.phone || "").replace(/\D/g, "");
       const waNum = rawWa.length === 10 ? ("91" + rawWa) : rawWa;
-      const waHref = waNum ? ("https://wa.me/" + waNum + "?text=" + encodeURIComponent("Hi " + fullName + ", I just scanned your digital resume blog.")) : "";
+      const waHref = (!isDemoMode && waNum)
+        ? ("https://wa.me/" + waNum + "?text=" + encodeURIComponent("Hi " + fullName + ", I just scanned your digital resume blog."))
+        : "";
 
       const avatarHtml = cv.photoDataUrl
-        ? `<img src="${cv.photoDataUrl}" alt="${esc(fullName)}" class="w-24 h-28 sm:w-28 sm:h-32 object-cover rounded-2xl border shrink-0 shadow-lg" style="border-color: var(--border-specular);" />`
+        ? `<img src="${cv.photoDataUrl}" alt="${esc(fullName)}" class="w-24 h-28 sm:w-28 sm:h-32 object-cover rounded-2xl border shrink-0 shadow-lg bg-white/10" style="border-color: var(--border-specular);" />`
         : `<div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl cta-primary flex items-center justify-center text-3xl font-head font-extrabold shrink-0">${esc(fullName.charAt(0).toUpperCase())}</div>`;
 
-      const certsHtml = certs.length ? `
-        <section class="glass-card p-6 sm:p-8 space-y-4">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div>
-              <div class="text-[11px] font-mono-tech uppercase tracking-widest" style="color: var(--accent);">Verified Credibility Vault</div>
-              <h2 class="text-xl sm:text-2xl font-head font-extrabold mt-0.5">Certificates &amp; Proofs</h2>
-            </div>
-            <span class="text-[11px] font-mono-tech px-2.5 py-1 rounded-full cta-ghost">${certs.length} Credential${certs.length > 1 ? "s" : ""}</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            ${certs.map((c, idx) => `
-              <div class="p-4 rounded-xl border space-y-2.5 flex flex-col justify-between" style="background: var(--surface-strong); border-color: var(--border-hairline);">
-                <div class="space-y-1">
-                  <div class="flex items-start justify-between gap-2">
-                    <h3 class="text-sm font-bold leading-snug">${esc(c.title || ("Certificate #" + (idx + 1)))}</h3>
-                    ${c.year ? `<span class="text-[10px] font-mono-tech px-2 py-0.5 rounded-full border shrink-0" style="border-color: var(--border-hairline); color: var(--accent);">${esc(c.year)}</span>` : ""}
-                  </div>
-                  ${c.issuer ? `<div class="text-xs text-muted">${esc(c.issuer)}</div>` : ""}
-                </div>
-                ${c.imageDataUrl ? `
-                  <button type="button" onclick="openCertLightboxByIndex(${idx})" class="block w-full overflow-hidden rounded-lg border cursor-zoom-in group" style="border-color: var(--border-hairline);">
-                    <img src="${c.imageDataUrl}" alt="${esc(c.title || "Certificate")}" class="w-full h-36 object-cover group-hover:scale-105 transition duration-300" />
-                  </button>
-                ` : ""}
-                ${c.proofUrl ? `
-                  <a href="${esc(safeUrl(c.proofUrl))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold hover:underline pt-1" style="color: var(--accent);">
-                    Inspect Credential Link &nearr;
-                  </a>
-                ` : ""}
-              </div>
-            `).join("")}
-          </div>
-        </section>
-      ` : "";
+      const blocksHtml = renderBlocksHtml(blocks, certs);
 
       document.getElementById("app-root").innerHTML = `
         <div class="space-y-5 mt-3">
-          <section class="glass-card p-6 sm:p-9 space-y-6">
+          <!-- Hero Identity Card -->
+          <section class="glass-card p-6 sm:p-9 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center gap-5">
               ${avatarHtml}
               <div class="space-y-2 flex-1 min-w-0">
@@ -1005,45 +1249,26 @@
                 </div>
                 <h1 class="text-3xl sm:text-5xl font-head font-extrabold tracking-tight leading-none">${esc(fullName)}</h1>
                 <p class="text-sm sm:text-base font-medium" style="color: var(--accent);">${esc(targetRole)}</p>
+                ${profile.tagline ? `<p class="text-xs sm:text-sm text-muted leading-relaxed pt-1">${esc(profile.tagline)}</p>` : ""}
               </div>
             </div>
 
             <div class="flex flex-wrap gap-2.5 pt-1">
-              ${waHref ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="cta-primary px-5 py-2.5 text-xs font-extrabold inline-flex items-center gap-2">1-Tap WhatsApp Connect &rarr;</a>` : ""}
-              ${cv.email ? `<a href="mailto:${esc(cv.email)}" class="cta-ghost px-4 py-2.5 text-xs font-bold">Email Candidate</a>` : ""}
-              ${cv.phone ? `<a href="tel:${esc(cv.phone)}" class="cta-ghost px-4 py-2.5 text-xs font-bold">Call</a>` : ""}
-              ${cv.link ? `<a href="${esc(safeUrl(cv.link))}" target="_blank" rel="noopener noreferrer" class="cta-ghost px-4 py-2.5 text-xs font-bold">Portfolio / LinkedIn &nearr;</a>` : ""}
+              ${isDemoMode
+                ? `<a href="/builder?renew=1" class="cta-primary px-5 py-2.5 text-xs font-extrabold inline-flex items-center gap-2">Unlock Your Own Live QR Blog &rarr;</a>
+                   <button type="button" onclick="handleRealityBadgeClick(event)" class="cta-ghost px-4 py-2.5 text-xs font-bold cursor-pointer">Try Another Physics World &#10024;</button>`
+                : `${waHref ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="cta-primary px-5 py-2.5 text-xs font-extrabold inline-flex items-center gap-2">1-Tap WhatsApp Connect &rarr;</a>` : ""}
+                   ${cv.email ? `<a href="mailto:${esc(cv.email)}" class="cta-ghost px-4 py-2.5 text-xs font-bold">Email Candidate</a>` : ""}
+                   ${cv.phone ? `<a href="tel:${esc(cv.phone)}" class="cta-ghost px-4 py-2.5 text-xs font-bold">Call</a>` : ""}
+                   ${cv.link ? `<a href="${esc(safeUrl(cv.link))}" target="_blank" rel="noopener noreferrer" class="cta-ghost px-4 py-2.5 text-xs font-bold">Portfolio / LinkedIn &nearr;</a>` : ""}`
+              }
             </div>
           </section>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            ${profile.story ? `
-              <section class="glass-card p-6 sm:p-7 space-y-2.5 md:col-span-2">
-                <div class="text-[11px] font-mono-tech uppercase tracking-widest" style="color: var(--accent);">01 // Digital Blog Introduction</div>
-                <h2 class="text-xl sm:text-2xl font-head font-extrabold">My Story &amp; Mindset</h2>
-                <p class="text-sm sm:text-[15px] leading-relaxed text-muted whitespace-pre-line">${esc(profile.story)}</p>
-              </section>
-            ` : ""}
+          <!-- User's Customized Drag-and-Drop Sections -->
+          ${blocksHtml}
 
-            ${profile.whyHireMe ? `
-              <section class="glass-card p-6 space-y-2.5">
-                <div class="text-[11px] font-mono-tech uppercase tracking-widest" style="color: var(--accent);">02 // Value Proposition</div>
-                <h2 class="text-lg sm:text-xl font-head font-extrabold">Why Hire Me</h2>
-                <p class="text-sm leading-relaxed text-muted whitespace-pre-line">${esc(profile.whyHireMe)}</p>
-              </section>
-            ` : ""}
-
-            ${profile.expectations ? `
-              <section class="glass-card p-6 space-y-2.5">
-                <div class="text-[11px] font-mono-tech uppercase tracking-widest" style="color: var(--accent);">03 // Trajectory</div>
-                <h2 class="text-lg sm:text-xl font-head font-extrabold">Goals &amp; Expectations</h2>
-                <p class="text-sm leading-relaxed text-muted whitespace-pre-line">${esc(profile.expectations)}</p>
-              </section>
-            ` : ""}
-          </div>
-
-          ${certsHtml}
-
+          <!-- Core Skills Snapshot -->
           ${skills.length ? `
             <section class="glass-card p-6 space-y-3">
               <div class="text-[11px] font-mono-tech uppercase tracking-widest" style="color: var(--accent);">Core Capabilities</div>
@@ -1058,7 +1283,7 @@
               ${isRandomShiftMode ? "Random Quantum Shift Active — Click anywhere on the background to experience another physics reality." : ("Powered by " + esc(siteName) + " Hyper-Realistic Identity Engine")}
             </p>
             <a href="/builder" class="inline-block text-xs font-bold hover:underline" style="color: var(--accent);">
-              Build Your Own QR Digital Blog &rarr;
+              Build &amp; Customize Your Own QR Digital Blog &rarr;
             </a>
           </footer>
         </div>
@@ -1071,10 +1296,30 @@
       requestAnimationFrame(stepAndRender);
 
       const params = new URLSearchParams(window.location.search);
+      const demoParam = params.get("demo");
+      const reqTheme = (params.get("theme") || "").trim();
       const slug = (params.get("id") || "").trim().toLowerCase();
 
+      // 1. DEMO SHOWCASE MODE (/u?demo=1) — works instantly for unpaid QR scans!
+      if (demoParam === "1" || slug === "demo") {
+        isDemoMode = true;
+        const priceEl = document.getElementById("demo-price-tag");
+        if (priceEl) priceEl.textContent = detectIndia() ? ("\u20B9" + blogCfg.INDIA_PRICE_INR) : ("$" + blogCfg.INTL_PRICE_USD);
+        document.getElementById("demo-banner").classList.remove("hidden");
+        document.getElementById("theme-controls-wrap").classList.remove("hidden");
+
+        const demoRow = buildDemoRow(reqTheme || "neptune-dream");
+        currentRow = demoRow;
+        const startTheme = demoRow.profile_data.blogTheme;
+        setBlogTheme(startTheme, false);
+        const sw = document.getElementById("admin-theme-switcher");
+        if (sw) sw.value = startTheme;
+        renderBlogProfile(demoRow);
+        return;
+      }
+
       if (!slug) {
-        renderLockedScreen("No Profile Selected", "Scan a candidate's resume QR code or open /u?id=username to view their live Digital Blog.");
+        renderLockedScreen("No Profile Selected", "Scan a candidate's resume QR code, or open our interactive Demo Showcase to preview how a Digital Blog looks.");
         return;
       }
 
@@ -1089,8 +1334,8 @@
         const email = (u && u.email ? u.email : "").trim().toLowerCase();
         if (u && (ADMIN_EMAILS.includes(email) || ADMIN_UIDS.includes(u.id))) {
           isAdminPreview = true;
-          const wrap = document.getElementById("admin-controls-wrap");
-          if (wrap) wrap.classList.remove("hidden");
+          document.getElementById("theme-controls-wrap").classList.remove("hidden");
+          document.getElementById("admin-save-public-btn").classList.remove("hidden");
         }
       } catch (e) {}
 
@@ -1110,8 +1355,8 @@
       const chosenTheme = (row.profile_data && row.profile_data.blogTheme) || "neptune-dream";
 
       setBlogTheme(chosenTheme, false);
-      const switcher = document.getElementById("admin-theme-switcher");
-      if (switcher) switcher.value = chosenTheme;
+      const sw = document.getElementById("admin-theme-switcher");
+      if (sw) sw.value = chosenTheme;
 
       if (!isPaidActive && !isAdminPreview) {
         renderLockedScreen("1-Year Blog Pass Required", "This candidate's Digital Blog & Certificate Vault is currently paused until their 1-year pass is active.");
